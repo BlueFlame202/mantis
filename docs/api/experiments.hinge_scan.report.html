@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>experiments.hinge_scan.report · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html" class="here"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">experiments/hinge_scan/report.py · 276 lines</div>
+<h1><code>experiments.hinge_scan.report</code></h1>
+<div class="note lead">Writes <code>reports/hinge-scan.html</code>. For each protein: heatmaps of energy over the arrangement grid for both starts, with A, B and the minimum marked; the energy profile along the observed path; and a summary table with a verdict on whether B sits in its own energy minimum.</div>
+<p class="muted">Imports from the package: <code>..paths</code></p>
+<nav class="toc"><a href="#constants">Constants</a> <a href="#_num"><code>_num</code></a> <a href="#grid"><code>grid</code></a> <a href="#n_failed"><code>n_failed</code></a> <a href="#roughness"><code>roughness</code></a> <a href="#b_point"><code>b_point</code></a> <a href="#local_minima"><code>local_minima</code></a> <a href="#near"><code>near</code></a> <a href="#summarise"><code>summarise</code></a> <a href="#heatmap"><code>heatmap</code></a> <a href="#profile"><code>profile</code></a> <a href="#verdict"><code>verdict</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>HTML report for the zero-temperature hinge scan (reports/hinge-scan.html).</p><p>micromamba run -n fgsd python -m experiments.hinge_scan.report</p></div>
+
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>CLIP</code></td><td><code>60.0</code></td><td>kcal/mol at which the heatmap colour saturates.</td></tr><tr><td><code>ENERGY</code></td><td><code>&#x27;salt_total&#x27;</code></td><td>Which energy to plot: the GBn2 + salt rescoring.</td></tr><tr><td><code>RAMP</code></td><td><code>[&#x27;#cce3fd&#x27;, &#x27;#b6d5f8&#x27;, &#x27;#9dc8f7&#x27;, &#x27;#84b9f3&#x27;, &#x27;#6aabf1&#x27;, &#x27;#519ced&#x27;, &#x27;#338ced&#x27;, &#x27;#257de0&#x27;, &#x27;#2370cd&#x27;, &#x27;#1b64be&#x27;…</code></td><td>Sequential blue ramp, light to dark (dark = low energy in light mode; reversed in dark mode).</td></tr><tr><td><code>FAIL</code></td><td><code>10000.0</code></td><td>kcal/mol above a scan's median energy beyond which a point counts as a failed minimisation: rigid placement left atoms overlapping and the minimiser couldn't separate them. Shown as grey cells and excluded from minima.</td></tr><tr><td><code>CELL_W</code></td><td><code>22</code></td><td>Heatmap cell width.</td></tr><tr><td><code>CELL_H</code></td><td><code>26</code></td><td>Heatmap cell height.</td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="_num">
+<h3><a href="#_num">_num</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:23</span></div>
+<pre class="sig"><code>_num(v: float) -&gt; str</code></pre>
+<div class="note">Format a tick value without a negative zero.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>v</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Value.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="grid">
+<h3><a href="#grid">grid</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:27</span></div>
+<pre class="sig"><code>grid(d: dict, start: str) -&gt; np.ndarray</code></pre>
+<div class="note">Energy above the scan's minimum on the (y, x) grid for one start.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>One protein's scan results.</td></tr><tr><td><code>start</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>"A" or "B".</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>ΔE (kcal/mol, relative to the scan&#x27;s minimum) on the (y, x) grid for one start.</p></div>
+</article><article class="sym" id="n_failed">
+<h3><a href="#n_failed">n_failed</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:38</span></div>
+<pre class="sig"><code>n_failed(d: dict, start: str) -&gt; int</code></pre>
+<div class="note">Number of failed grid points in one scan.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Scan results.</td></tr><tr><td><code>start</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>"A" or "B".</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Grid points whose minimisation failed (atoms left overlapping).</p></div>
+</article><article class="sym" id="roughness">
+<h3><a href="#roughness">roughness</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:43</span></div>
+<pre class="sig"><code>roughness(d: dict, start: str) -&gt; float</code></pre>
+<div class="note">Median energy difference between neighbouring grid points along x: how noisy the scan is from point to point.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Scan results.</td></tr><tr><td><code>start</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>"A" or "B".</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Median |ΔE| between neighbouring grid points along x: the scan&#x27;s point-to-point noise.</p></div>
+</article><article class="sym" id="b_point">
+<h3><a href="#b_point">b_point</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:48</span></div>
+<pre class="sig"><code>b_point(d: dict) -&gt; tuple[float, float]</code></pre>
+<div class="note">Grid coordinates of B's arrangement: (1, 0) with one moving domain, (1, 1) with two.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>One protein's scan results.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Grid coordinates of B&#x27;s arrangement (A&#x27;s is always (0, 0)).</p></div>
+</article><article class="sym" id="local_minima">
+<h3><a href="#local_minima">local_minima</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:53</span></div>
+<pre class="sig"><code>local_minima(E: np.ndarray) -&gt; list[tuple[int, int]]</code></pre>
+<div class="note">Grid cells lower than all their neighbours.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>E</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Energy grid.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Grid cells lower than all their (up to 8) neighbours.</p></div>
+</article><article class="sym" id="near">
+<h3><a href="#near">near</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:64</span></div>
+<pre class="sig"><code>near(d: dict, cell: tuple[int, int], target: tuple[float, float], tol: int = 1) -&gt; bool</code></pre>
+<div class="note">Whether a grid cell lies within a given number of grid steps of some coordinates.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Scan results (for the grid axes).</td></tr><tr><td><code>cell</code></td><td><code>tuple[int, int]</code></td><td><span class=muted>required</span></td><td>(row, column).</td></tr><tr><td><code>target</code></td><td><code>tuple[float, float]</code></td><td><span class=muted>required</span></td><td>(x, y) coordinates.</td></tr><tr><td><code>tol</code></td><td><code>int</code></td><td><code>1</code></td><td>Grid steps.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Is a grid cell within `tol` grid steps of the target coordinates?</p></div>
+</article><article class="sym" id="summarise">
+<h3><a href="#summarise">summarise</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:72</span></div>
+<pre class="sig"><code>summarise(d: dict) -&gt; dict</code></pre>
+<div class="note">Per start: energies at A's and B's arrangements, where the global minimum is, and whether there are local minima near A and near B.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Scan results.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Per start: ΔE at A&#x27;s and B&#x27;s arrangement, the global minimum, and whether there is a local minimum near each observed arrangement.</p></div>
+</article><article class="sym" id="heatmap">
+<h3><a href="#heatmap">heatmap</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:92</span></div>
+<pre class="sig"><code>heatmap(d: dict, start: str) -&gt; str</code></pre>
+<div class="note">SVG heatmap of one scan, with hover values.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Scan results.</td></tr><tr><td><code>start</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>"A" or "B".</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="profile">
+<h3><a href="#profile">profile</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:134</span></div>
+<pre class="sig"><code>profile(d: dict) -&gt; str</code></pre>
+<div class="note">SVG line chart of energy along the observed path, for both starts.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>d</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Scan results.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>ΔE along the observed path (φ = 0, or s₁ = s₂ for two moving domains), both starts.</p></div>
+</article><article class="sym" id="verdict">
+<h3><a href="#verdict">verdict</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:172</span></div>
+<pre class="sig"><code>verdict(s: dict) -&gt; str</code></pre>
+<div class="note">One-line verdict: whether B is a local minimum in both scans, one scan, or neither.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>s</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Output of summarise.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>experiments/hinge_scan/report.py:183</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Build the report and print the summaries.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

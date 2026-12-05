@@ -1,0 +1,142 @@
+@@ module
+<p>Generic access to the RCSB PDB: structure files, domain annotations, sequence-cluster representatives, and the mapping from entities to chain ids. <em>Which</em> chains to use (families, resolution cutoffs, the pilot list) is an experiment's decision; this module only fetches.</p>
+<p><strong>RCSB quirks handled here:</strong></p>
+<ul>
+<li>A search with no results returns HTTP 204 with an <em>empty body</em>; that's treated as "no results", not an error.</li>
+<li>Sequence-identity grouping only accepts 30/50/70/90/95/100%; anything else (e.g. 40) is HTTP 400.</li>
+<li>Long <code>in</code> lists are rejected with HTTP 400, so id lists are sent in batches of 100.</li>
+</ul>
+<p><strong>Two numbering schemes.</strong> CATH annotations and RCSB instance ids use <em>label</em> chain ids (<code>PDB.label_asym</code>), while M-CSA and papers use <em>author</em> ids. [[fgsd.rcsb.entity_chains]] returns both, and [[fgsd.structure.load_chain]] can load by either.</p>
+
+@@ CIF_DIR
+Default folder for single structures fetched with <code>fetch_cif</code> (<code>data/cif</code> in the project).
+
+@@ SEARCH
+RCSB search API endpoint.
+
+@@ GRAPHQL
+RCSB data (GraphQL) API endpoint.
+
+@@ post
+POST a JSON query with retries and backoff. An empty or 204 response returns an empty result set.
+
+@@ post(url)
+Endpoint: [[fgsd.rcsb.SEARCH]] or [[fgsd.rcsb.GRAPHQL]].
+
+@@ post(body)
+Search query, or GraphQL query with variables.
+
+@@ post(tries)
+Attempts before giving up.
+
+@@ cath_query
+Search node for "chain annotated with this CATH id". RCSB stores CATH lineage per instance, so the node also requires the annotation type to be CATH. Combine it with <code>quality_query</code> nodes in an <code>and</code> group.
+
+@@ cath_query(cath_id)
+CATH superfamily id such as <code>3.40.50.300</code> (any lineage level works).
+
+@@ quality_query
+Search nodes for resolution ≤ <code>max_res</code> (which excludes NMR, since it has no resolution), sequence length in range, and protein polymer type.
+
+@@ quality_query(max_res)
+Maximum resolution, Å.
+
+@@ quality_query(min_len)
+Minimum sequence length.
+
+@@ quality_query(max_len)
+Maximum sequence length.
+
+@@ fetch_cif
+Download one entry's mmCIF (uncompressed) unless it's already there; return the path. Used for single structures (tests, the pilot, the PyMOL recorder).
+
+@@ fetch_cif(pdb)
+Four-character PDB id.
+
+@@ fetch_cif(cif_dir)
+Folder to save into.
+
+@@ fetch_annotations
+CATH, ECOD and SCOP domain features per chain instance, as <code>{instance id: {"CATH": [(name, begin, end), …], …}}</code> in label numbering. Missing names become <code>"?"</code>. This is the ground truth for [[fgsd.evaluate.evaluate]].
+
+@@ fetch_annotations(ids)
+Instance ids <code>PDB.label_asym</code>, e.g. <code>2SRC.A</code>.
+
+@@ cath_superfamilies
+CATH superfamily ids per chain instance, read from each instance's CATH annotation lineage (the depth-4 nodes). Batches of 200 per request.
+
+@@ cath_superfamilies(instance_ids)
+Instance ids <code>PDB.label_asym</code>.
+
+@@ cath_superfamilies(batch)
+Instances per request.
+
+@@ representatives
+<p>One polymer-entity id per sequence-identity cluster (RCSB chooses the representative), either within one CATH superfamily or, with <code>cath_id=None</code>, across the whole PDB. Pages through results 10,000 clusters at a time.</p>
+<p>Defaults are the whole-PDB choices (≤ 3.5 Å, 40–1500 residues); Stage B passes stricter ones (≤ 2.5 Å, 80–1200). Typical numbers: 32,681 clusters across the PDB at 30%; 74 for trypsin-like proteases.</p>
+
+@@ representatives(cath_id)
+CATH superfamily id, or <code>None</code> for the whole PDB.
+
+@@ representatives(cutoff)
+Identity cutoff: 30, 50, 70, 90, 95 or 100.
+
+@@ representatives(max_res)
+Maximum resolution, Å.
+
+@@ representatives(min_len)
+Minimum length.
+
+@@ representatives(max_len)
+Maximum length.
+
+@@ representatives(page)
+Clusters per request.
+
+@@ entities_in_entries
+Polymer-entity ids within a CATH superfamily whose PDB entry is in a given list. Stage B uses it to pull in every M-CSA reference chain of a family, deliberately without quality filters, because those chains carry the catalytic labels.
+
+@@ entities_in_entries(cath_id)
+CATH superfamily id.
+
+@@ entities_in_entries(pdbs)
+PDB ids to intersect with.
+
+@@ entities_in_entries(batch)
+Ids per request.
+
+@@ entity_chains
+Map polymer-entity ids (<code>1A2C_2</code>) to their first chain instance: label chain id, author chain id, sequence length and description (GraphQL, batches of 200). The returned fields are what [[fgsd.store.build_store]] needs as records. Thrombin's heavy chain shows why both ids matter: label <code>B</code>, author <code>H</code>.
+
+@@ entity_chains(entity_ids)
+Entity ids.
+
+@@ entity_chains(batch)
+Ids per request.
+
+@@ download_cifs
+Download gzipped mmCIF files for many entries with parallel threads (existing files skipped, three attempts each). Returns the PDB ids whose file is present.
+
+@@ download_cifs(pdbs)
+PDB ids (duplicates are fine: many chains share an entry).
+
+@@ download_cifs(cif_dir)
+Folder to save <code>&lt;PDB&gt;.cif.gz</code> files into.
+
+@@ download_cifs(workers)
+Download threads.
+
+@@ uniprot_entities
+Polymer-entity ids that RCSB maps to a UniProt accession, from structures at or better than <code>max_res</code> Å (which excludes NMR). Fusion constructs are included (e.g. receptor–T4 lysozyme fusions), so map residues with [[fgsd.structure.map_to_reference]] and keep only what matches.
+
+@@ uniprot_entities(accession)
+UniProt accession, e.g. <code>P69441</code>.
+
+@@ uniprot_entities(max_res)
+Maximum resolution, Å.
+
+@@ uniprot_sequence
+The canonical sequence of a UniProt entry, from the UniProt REST API. Used as the shared numbering for all structures of one protein.
+
+@@ uniprot_sequence(accession)
+UniProt accession.

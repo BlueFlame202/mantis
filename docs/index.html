@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decomposing protein structures into rigid parts · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="index.html">fgsd <span>documentation</span></a><nav><a href="index.html" class="here">Overview</a><a href="library.html">Library guide</a><a href="concepts.html">Concepts & data structures</a><a href="experiments.html">Experiments</a><a href="api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="api/fgsd.html"><code>fgsd</code></a><a href="api/fgsd.align.html"><code>align</code></a><a href="api/fgsd.annotate.html"><code>annotate</code></a><a href="api/fgsd.decompose.html"><code>decompose</code></a><a href="api/fgsd.dynamics.html"><code>dynamics</code></a><a href="api/fgsd.enrich.html"><code>enrich</code></a><a href="api/fgsd.evaluate.html"><code>evaluate</code></a><a href="api/fgsd.md.html"><code>md</code></a><a href="api/fgsd.mdl.html"><code>mdl</code></a><a href="api/fgsd.prefilter.html"><code>prefilter</code></a><a href="api/fgsd.rcsb.html"><code>rcsb</code></a><a href="api/fgsd.shards.html"><code>shards</code></a><a href="api/fgsd.store.html"><code>store</code></a><a href="api/fgsd.structure.html"><code>structure</code></a><a href="api/fgsd.viz.html"><code>viz</code></a><a href="api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="api/viewer.render_domains.html"><code>render_domains</code></a><a href="api/viewer.render_sites.html"><code>render_sites</code></a><a href="api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="api/experiments.pilot.html"><code>pilot</code></a><a href="api/experiments.pilot.chains.html"><code>chains</code></a><a href="api/experiments.pilot.figures.html"><code>figures</code></a><a href="api/experiments.pilot.run.html"><code>run</code></a><a href="api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="api/experiments.stage_b.html"><code>stage_b</code></a><a href="api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="api/experiments.stage_b.report.html"><code>report</code></a><a href="api/experiments.stage_b.run.html"><code>run</code></a><a href="api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="api/experiments.html"><code>experiments</code></a><a href="api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="api/experiments.hinges.html"><code>hinges</code></a><a href="api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">fgsd · documentation · 2 Dec 2026</div>
+<h1>Decomposing protein structures into rigid parts</h1>
+<p class="lede"><code>fgsd</code> aligns related protein structures, "subtracts" them within a tolerance, and refines the result into a small set of reusable rigid parts (<em>generators</em>), so that each protein can be written as a <em>word</em> over those parts. This documentation covers every module, function and argument, the core data structures, and the reasons behind the design.</p>
+
+<div class="grid2">
+  <a class="card" href="library.html" style="text-decoration:none;color:inherit"><h3>Library guide</h3><p class="muted">The core library (<code>src/fgsd</code>) versus the experiments that use it, the core API at a glance, a 40-line experiment written from scratch, and the rules for writing new ones.</p></a>
+  <a class="card" href="concepts.html" style="text-decoration:none;color:inherit"><h3>Concepts &amp; data structures</h3><p class="muted">The set-algebra picture, every core structure (Chain, Match, Segment, Decomposition, Sites, Enrichment), the three numbering schemes, terms, and the design decisions with their reasons.</p></a>
+  <a class="card" href="experiments.html" style="text-decoration:none;color:inherit"><h3>Experiments</h3><p class="muted">The pilot in depth (26 chains, known answer), then Stage B (1758 chains), the whole PDB, the diagnostic scripts and how to reproduce each.</p></a>
+  <a class="card" href="api/index.html" style="text-decoration:none;color:inherit"><h3>API reference</h3><p class="muted">One page per file: signatures, every argument with type, default and meaning, dataclass fields, constants and command-line options.</p></a>
+  <div class="card"><h3>Reports</h3><p class="muted">Results and narrative live in <code>reports/</code>: <a href="../reports/full-report.html">full report</a>, <a href="../reports/decision-log.html">decision log</a>, <a href="../reports/subtracting-proteins.html">pilot report</a>.</p></div>
+</div>
+
+<section>
+<h2>The pipeline</h2>
+<div class="scroll">
+<svg class="diagram" viewBox="0 0 860 230" role="img" aria-label="Pipeline from structures through prefilter, iterated subtraction, cutting, grouping and simplification to generators and words, with annotation feeding the enrichment test">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker></defs>
+  <rect class="box" x="10" y="20" width="150" height="62" rx="6"/><text class="t" x="22" y="44">Structures</text><text class="s" x="22" y="64">structure.Chain</text>
+  <rect class="box" x="185" y="20" width="150" height="62" rx="6"/><text class="t" x="197" y="44">Prefilter</text><text class="s" x="197" y="64">prefilter.search</text>
+  <rect class="box key" x="360" y="20" width="160" height="62" rx="6"/><text class="t" x="372" y="44">Iterated subtraction</text><text class="s" x="372" y="64">align.local_matches</text>
+  <rect class="box key" x="545" y="20" width="150" height="62" rx="6"/><text class="t" x="557" y="44">Cut each chain</text><text class="s" x="557" y="64">segment_chain (λ)</text>
+  <rect class="box key" x="545" y="120" width="150" height="62" rx="6"/><text class="t" x="557" y="144">Group segments</text><text class="s" x="557" y="164">coherent_groups</text>
+  <rect class="box" x="360" y="120" width="160" height="62" rx="6"/><text class="t" x="372" y="144">Simplify</text><text class="s" x="372" y="164">decompose.simplify</text>
+  <rect class="box" x="185" y="120" width="150" height="62" rx="6"/><text class="t" x="197" y="144">Generators + words</text><text class="s" x="197" y="164">Decomposition</text>
+  <rect class="box" x="10" y="120" width="150" height="62" rx="6"/><text class="t" x="22" y="144">Enrichment</text><text class="s" x="22" y="164">enrich.enrichment</text>
+  <rect class="box" x="720" y="20" width="130" height="62" rx="6"/><text class="t" x="732" y="44">Annotation</text><text class="s" x="732" y="64">annotate.annotate</text>
+  <path class="arr" d="M160 51 H183" marker-end="url(#ah)"/><path class="arr" d="M335 51 H358" marker-end="url(#ah)"/>
+  <path class="arr" d="M520 51 H543" marker-end="url(#ah)"/><path class="arr" d="M620 82 V118" marker-end="url(#ah)"/>
+  <path class="arr" d="M545 151 H522" marker-end="url(#ah)"/><path class="arr" d="M360 151 H337" marker-end="url(#ah)"/>
+  <path class="arr" d="M185 151 H162" marker-end="url(#ah)"/>
+  <path class="arr" d="M785 82 V205 H85 V184" marker-end="url(#ah)"/>
+</svg>
+</div>
+<ol class="prose">
+  <li><strong>Structures</strong> become residue frames (<a class="xref" href="api/fgsd.structure.html#Chain"><code>Chain</code></a>).</li>
+  <li><strong>Prefilter</strong> picks candidate pairs with Foldseek (<a class="xref" href="api/fgsd.prefilter.html#search"><code>search</code></a>); the pilot skips it and compares every pair.</li>
+  <li><strong>Iterated subtraction</strong> finds rigid matches, each with its own transform (<a class="xref" href="api/fgsd.align.html#local_matches"><code>local_matches</code></a> → <a class="xref" href="api/fgsd.align.html#Match"><code>Match</code></a>).</li>
+  <li><strong>Cutting</strong> splits each chain where its match signature changes, with penalty λ (<a class="xref" href="api/fgsd.decompose.html#segment_chain"><code>segment_chain</code></a>).</li>
+  <li><strong>Grouping</strong> forms generators whose members superpose directly on a centre (<a class="xref" href="api/fgsd.decompose.html#coherent_groups"><code>coherent_groups</code></a>).</li>
+  <li><strong>Simplify</strong> fuses fragments and never-apart pairs (<a class="xref" href="api/fgsd.decompose.html#simplify"><code>simplify</code></a>).</li>
+  <li><strong>Enrichment</strong> tests generators against catalytic and binding labels (<a class="xref" href="api/fgsd.annotate.html"><code>annotate</code></a>, <a class="xref" href="api/fgsd.enrich.html#enrichment"><code>enrichment</code></a>).</li>
+</ol>
+</section>
+
+<section>
+<h2>Watch it happen</h2>
+<p class="prose">Record any pair with <code>python -m fgsd.viz.trace 2SRC.A 1GRI.A</code> and step through the subtraction in PyMOL with <code>run pymol/fgsd_pymol.py</code> and <code>fgsd_load traces/2SRCA_1GRIA</code>. See <a href="experiments.html">Experiments → PyMOL viewer</a> and <a class="xref" href="api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a>.</p>
+</section>
+
+<section>
+<h2>Suggested reading order</h2>
+<ol class="prose">
+  <li><a href="concepts.html">Concepts</a>: the vocabulary and data structures, so the API pages make sense.</li>
+  <li><a href="experiments.html">Experiments → pilot</a>: run it (about a minute) and read its output alongside the explanation.</li>
+  <li>API pages in pipeline order: <a class="xref" href="api/fgsd.structure.html"><code>structure</code></a>, <a class="xref" href="api/fgsd.align.html"><code>align</code></a>, <a class="xref" href="api/fgsd.decompose.html"><code>decompose</code></a>, <a class="xref" href="api/fgsd.enrich.html"><code>enrich</code></a>. Every page starts with a note on why the module works the way it does.</li>
+</ol>
+</section>
+
+<section>
+<h2>Quick start</h2>
+<pre><code>micromamba create -f environment.lock.yml
+micromamba run -n fgsd pip install --no-deps --no-build-isolation -e .
+micromamba run -n fgsd pytest                                   # 19 tests
+micromamba run -n fgsd python -m experiments.pilot.run --workers 4     # the pilot, ~1 min</code></pre>
+</section>
+
+<section>
+<h2>How these docs are built</h2>
+<div class="prose">
+<p>The API pages are generated by <a href="api/scripts.build_docs.html"><code>scripts/build_docs.py</code></a>, which parses the source with Python's <code>ast</code>. Nothing is imported or run, so signatures, defaults, dataclass fields, constants and command-line options always match the code. The explanations are hand-written in <code>docs/notes/&lt;module&gt;.notes</code> and merged in by symbol name; these pages come from <code>docs/pages/</code>. Changes go there, never into the generated HTML.</p>
+<pre><code>micromamba run -n fgsd python scripts/build_docs.py            # rebuild docs/
+micromamba run -n fgsd python scripts/build_docs.py --strict   # also fail if anything is undocumented</code></pre>
+<p>The build reports undocumented symbols, arguments, fields and options, notes that refer to symbols that no longer exist, and broken cross-references. At the time of writing all four counts are zero.</p>
+</div>
+</section>
+</main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

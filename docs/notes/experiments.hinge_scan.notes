@@ -1,0 +1,3 @@
+@@ module
+<p>Zero-temperature energy landscapes over domain arrangements. The question: when a protein has two observed states that differ by domain motion, is the second state a minimum of a <em>physical</em> energy? If so, a domain-level simulation could predict it; if the only minimum is the starting structure, no amount of sampling will.</p>
+<p>[[experiments.hinge_scan.run]] computes the landscapes; [[experiments.hinge_scan.report]] writes <code>reports/hinge-scan.html</code>. Core machinery: [[fgsd.md]] (force field, restrained minimisation) and [[fgsd.dynamics]] (rigid domains, screw paths).</p>

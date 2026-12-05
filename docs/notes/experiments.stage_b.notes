@@ -1,0 +1,10 @@
+@@ module
+<p>Stage B: do small reused parts hold catalytic and ligand-binding residues? Files:</p>
+<ul>
+<li>[[experiments.stage_b.family_scan]] → [[experiments.stage_b.dataset]]: choose families, build the chain set;</li>
+<li>[[experiments.stage_b.run]]: prefilter, subtraction, decomposition across resolutions, annotation, enrichment;</li>
+<li>[[experiments.stage_b.report]]: summarise a saved run;</li>
+<li>[[experiments.stage_b.sweep]]: robustness to thresholds;</li>
+<li>[[experiments.stage_b.inspect_catalytic]]: what's inside a significant generator;</li>
+<li>[[experiments.stage_b.diagnostics]]: the investigations behind the method fixes.</li>
+</ul>

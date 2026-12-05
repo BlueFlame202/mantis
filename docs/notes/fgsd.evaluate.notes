@@ -1,0 +1,82 @@
+@@ module
+<p>Agreement between a decomposition and CATH domain boundaries, against random baselines. Used on the pilot, where CATH is the known answer. It's an <em>evaluation</em> only: no parameter is chosen from it, except where explicitly noted in the decision log.</p>
+<p>Three views:</p>
+<ul>
+<li><strong>Adjusted Rand index (ARI)</strong> between our per-residue segment labels and CATH domain labels. 1 = identical partition, 0 = chance.</li>
+<li><strong>Boundary precision and recall</strong>: a cut counts if it's within ±10 residues of a CATH boundary.</li>
+<li><strong>Purity</strong> of each shared generator: the share of its instances whose majority CATH domain name is the generator's most common one.</li>
+</ul>
+<p>Random baselines use the same number of segments per chain, so a method can't score well just by cutting more or less often.</p>
+
+@@ cath_labels
+Per-residue CATH domain index for a chain (−1 where unannotated), using label numbering. Pieces of a discontinuous domain that share a name get the same index.
+
+@@ cath_labels(chain)
+Chain (uses <code>seq_ids</code>).
+
+@@ cath_labels(ann)
+CATH features for this chain: <code>[(name, begin, end), …]</code> in label numbering.
+
+@@ cath_names
+Per-residue CATH domain name (empty string where unannotated).
+
+@@ cath_names(chain)
+Chain.
+
+@@ cath_names(ann)
+CATH features for this chain.
+
+@@ _boundaries
+Positions where a label array changes value.
+
+@@ _boundaries(lab)
+Per-residue labels.
+
+@@ boundary_f1
+Boundary agreement within a tolerance. Returns <code>(predicted cuts near a true cut, predicted cuts, true cuts near a predicted cut, true cuts)</code>; the evaluation sums these over chains to get precision and recall.
+
+@@ boundary_f1(pred)
+Predicted per-residue labels.
+
+@@ boundary_f1(true)
+CATH per-residue labels.
+
+@@ boundary_f1(tol)
+Tolerance in residues.
+
+@@ random_segmentation
+Random cut of a chain of length <code>L</code> into <code>k</code> segments, each at least <code>min_len</code> long (uniform over cut positions). The baseline for ARI and boundary scores.
+
+@@ random_segmentation(L)
+Chain length.
+
+@@ random_segmentation(k)
+Number of segments.
+
+@@ random_segmentation(min_len)
+Minimum segment length.
+
+@@ random_segmentation(rng)
+NumPy random generator.
+
+@@ evaluate
+<p>Score a decomposition against CATH. For each annotated chain: ARI against CATH, the mean ARI of <code>n_random</code> random segmentations with the same segment count, and boundary counts. Aggregates: mean ARI, mean random ARI, a permutation p-value (how often the random mean reaches ours), boundary precision/recall for both, generator purity, and the share of residues in shared generators.</p>
+<p>Returns a dictionary; the runners print it and save it to <code>summary.json</code>.</p>
+
+@@ evaluate(chains)
+Chains.
+
+@@ evaluate(dec)
+Decomposition.
+
+@@ evaluate(ann)
+CATH annotations per chain name (from <code>data/annotations.json</code>).
+
+@@ evaluate(min_len)
+Minimum segment length for the random baselines (match the decomposition's).
+
+@@ evaluate(n_random)
+Random segmentations per chain.
+
+@@ evaluate(seed)
+Random seed.

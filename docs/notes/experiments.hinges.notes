@@ -1,0 +1,3 @@
+@@ module
+<p>Part 2, step 1: <strong>is backbone geometry more variable at domain boundaries?</strong> [[experiments.hinges.run]] collects many structures of each of seven hinge proteins and tests boundary zones against the rest; [[experiments.hinges.report]] draws per-protein profiles (<code>reports/hinges.html</code>).</p>
+<p>Result: no robust boundary effect once two artifacts were removed. Bond-angle (τ) variation is higher at CATH boundaries only because boundaries are loops. See the report for details and why the test is underpowered.</p>

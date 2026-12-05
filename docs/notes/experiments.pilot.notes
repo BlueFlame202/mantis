@@ -1,0 +1,8 @@
+@@ module
+<p>The pilot: does subtraction recover known domains as generators? Files:</p>
+<ul>
+<li>[[experiments.pilot.chains]]: the 26 chains and their CATH ground truth;</li>
+<li>[[experiments.pilot.run]]: the experiment end to end (about a minute);</li>
+<li>[[experiments.pilot.sweep]]: robustness to the matching thresholds (24 settings).</li>
+</ul>
+<p>Full walkthrough: [[experiments|Experiments → pilot]].</p>

@@ -1,0 +1,335 @@
+@@ module
+<p>Builds this documentation. The <strong>API is extracted automatically</strong> from the source with Python's <code>ast</code>; the <strong>meaning and reasoning are hand-written</strong> in <code>docs/notes/</code> and merged in by symbol name. Pages in <code>docs/pages/</code> are wrapped in the same layout.</p>
+<p><strong>Why <code>ast</code> rather than importing (pdoc-style).</strong> Nothing is imported or executed, so scripts with top-level work (most analysis scripts run on import) can be documented safely, and the build needs no data or network. Defaults are shown exactly as written in the source.</p>
+<p><strong>Why separate notes.</strong> Regenerating the API never overwrites hand-written text, and the build can measure coverage. It reports every symbol, argument, field or option without a note, every note naming a symbol that no longer exists (e.g. after a rename), and every broken cross-reference. <code>--strict</code> turns any of these into a failing exit status, so it can guard a CI job.</p>
+<p><strong>Notes syntax.</strong> <code>@@ symbol</code> starts an entry; the body is HTML. Keys: <code>module</code>, <code>func</code>, <code>Class</code>, <code>Class.method</code>, <code>func(arg)</code>, <code>Class.method(arg)</code>, <code>Class.field</code>, <code>--option</code>, <code>CONSTANT</code>. Cross-references: <code>&#91;&#91;fgsd.align.local_matches&#93;&#93;</code> or <code>&#91;&#91;target|label&#93;&#93;</code>; page names <code>index</code>, <code>concepts</code>, <code>experiments</code>, <code>api</code> also work.</p>
+
+@@ Arg
+One function argument as extracted.
+
+@@ Arg.name
+Name (prefixed <code>*</code>/<code>**</code> for variadic arguments).
+
+@@ Arg.annotation
+Type annotation as written, or empty.
+
+@@ Arg.default
+Default as written in the source, or <code>None</code> if required.
+
+@@ Func
+One function or method as extracted.
+
+@@ Func.name
+Bare name.
+
+@@ Func.args
+Arguments in order (<code>self</code>/<code>cls</code> omitted).
+
+@@ Func.returns
+Return annotation as written, or empty.
+
+@@ Func.doc
+Docstring.
+
+@@ Func.line
+Line number of the <code>def</code>.
+
+@@ Func.decorators
+Decorators as written.
+
+@@ Func.nested
+Names of functions defined inside it (documented in the parent's note).
+
+@@ Field
+One class-level annotated attribute (a dataclass field).
+
+@@ Field.name
+Name.
+
+@@ Field.annotation
+Type as written.
+
+@@ Field.default
+Default as written, or <code>None</code>.
+
+@@ Field.comment
+Trailing <code>#</code> comment on the same line, shown when no note exists.
+
+@@ Field.line
+Line number.
+
+@@ Klass
+One class as extracted (named to avoid the keyword).
+
+@@ Klass.name
+Class name.
+
+@@ Klass.doc
+Docstring.
+
+@@ Klass.line
+Line number.
+
+@@ Klass.bases
+Base classes as written.
+
+@@ Klass.is_dataclass
+Whether a <code>@dataclass</code> decorator is present.
+
+@@ Klass.fields
+Annotated attributes.
+
+@@ Klass.methods
+Methods.
+
+@@ Const
+A module-level constant (UPPER_CASE name).
+
+@@ Const.name
+Name.
+
+@@ Const.value
+Value as written (truncated).
+
+@@ Const.comment
+Trailing comment, shown when no note exists.
+
+@@ Const.line
+Line number.
+
+@@ Option
+One argparse option found in the module.
+
+@@ Option.flags
+Option strings, e.g. <code>["--lam"]</code>.
+
+@@ Option.default
+Default as written.
+
+@@ Option.type
+<code>type=</code> as written.
+
+@@ Option.action
+<code>action=</code>, e.g. <code>store_true</code>.
+
+@@ Option.help
+<code>help=</code> text, shown alongside any note.
+
+@@ Module
+Everything extracted from one file.
+
+@@ Module.dotted
+Dotted name: <code>fgsd.…</code> for the package, <code>scripts.…</code> for scripts.
+
+@@ Module.path
+Source file.
+
+@@ Module.doc
+Module docstring.
+
+@@ Module.lines
+Line count.
+
+@@ Module.consts
+Constants.
+
+@@ Module.classes
+Classes.
+
+@@ Module.funcs
+Top-level functions.
+
+@@ Module.options
+Command-line options.
+
+@@ Module.imports_from_pkg
+Package-internal imports, listed as dependencies on the page.
+
+@@ Linker
+Resolves <code>[[…]]</code> cross-references to page links and records the ones that don't resolve.
+
+@@ Linker.__init__
+Index every module, function, class, method, field and constant by dotted name.
+
+@@ Linker.__init__(mods)
+Extracted modules.
+
+@@ Linker.__call__
+Replace references in a piece of HTML; unknown targets render as plain code and are recorded in <code>broken</code>.
+
+@@ Linker.__call__(text)
+HTML containing references.
+
+@@ Linker.__call__(where)
+Where the text came from, for the broken-reference report.
+
+@@ Linker.__call__(prefix)
+Relative path from the current page to the docs root (<code>""</code> or <code>"../"</code>).
+
+@@ _src
+Source text of an AST node, truncated for display.
+
+@@ _src(node)
+AST node.
+
+@@ _src(limit)
+Maximum characters.
+
+@@ _comment
+Trailing comment on a source line, ignoring <code>#</code> inside strings (by quote parity, which is good enough for this codebase).
+
+@@ _comment(lines)
+Source lines.
+
+@@ _comment(lineno)
+1-based line number.
+
+@@ _func
+Extract a function: arguments with annotations and defaults (aligning defaults from the right, as Python does), variadics, keyword-only arguments, return type, docstring, decorators, nested functions.
+
+@@ _func(node)
+<code>FunctionDef</code> node.
+
+@@ _func(qual)
+Qualified name (<code>f</code> or <code>Class.f</code>).
+
+@@ _options
+Find <code>add_argument</code> calls with literal option strings anywhere in the module.
+
+@@ _options(tree)
+Parsed module.
+
+@@ extract
+Parse one file into a [[scripts.build_docs.Module]].
+
+@@ extract(path)
+Source file.
+
+@@ extract(dotted)
+Dotted name to give it.
+
+@@ discover
+Extract every <code>.py</code> file under <code>src/fgsd</code> and <code>scripts</code>.
+
+@@ load_notes
+Read <code>docs/notes/&lt;dotted&gt;.notes</code> into <code>{key: html}</code>.
+
+@@ load_notes(dotted)
+Module's dotted name.
+
+@@ esc
+HTML-escape text.
+
+@@ esc(s)
+Text.
+
+@@ doc_html
+Render a docstring: indented or bulleted paragraphs stay preformatted, others are reflowed.
+
+@@ doc_html(doc)
+Docstring.
+
+@@ layout
+Wrap a page body in the shared layout: top navigation, module sidebar grouped by package, footer.
+
+@@ layout(title)
+Page title.
+
+@@ layout(body)
+Page body HTML.
+
+@@ layout(where)
+<code>"root"</code> for docs/*.html or <code>"api"</code> for docs/api/*.html (sets relative paths).
+
+@@ layout(mods)
+All modules, for the sidebar.
+
+@@ layout(current)
+Key of the current page, highlighted in the navigation.
+
+@@ arg_table
+Argument table for a function: name, kind, type, default ("required" if none), and the note's meaning. Missing meanings are recorded.
+
+@@ arg_table(f)
+Function.
+
+@@ arg_table(notes)
+Module's notes.
+
+@@ arg_table(link)
+Cross-reference resolver.
+
+@@ arg_table(where)
+Location label for broken references.
+
+@@ arg_table(missing)
+List that collects undocumented items.
+
+@@ sig
+Signature as one line, or one argument per line if longer than 88 characters.
+
+@@ sig(f)
+Function.
+
+@@ render_func
+One function's block: anchor, location, signature, note, argument table, nested helpers, docstring.
+
+@@ render_func(f)
+Function.
+
+@@ render_func(m)
+Its module.
+
+@@ render_func(notes)
+Module notes.
+
+@@ render_func(link)
+Cross-reference resolver.
+
+@@ render_func(missing)
+Collects undocumented items.
+
+@@ render_func(level)
+Heading level (<code>h3</code> for functions, <code>h4</code> for methods).
+
+@@ render_class
+One class's block: note, fields table, docstring, methods.
+
+@@ render_class(c)
+Class.
+
+@@ render_class(m)
+Its module.
+
+@@ render_class(notes)
+Module notes.
+
+@@ render_class(link)
+Cross-reference resolver.
+
+@@ render_class(missing)
+Collects undocumented items.
+
+@@ render_module
+A full module page. Also lists notes that match no symbol (stray notes). Returns <code>(body, missing, stray)</code>.
+
+@@ render_module(m)
+Module.
+
+@@ render_module(link)
+Cross-reference resolver.
+
+@@ render_module(mods)
+All modules (unused; kept for symmetry with <code>layout</code>).
+
+@@ render_api_index
+The API index page: every module with summary, size, function count and undocumented count.
+
+@@ render_api_index(mods)
+Modules.
+
+@@ render_api_index(stats)
+Per-module <code>(unused, undocumented count)</code>.
+
+@@ main
+Build everything and print the coverage report.

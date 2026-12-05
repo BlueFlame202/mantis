@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scripts.build_docs · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html" class="here"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">scripts/build_docs.py · 563 lines</div>
+<h1><code>scripts.build_docs</code></h1>
+<div class="note lead"><p>Builds this documentation. The <strong>API is extracted automatically</strong> from the source with Python's <code>ast</code>; the <strong>meaning and reasoning are hand-written</strong> in <code>docs/notes/</code> and merged in by symbol name. Pages in <code>docs/pages/</code> are wrapped in the same layout.</p>
+<p><strong>Why <code>ast</code> rather than importing (pdoc-style).</strong> Nothing is imported or executed, so scripts with top-level work (most analysis scripts run on import) can be documented safely, and the build needs no data or network. Defaults are shown exactly as written in the source.</p>
+<p><strong>Why separate notes.</strong> Regenerating the API never overwrites hand-written text, and the build can measure coverage. It reports every symbol, argument, field or option without a note, every note naming a symbol that no longer exists (e.g. after a rename), and every broken cross-reference. <code>--strict</code> turns any of these into a failing exit status, so it can guard a CI job.</p>
+<p><strong>Notes syntax.</strong> <code>@@ symbol</code> starts an entry; the body is HTML. Keys: <code>module</code>, <code>func</code>, <code>Class</code>, <code>Class.method</code>, <code>func(arg)</code>, <code>Class.method(arg)</code>, <code>Class.field</code>, <code>--option</code>, <code>CONSTANT</code>. Cross-references: <code>&#91;&#91;fgsd.align.local_matches&#93;&#93;</code> or <code>&#91;&#91;target|label&#93;&#93;</code>; page names <code>index</code>, <code>concepts</code>, <code>experiments</code>, <code>api</code> also work.</p></div>
+
+<nav class="toc"><a href="#cli">Command line</a> <a href="#constants">Constants</a> <a href="#Arg"><code>Arg</code></a> <a href="#Func"><code>Func</code></a> <a href="#Field"><code>Field</code></a> <a href="#Klass"><code>Klass</code></a> <a href="#Const"><code>Const</code></a> <a href="#Option"><code>Option</code></a> <a href="#Module"><code>Module</code></a> <a href="#Linker"><code>Linker</code></a> <a href="#_src"><code>_src</code></a> <a href="#_comment"><code>_comment</code></a> <a href="#_func"><code>_func</code></a> <a href="#_options"><code>_options</code></a> <a href="#extract"><code>extract</code></a> <a href="#discover"><code>discover</code></a> <a href="#load_notes"><code>load_notes</code></a> <a href="#esc"><code>esc</code></a> <a href="#doc_html"><code>doc_html</code></a> <a href="#layout"><code>layout</code></a> <a href="#arg_table"><code>arg_table</code></a> <a href="#sig"><code>sig</code></a> <a href="#render_func"><code>render_func</code></a> <a href="#render_class"><code>render_class</code></a> <a href="#render_module"><code>render_module</code></a> <a href="#render_api_index"><code>render_api_index</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Build the HTML documentation in docs/.</p><p>Two layers, kept separate so regenerating never destroys hand-written text:</p><pre class="docstring">* **Extracted API** – every module in src/fgsd, experiments/, pymol/ and scripts/ is parsed with `ast` (nothing is
+  imported or run). For each file it collects the module docstring, constants, classes and
+  dataclass fields (type, default, inline comment), functions and methods (every argument
+  with its annotation and default, return type, docstring, line number), and argparse
+  command-line options.
+* **Hand-written notes** – docs/notes/&lt;module&gt;.notes, merged in by symbol name:</pre><pre class="docstring">      @@ module                    note shown under the module header
+      @@ local_matches             note for a function, class or method (Class.method)
+      @@ local_matches(p)          meaning of one argument (Class.method(arg) for methods)
+      @@ Params.ca_cut             meaning of one dataclass field
+      @@ --lam                     meaning of one command-line option</pre><pre class="docstring">  Note bodies are HTML. `[[fgsd.align.local_matches]]` becomes a cross-reference link.</pre><p>Hand-written pages live in docs/pages/*.html (body only) and are wrapped in the same layout. The build prints a coverage report: symbols, arguments and options that have no note.</p><pre class="docstring">    micromamba run -n fgsd python scripts/build_docs.py          # writes docs/*.html, docs/api/*.html
+    micromamba run -n fgsd python scripts/build_docs.py --strict # exit 1 if anything is undocumented</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python scripts/build_docs.py [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--strict</code></td><td><code>flag</code></td><td><code>off</code></td><td>exit with status 1 if anything is undocumented</td></tr></tbody></table></div></section>
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ROOT</code></td><td><code>Path(__file__).resolve().parents[1]</code></td><td></td></tr><tr><td><code>DOCS</code></td><td><code>ROOT / &#x27;docs&#x27;</code></td><td></td></tr><tr><td><code>NOTES</code></td><td><code>DOCS / &#x27;notes&#x27;</code></td><td></td></tr><tr><td><code>PAGES</code></td><td><code>DOCS / &#x27;pages&#x27;</code></td><td></td></tr><tr><td><code>SOURCES</code></td><td><code>[(&#x27;src/fgsd&#x27;, &#x27;fgsd&#x27;), (&#x27;experiments&#x27;, &#x27;experiments&#x27;), (&#x27;pymol&#x27;, &#x27;viewer&#x27;), (&#x27;scripts&#x27;, &#x27;scripts&#x27;)]</code></td><td></td></tr><tr><td><code>STYLE_HREF</code></td><td><code>{&#x27;root&#x27;: &#x27;assets/style.css&#x27;, &#x27;api&#x27;: &#x27;../assets/style.css&#x27;}</code></td><td></td></tr><tr><td><code>NAV</code></td><td><code>[(&#x27;index&#x27;, &#x27;Overview&#x27;), (&#x27;library&#x27;, &#x27;Library guide&#x27;), (&#x27;concepts&#x27;, &#x27;Concepts &amp; data structures&#x27;), (&#x27;experimen…</code></td><td></td></tr></tbody></table></div></section>
+<section><h2>Classes</h2><article class="sym cls" id="Arg">
+<h3><a href="#Arg">Arg</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:46</span></div>
+<pre class="sig"><code>class Arg</code></pre>
+<div class="note">One function argument as extracted.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td></td><td>Name (prefixed <code>*</code>/<code>**</code> for variadic arguments).</td></tr><tr><td><code>annotation</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Type annotation as written, or empty.</td></tr><tr><td><code>default</code></td><td><code>str | None</code></td><td><code>None</code></td><td>Default as written in the source, or <code>None</code> if required.</td></tr><tr><td><code>kind</code></td><td><code>str</code></td><td><code>&#x27;positional&#x27;</code></td><td><span class="muted">source comment: positional | keyword-only | *args | **kwargs</span></td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Func">
+<h3><a href="#Func">Func</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:54</span></div>
+<pre class="sig"><code>class Func</code></pre>
+<div class="note">One function or method as extracted.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td></td><td>Bare name.</td></tr><tr><td><code>qual</code></td><td><code>str</code></td><td></td><td><span class="muted">source comment: &quot;f&quot; or &quot;Class.f&quot;</span></td></tr><tr><td><code>args</code></td><td><code>list[Arg]</code></td><td></td><td>Arguments in order (<code>self</code>/<code>cls</code> omitted).</td></tr><tr><td><code>returns</code></td><td><code>str</code></td><td></td><td>Return annotation as written, or empty.</td></tr><tr><td><code>doc</code></td><td><code>str</code></td><td></td><td>Docstring.</td></tr><tr><td><code>line</code></td><td><code>int</code></td><td></td><td>Line number of the <code>def</code>.</td></tr><tr><td><code>decorators</code></td><td><code>list[str]</code></td><td></td><td>Decorators as written.</td></tr><tr><td><code>nested</code></td><td><code>list[str]</code></td><td><code>field(default_factory=list)</code></td><td>Names of functions defined inside it (documented in the parent's note).</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Field">
+<h3><a href="#Field">Field</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:66</span></div>
+<pre class="sig"><code>class Field</code></pre>
+<div class="note">One class-level annotated attribute (a dataclass field).</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td></td><td>Name.</td></tr><tr><td><code>annotation</code></td><td><code>str</code></td><td></td><td>Type as written.</td></tr><tr><td><code>default</code></td><td><code>str | None</code></td><td></td><td>Default as written, or <code>None</code>.</td></tr><tr><td><code>comment</code></td><td><code>str</code></td><td></td><td>Trailing <code>#</code> comment on the same line, shown when no note exists.</td></tr><tr><td><code>line</code></td><td><code>int</code></td><td></td><td>Line number.</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Klass">
+<h3><a href="#Klass">Klass</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:75</span></div>
+<pre class="sig"><code>class Klass</code></pre>
+<div class="note">One class as extracted (named to avoid the keyword).</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td></td><td>Class name.</td></tr><tr><td><code>doc</code></td><td><code>str</code></td><td></td><td>Docstring.</td></tr><tr><td><code>line</code></td><td><code>int</code></td><td></td><td>Line number.</td></tr><tr><td><code>bases</code></td><td><code>list[str]</code></td><td></td><td>Base classes as written.</td></tr><tr><td><code>is_dataclass</code></td><td><code>bool</code></td><td></td><td>Whether a <code>@dataclass</code> decorator is present.</td></tr><tr><td><code>fields</code></td><td><code>list[Field]</code></td><td></td><td>Annotated attributes.</td></tr><tr><td><code>methods</code></td><td><code>list[Func]</code></td><td></td><td>Methods.</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Const">
+<h3><a href="#Const">Const</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:86</span></div>
+<pre class="sig"><code>class Const</code></pre>
+<div class="note">A module-level constant (UPPER_CASE name).</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td></td><td>Name.</td></tr><tr><td><code>value</code></td><td><code>str</code></td><td></td><td>Value as written (truncated).</td></tr><tr><td><code>comment</code></td><td><code>str</code></td><td></td><td>Trailing comment, shown when no note exists.</td></tr><tr><td><code>line</code></td><td><code>int</code></td><td></td><td>Line number.</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Option">
+<h3><a href="#Option">Option</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:94</span></div>
+<pre class="sig"><code>class Option</code></pre>
+<div class="note">One argparse option found in the module.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>flags</code></td><td><code>list[str]</code></td><td></td><td>Option strings, e.g. <code>["--lam"]</code>.</td></tr><tr><td><code>default</code></td><td><code>str | None</code></td><td></td><td>Default as written.</td></tr><tr><td><code>type</code></td><td><code>str</code></td><td></td><td><code>type=</code> as written.</td></tr><tr><td><code>action</code></td><td><code>str</code></td><td></td><td><code>action=</code>, e.g. <code>store_true</code>.</td></tr><tr><td><code>help</code></td><td><code>str</code></td><td></td><td><code>help=</code> text, shown alongside any note.</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Module">
+<h3><a href="#Module">Module</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>scripts/build_docs.py:103</span></div>
+<pre class="sig"><code>class Module</code></pre>
+<div class="note">Everything extracted from one file.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>dotted</code></td><td><code>str</code></td><td></td><td>Dotted name: <code>fgsd.…</code> for the package, <code>scripts.…</code> for scripts.</td></tr><tr><td><code>path</code></td><td><code>Path</code></td><td></td><td>Source file.</td></tr><tr><td><code>doc</code></td><td><code>str</code></td><td></td><td>Module docstring.</td></tr><tr><td><code>lines</code></td><td><code>int</code></td><td></td><td>Line count.</td></tr><tr><td><code>consts</code></td><td><code>list[Const]</code></td><td></td><td>Constants.</td></tr><tr><td><code>classes</code></td><td><code>list[Klass]</code></td><td></td><td>Classes.</td></tr><tr><td><code>funcs</code></td><td><code>list[Func]</code></td><td></td><td>Top-level functions.</td></tr><tr><td><code>options</code></td><td><code>list[Option]</code></td><td></td><td>Command-line options.</td></tr><tr><td><code>imports_from_pkg</code></td><td><code>list[str]</code></td><td></td><td>Package-internal imports, listed as dependencies on the page.</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Linker">
+<h3><a href="#Linker">Linker</a> <span class="tag">class</span></h3>
+<div class="meta"><span>scripts/build_docs.py:242</span></div>
+<pre class="sig"><code>class Linker</code></pre>
+<div class="note">Resolves <code>[[…]]</code> cross-references to page links and records the ones that don't resolve.</div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Resolves [[dotted.symbol]] references against the extracted modules.</p></div>
+<div class="methods"><article class="sym" id="Linker.__init__">
+<h4><a href="#Linker.__init__">Linker.__init__</a> <span class="tag">internal</span></h4>
+<div class="meta"><span>scripts/build_docs.py:245</span></div>
+<pre class="sig"><code>__init__(mods: list[Module])</code></pre>
+<div class="note">Index every module, function, class, method, field and constant by dotted name.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>mods</code></td><td><code>list[Module]</code></td><td><span class=muted>required</span></td><td>Extracted modules.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="Linker.__call__">
+<h4><a href="#Linker.__call__">Linker.__call__</a> <span class="tag">internal</span></h4>
+<div class="meta"><span>scripts/build_docs.py:261</span></div>
+<pre class="sig"><code>__call__(text: str, where: str, prefix: str) -&gt; str</code></pre>
+<div class="note">Replace references in a piece of HTML; unknown targets render as plain code and are recorded in <code>broken</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>text</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>HTML containing references.</td></tr><tr><td><code>where</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Where the text came from, for the broken-reference report.</td></tr><tr><td><code>prefix</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Relative path from the current page to the docs root (<code>""</code> or <code>"../"</code>).</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>rep</code></p>
+
+</article></div>
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="_src">
+<h3><a href="#_src">_src</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>scripts/build_docs.py:115</span></div>
+<pre class="sig"><code>_src(node, limit: int = 80) -&gt; str</code></pre>
+<div class="note">Source text of an AST node, truncated for display.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>node</code></td><td><code></code></td><td><span class=muted>required</span></td><td>AST node.</td></tr><tr><td><code>limit</code></td><td><code>int</code></td><td><code>80</code></td><td>Maximum characters.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_comment">
+<h3><a href="#_comment">_comment</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>scripts/build_docs.py:120</span></div>
+<pre class="sig"><code>_comment(lines: list[str], lineno: int) -&gt; str</code></pre>
+<div class="note">Trailing comment on a source line, ignoring <code>#</code> inside strings (by quote parity, which is good enough for this codebase).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>lines</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>Source lines.</td></tr><tr><td><code>lineno</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>1-based line number.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_func">
+<h3><a href="#_func">_func</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>scripts/build_docs.py:132</span></div>
+<pre class="sig"><code>_func(node: ast.FunctionDef, qual: str) -&gt; Func</code></pre>
+<div class="note">Extract a function: arguments with annotations and defaults (aligning defaults from the right, as Python does), variadics, keyword-only arguments, return type, docstring, decorators, nested functions.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>node</code></td><td><code>ast.FunctionDef</code></td><td><span class=muted>required</span></td><td><code>FunctionDef</code> node.</td></tr><tr><td><code>qual</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Qualified name (<code>f</code> or <code>Class.f</code>).</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_options">
+<h3><a href="#_options">_options</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>scripts/build_docs.py:155</span></div>
+<pre class="sig"><code>_options(tree: ast.AST) -&gt; list[Option]</code></pre>
+<div class="note">Find <code>add_argument</code> calls with literal option strings anywhere in the module.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>tree</code></td><td><code>ast.AST</code></td><td><span class=muted>required</span></td><td>Parsed module.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="extract">
+<h3><a href="#extract">extract</a></h3>
+<div class="meta"><span>scripts/build_docs.py:169</span></div>
+<pre class="sig"><code>extract(path: Path, dotted: str) -&gt; Module</code></pre>
+<div class="note">Parse one file into a <a class="xref" href="../api/scripts.build_docs.html#Module"><code>Module</code></a>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>path</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Source file.</td></tr><tr><td><code>dotted</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Dotted name to give it.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="discover">
+<h3><a href="#discover">discover</a></h3>
+<div class="meta"><span>scripts/build_docs.py:201</span></div>
+<pre class="sig"><code>discover() -&gt; list[Module]</code></pre>
+<div class="note">Extract every <code>.py</code> file under <code>src/fgsd</code> and <code>scripts</code>.</div>
+<p class="muted">No arguments.</p>
+
+
+</article><article class="sym" id="load_notes">
+<h3><a href="#load_notes">load_notes</a></h3>
+<div class="meta"><span>scripts/build_docs.py:216</span></div>
+<pre class="sig"><code>load_notes(dotted: str) -&gt; dict[str, str]</code></pre>
+<div class="note">Read <code>docs/notes/&lt;dotted&gt;.notes</code> into <code>{key: html}</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>dotted</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Module's dotted name.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="esc">
+<h3><a href="#esc">esc</a></h3>
+<div class="meta"><span>scripts/build_docs.py:238</span></div>
+<pre class="sig"><code>esc(s: str) -&gt; str</code></pre>
+<div class="note">HTML-escape text.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>s</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Text.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="doc_html">
+<h3><a href="#doc_html">doc_html</a></h3>
+<div class="meta"><span>scripts/build_docs.py:278</span></div>
+<pre class="sig"><code>doc_html(doc: str) -&gt; str</code></pre>
+<div class="note">Render a docstring: indented or bulleted paragraphs stay preformatted, others are reflowed.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>doc</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Docstring.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Docstrings as preformatted-ish paragraphs (they are plain text, not markup).</p></div>
+</article><article class="sym" id="layout">
+<h3><a href="#layout">layout</a></h3>
+<div class="meta"><span>scripts/build_docs.py:296</span></div>
+<pre class="sig"><code>layout(title: str, body: str, where: str, mods: list[Module], current: str) -&gt; str</code></pre>
+<div class="note">Wrap a page body in the shared layout: top navigation, module sidebar grouped by package, footer.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>title</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Page title.</td></tr><tr><td><code>body</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Page body HTML.</td></tr><tr><td><code>where</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td><code>"root"</code> for docs/*.html or <code>"api"</code> for docs/api/*.html (sets relative paths).</td></tr><tr><td><code>mods</code></td><td><code>list[Module]</code></td><td><span class=muted>required</span></td><td>All modules, for the sidebar.</td></tr><tr><td><code>current</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Key of the current page, highlighted in the navigation.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="arg_table">
+<h3><a href="#arg_table">arg_table</a></h3>
+<div class="meta"><span>scripts/build_docs.py:342</span></div>
+<pre class="sig"><code>arg_table(f: Func, notes: dict, link, where: str, missing: list) -&gt; str</code></pre>
+<div class="note">Argument table for a function: name, kind, type, default ("required" if none), and the note's meaning. Missing meanings are recorded.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>f</code></td><td><code>Func</code></td><td><span class=muted>required</span></td><td>Function.</td></tr><tr><td><code>notes</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Module's notes.</td></tr><tr><td><code>link</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Cross-reference resolver.</td></tr><tr><td><code>where</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Location label for broken references.</td></tr><tr><td><code>missing</code></td><td><code>list</code></td><td><span class=muted>required</span></td><td>List that collects undocumented items.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="sig">
+<h3><a href="#sig">sig</a></h3>
+<div class="meta"><span>scripts/build_docs.py:362</span></div>
+<pre class="sig"><code>sig(f: Func) -&gt; str</code></pre>
+<div class="note">Signature as one line, or one argument per line if longer than 88 characters.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>f</code></td><td><code>Func</code></td><td><span class=muted>required</span></td><td>Function.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="render_func">
+<h3><a href="#render_func">render_func</a></h3>
+<div class="meta"><span>scripts/build_docs.py:378</span></div>
+<pre class="sig"><code>render_func(
+    f: Func,
+    m: Module,
+    notes: dict,
+    link,
+    missing: list,
+    level: str = &#x27;h3&#x27;
+) -&gt; str</code></pre>
+<div class="note">One function's block: anchor, location, signature, note, argument table, nested helpers, docstring.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>f</code></td><td><code>Func</code></td><td><span class=muted>required</span></td><td>Function.</td></tr><tr><td><code>m</code></td><td><code>Module</code></td><td><span class=muted>required</span></td><td>Its module.</td></tr><tr><td><code>notes</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Module notes.</td></tr><tr><td><code>link</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Cross-reference resolver.</td></tr><tr><td><code>missing</code></td><td><code>list</code></td><td><span class=muted>required</span></td><td>Collects undocumented items.</td></tr><tr><td><code>level</code></td><td><code>str</code></td><td><code>&#x27;h3&#x27;</code></td><td>Heading level (<code>h3</code> for functions, <code>h4</code> for methods).</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="render_class">
+<h3><a href="#render_class">render_class</a></h3>
+<div class="meta"><span>scripts/build_docs.py:399</span></div>
+<pre class="sig"><code>render_class(c: Klass, m: Module, notes: dict, link, missing: list) -&gt; str</code></pre>
+<div class="note">One class's block: note, fields table, docstring, methods.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>c</code></td><td><code>Klass</code></td><td><span class=muted>required</span></td><td>Class.</td></tr><tr><td><code>m</code></td><td><code>Module</code></td><td><span class=muted>required</span></td><td>Its module.</td></tr><tr><td><code>notes</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Module notes.</td></tr><tr><td><code>link</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Cross-reference resolver.</td></tr><tr><td><code>missing</code></td><td><code>list</code></td><td><span class=muted>required</span></td><td>Collects undocumented items.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="render_module">
+<h3><a href="#render_module">render_module</a></h3>
+<div class="meta"><span>scripts/build_docs.py:436</span></div>
+<pre class="sig"><code>render_module(m: Module, link, mods) -&gt; tuple[str, list]</code></pre>
+<div class="note">A full module page. Also lists notes that match no symbol (stray notes). Returns <code>(body, missing, stray)</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>m</code></td><td><code>Module</code></td><td><span class=muted>required</span></td><td>Module.</td></tr><tr><td><code>link</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Cross-reference resolver.</td></tr><tr><td><code>mods</code></td><td><code></code></td><td><span class=muted>required</span></td><td>All modules (unused; kept for symmetry with <code>layout</code>).</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="render_api_index">
+<h3><a href="#render_api_index">render_api_index</a></h3>
+<div class="meta"><span>scripts/build_docs.py:508</span></div>
+<pre class="sig"><code>render_api_index(mods, stats) -&gt; str</code></pre>
+<div class="note">The API index page: every module with summary, size, function count and undocumented count.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>mods</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Modules.</td></tr><tr><td><code>stats</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Per-module <code>(unused, undocumented count)</code>.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>scripts/build_docs.py:524</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Build everything and print the coverage report.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

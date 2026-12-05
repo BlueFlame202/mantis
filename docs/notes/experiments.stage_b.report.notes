@@ -1,0 +1,17 @@
+@@ module
+Print a summary of a saved Stage B report: the families in the set, then for each resolution level the number of significant generators by family, the share of annotated residues they hold, and where 50% of annotated residues are reached on the concentration curve. Reads only <code>results/stage_b/report_&lt;tag&gt;.json</code>, so it runs instantly.
+
+@@ family_of
+Dominant family short name from a generator label such as <code>3.40.50.300(14), 3.40.50.720(2)</code>. Strips the <code>GENERIC-helix</code>/<code>GENERIC-strand</code> prefix that post-fix runs add.
+
+@@ family_of(label)
+Generator label from the report.
+
+@@ main
+Command-line entry point.
+
+@@ --tag
+Which report to summarise (<code>v2</code> = canonical post-fix run).
+
+@@ --q
+q-value threshold for "significant".

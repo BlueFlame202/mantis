@@ -1,0 +1,115 @@
+<div class="eyebrow">Library guide</div>
+<h1>Core library vs experiments</h1>
+<p class="lede">The code is split in two. <code>src/fgsd/</code> is the <strong>core library</strong>: the methods and abstractions, independent of any particular question. <code>experiments/</code> holds the <strong>experiments</strong>, which choose data and settings, call the core, and test a hypothesis. The core never imports an experiment, so any experiment can be deleted or rewritten without touching the methods.</p>
+<nav class="toc"><a href="#layout">Layout</a> <a href="#core">Core API at a glance</a> <a href="#decides">What an experiment decides</a> <a href="#minimal">A minimal experiment</a> <a href="#rules">Rules for new experiments</a> <a href="#reference">Using the reference experiments</a></nav>
+
+<section id="layout">
+<h2>Layout</h2>
+<pre><code>src/fgsd/                 core library (pip install -e .)
+  structure.py            Chain (residue frames), load_chain, kabsch, ss_class, process_pool
+  align.py                Params, Match, iterated subtraction: local_matches, all_pairs
+  decompose.py            signatures, segment_chain, coherent_groups, decompose, simplify
+  mdl.py                  description length, select_lambda
+  annotate.py             Sites, M-CSA catalytic residues, computed ligand-binding residues
+  enrich.py               exact enrichment test (window and shift nulls), BH, concentration
+  evaluate.py             agreement with reference domains (ARI, boundaries, purity)
+  prefilter.py            Foldseek all-vs-all → candidate pairs
+  rcsb.py                 RCSB access: structures, annotations, representatives, chain ids
+  store.py                parse structures once into cached Chain shards
+  shards.py               sharded, resumable subtraction to Parquet
+  viz/trace.py            record one pair's subtraction for the PyMOL viewer
+experiments/              uses the core; nothing here is imported by it
+  paths.py                ROOT, DATA, RESULTS
+  minimal_example.py      a complete experiment in ~40 lines (start here)
+  pilot/                  26 chains with a known answer
+  stage_b/                1758 chains, functional enrichment (+ diagnostics/)
+  whole_pdb/              32,681 representatives
+pymol/                    viewer (PyMOL only) + headless renderer
+scripts/                  tooling: build_docs.py, bundle.sh
+tests/                    core tests + tests/test_boundaries.py (enforces the split)</code></pre>
+<p class="prose"><code>tests/test_boundaries.py</code> fails if any core file imports from <code>experiments</code>. It also checks that every experiment file compiles and imports without running anything.</p>
+</section>
+
+<section id="core">
+<h2>Core API at a glance</h2>
+<p class="prose">The most frequently used entry points. Every function, argument and field is documented on its module page.</p>
+<div class="scroll"><table class="args">
+<thead><tr><th>Step</th><th>Call</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td>Get a structure</td><td>[[fgsd.rcsb.fetch_cif]]<code>(pdb)</code>; many at once: [[fgsd.rcsb.download_cifs]]</td><td>path to mmCIF</td></tr>
+<tr><td>Load a chain</td><td>[[fgsd.structure.load_chain]]<code>(path, None, auth_chain="A")</code></td><td>[[fgsd.structure.Chain]]</td></tr>
+<tr><td>Choose chains from the PDB</td><td>[[fgsd.rcsb.representatives]]<code>(cath_id or None, cutoff=30, …)</code> → [[fgsd.rcsb.entity_chains]]</td><td>entity ids → chain records</td></tr>
+<tr><td>Candidate pairs (large sets)</td><td>[[fgsd.prefilter.prefilter]]<code>(chains, work_dir)</code></td><td><code>(a, b, tm, aln)</code> tuples</td></tr>
+<tr><td>Subtract</td><td>[[fgsd.align.all_pairs]]<code>(chains, Params(), pairs=…)</code>; one pair: [[fgsd.align.local_matches]]; huge sets: [[fgsd.shards.run_sharded]]</td><td>list of [[fgsd.align.Match]]</td></tr>
+<tr><td>Decompose</td><td>[[fgsd.decompose.decompose]]<code>(chains, matches, lam, min_len)</code> then [[fgsd.decompose.simplify]]</td><td>[[fgsd.decompose.Decomposition]]: <code>.words</code>, <code>.generators</code>, <code>.shared()</code></td></tr>
+<tr><td>Choose resolution (small sets)</td><td>[[fgsd.mdl.select_lambda]]<code>(chains, matches, lams)</code></td><td>best λ + description-length rows</td></tr>
+<tr><td>Label residues</td><td>[[fgsd.annotate.annotate]]<code>(chain, mcsa_records)</code>, or [[fgsd.annotate.binding_mask]] / [[fgsd.annotate.catalytic_mask]]</td><td>[[fgsd.annotate.Sites]]</td></tr>
+<tr><td>Test function</td><td>[[fgsd.enrich.enrichment]]<code>(chains, dec, sites, kind=…)</code></td><td>list of [[fgsd.enrich.Enrichment]] sorted by q</td></tr>
+<tr><td>Compare with known domains</td><td>[[fgsd.evaluate.evaluate]]<code>(chains, dec, annotations)</code></td><td>ARI, boundary scores, purity</td></tr>
+<tr><td>Cache parsed chains</td><td>[[fgsd.store.build_store]] / [[fgsd.store.load_store]]</td><td>list of Chain</td></tr>
+<tr><td>Watch one pair</td><td>[[fgsd.viz.trace.save]]<code>(A, B, folder)</code>, then <code>fgsd_load folder</code> in PyMOL</td><td>trace folder</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="decides">
+<h2>What an experiment decides</h2>
+<p class="prose">The core has no opinions about these; every one of them is an experimental choice, made explicitly in the experiment's code.</p>
+<div class="scroll"><table class="args">
+<thead><tr><th>Choice</th><th>Pilot</th><th>Stage B</th><th>Whole PDB</th></tr></thead>
+<tbody>
+<tr><td>Which chains</td><td>26 hand-picked (<code>pilot/chains.py</code>)</td><td>5 CATH families, 30% clusters, + M-CSA chains</td><td>all 30% clusters</td></tr>
+<tr><td>Quality filters</td><td>—</td><td>≤ 2.5 Å, 80–1200 aa</td><td>≤ 3.5 Å, 40–1500 aa</td></tr>
+<tr><td>Which pairs</td><td>all 325</td><td>Foldseek prefilter</td><td>Foldseek prefilter, sharded</td></tr>
+<tr><td>Resolution λ</td><td>description length (250)</td><td>a hierarchy: 250, 60, 20, 8</td><td>250, 60, 20</td></tr>
+<tr><td>Ground truth</td><td>CATH boundaries</td><td>M-CSA + computed ligand sites</td><td>same, with independent filtering</td></tr>
+<tr><td>Outputs</td><td><code>results/summary.json</code></td><td><code>results/stage_b/report_&lt;tag&gt;.json</code></td><td><code>results/stage_c/&lt;tag&gt;/</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="minimal">
+<h2>A minimal experiment</h2>
+<div class="prose"><p><a href="api/experiments.minimal_example.html"><code>experiments/minimal_example.py</code></a> is a complete experiment that uses only the core. It takes six chains (Src, Grb2, an isolated SH3 and SH2, PKA, lysozyme) and runs subtraction, decomposition and a functional test, in about 40 lines and a couple of seconds.</p></div>
+<pre><code>micromamba run -n fgsd python -m experiments.minimal_example</code></pre>
+<pre><code>7 rigid matches between 6 chains
+10 generators, 3 shared
+  Src       g0 · g1 · g3* · g2 · g4*
+  Grb2      g5* · g1 · g6* · g0
+  Fyn SH3   g0
+  Src SH2   g1
+  PKA       g7* · g2 · g8*
+  lysozyme  g9*
+  (* = private: occurs in this chain only)
+  g2: 34/225 ligand-contact residues, 2.2x, p = 0.0055
+  g0: 0/175 ligand-contact residues, 0.0x, p = 1
+  g1: 0/276 ligand-contact residues, 0.0x, p = 1</code></pre>
+<div class="prose">
+<p><strong>Reading it.</strong> g0 is SH3 and g1 is SH2, shared exactly as the domain architecture predicts. g2 is the kinase C-lobe shared by Src and PKA, and it's enriched for ligand contacts: that's PKA's ATP pocket. Lysozyme shares nothing. Grb2's N-terminal SH3 (g5) stays private because subtraction is one-to-one: Src has a single SH3, and Fyn's SH3 happened to pair with Grb2's C-terminal copy, so no partner was left for the N-terminal one.</p>
+<p><strong>A lesson about λ built into this example.</strong> At λ = 250 (the pilot's value) these six chains give no shared generators at all. λ is a penalty in disagreeing signature bits, and each chain has one signature column per match it takes part in. With 26 chains there are many columns; with 6 there are few, so a cut is never worth 250 bits. ~20 suits six chains. Description length picks λ = 5 here, which over-fragments the kinase: another reason results are reported across λ.</p>
+</div>
+</section>
+
+<section id="rules">
+<h2>Rules for new experiments</h2>
+<ol class="prose">
+<li><strong>The work goes under <code>if __name__ == "__main__":</code></strong> (or in a <code>main()</code> it calls). fgsd's process pools use <code>forkserver</code>, which re-imports the script in every worker. Unguarded top-level work re-runs in each worker, and the pool crashes with <code>BrokenProcessPool</code>. The boundary test checks this for files in <code>experiments/</code>.</li>
+<li><strong>Experiments run from the project root as modules:</strong> <code>python -m experiments.mine.run</code>. That makes <code>experiments.paths</code> and the relative data paths work.</li>
+<li><strong>Chains are loaded by author id when M-CSA is used</strong> (<code>load_chain(path, None, auth_chain=…)</code>). CATH annotations use label numbering, M-CSA uses author numbering, and <code>Chain</code> keeps both (see [[concepts|Concepts → numbering]]).</li>
+<li><strong>λ scales with the number of partners</strong> (see above); otherwise several levels are reported.</li>
+<li><strong>Matches are cached.</strong> They're the only expensive step; decomposition and statistics can be rerun in seconds on cached matches. A new tag or folder is needed whenever the chain set changes, because several caches are keyed by position, not content.</li>
+<li><strong>The core never imports an experiment.</strong> Anything reusable that an experiment needs moves into <code>src/fgsd/</code> (with a test), not the other way round.</li>
+</ol>
+</section>
+
+<section id="reference">
+<h2>Using the reference experiments</h2>
+<div class="prose">
+<p>My versions stay in <code>experiments/</code> as worked examples. A good reading order is:</p>
+<ol>
+<li><code>minimal_example.py</code>: the whole pipeline at its smallest.</li>
+<li><code>pilot/run.py</code>: the same steps plus resolution selection, CATH evaluation, caching and fragment output.</li>
+<li><code>stage_b/run.py</code>: adds the prefilter, annotation and enrichment across resolutions.</li>
+<li><code>whole_pdb/run.py</code>: adds the store, sharded subtraction, timing and independent filtering.</li>
+</ol>
+<p>Each one's API page explains its choices, and [[experiments|the experiments page]] has the results to compare against. The diagnostics in <code>stage_b/diagnostics/</code> are the investigations that led to method fixes; they explain why the core works the way it does.</p>
+</div>
+</section>

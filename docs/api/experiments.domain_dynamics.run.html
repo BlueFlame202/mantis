@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>experiments.domain_dynamics.run · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html" class="here"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">experiments/domain_dynamics/run.py · 255 lines</div>
+<h1><code>experiments.domain_dynamics.run</code></h1>
+<div class="note lead"><p>Validation of domain-level elastic networks (<a class="xref" href="../api/fgsd.dynamics.html"><code>dynamics</code></a>) on the hinge panel's structures (cached by <a class="xref" href="../api/experiments.hinges.run.html"><code>run</code></a>). For each protein, a real conformational change A ↔ B is chosen; modes are computed from one structure; and the models are scored by how well their six slowest modes point toward the other structure, in both directions.</p>
+<p><strong>Models:</strong> residue ANM (baseline); rigid blocks from fgsd cuts (λ=250, λ=60), from CATH, from random contiguous segments with the same count (the null, 200 draws), and an oracle (the best contiguous rigid partition of the actual change).</p>
+<p><strong>Design choices:</strong></p>
+<ul>
+<li><em>Typical states, not extremes</em> (default <code>--pairs states</code>). A and B are the representative structures of the two most populated RMSD clusters. The most-different pair (<code>--pairs extreme</code>) tends to pick engineered constructs, e.g. an 85° maltose-binding protein "hinge" against its usual ≈ 24°.</li>
+<li><em>Equal mode budget.</em> Cumulative overlap over the first six modes, because two rigid blocks have only six internal modes.</li>
+<li><em>Matched random null.</em> Random blocks have the same number of blocks and minimum size. Without it, "RTB works" would say nothing about whether the block choice matters, and it mostly doesn't.</li>
+<li><em>The oracle isn't a strict upper bound on overlap:</em> it maximises rigidity of the change, not agreement of elastic modes.</li>
+</ul></div>
+<p class="muted">Imports from the package: <code>..paths</code>, <code>fgsd.dynamics</code>, <code>fgsd.structure</code></p>
+<nav class="toc"><a href="#cli">Command line</a> <a href="#constants">Constants</a> <a href="#ca_by_position"><code>ca_by_position</code></a> <a href="#pick_pair"><code>pick_pair</code></a> <a href="#blocks_from_cuts"><code>blocks_from_cuts</code></a> <a href="#random_blocks"><code>random_blocks</code></a> <a href="#oracle_blocks"><code>oracle_blocks</code></a> <a href="#score"><code>score</code></a> <a href="#evaluate"><code>evaluate</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Do rigid-block (domain-level) elastic networks predict real conformational changes, and do fgsd&#x27;s blocks work as well as curated domains?</p><pre class="docstring">For each protein in the hinge panel (structures cached by experiments.hinges.run):
+  1. pick the two structures that differ most over well-ordered core residues (a real change)
+  2. from ONE structure, compute low-frequency modes with
+       ANM          every residue free (baseline)
+       RTB fgsd     blocks = fgsd decomposition segments (λ=250 and λ=60), learned from other proteins
+       RTB CATH     blocks = CATH domains
+       RTB random   same number of contiguous blocks at random positions (200 draws; the null)
+       RTB oracle   best contiguous rigid partition of the actual change (an upper bound: it sees B)
+  3. score how well the modes point towards the OTHER structure: best single-mode overlap and
+     cumulative overlap of the first 6 modes (6 = the number of internal modes 2 blocks have, so
+     every model is compared on the same budget)
+  4. classify the observed motion as hinge or shear from the oracle&#x27;s 2-block split.
+Both directions (A→B and B→A) are predicted and reported.</pre><pre class="docstring">    micromamba run -n fgsd python -m experiments.domain_dynamics.run</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python -m experiments.domain_dynamics.run [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--pairs</code></td><td><code>str</code></td><td><code>&#x27;states&#x27;</code></td><td>compare the two most populated states (default) or the most different pair<br>How A and B are chosen.</td></tr></tbody></table></div></section>
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>HINGES</code></td><td><code>RESULTS / &#x27;hinges&#x27;</code></td><td>Where the hinge experiment's cache and summary live.</td></tr><tr><td><code>OUT</code></td><td><code>RESULTS / &#x27;domain_dynamics&#x27;</code></td><td>Results folder (<code>results/domain_dynamics</code>).</td></tr><tr><td><code>K</code></td><td><code>6</code></td><td>Mode budget for cumulative overlap.</td></tr><tr><td><code>MIN_BLOCK</code></td><td><code>15</code></td><td>Smallest block (residues); shorter fgsd/CATH segments are merged into a neighbour.</td></tr><tr><td><code>N_RANDOM</code></td><td><code>200</code></td><td>Random block sets per test.</td></tr><tr><td><code>CUTOFF</code></td><td><code>15.0</code></td><td>ANM spring cutoff (Å).</td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="ca_by_position">
+<h3><a href="#ca_by_position">ca_by_position</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:44</span></div>
+<pre class="sig"><code>ca_by_position(s: dict) -&gt; dict[int, np.ndarray]</code></pre>
+<div class="note">A structure's Cα coordinates keyed by UniProt position.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>s</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>A collected structure.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="pick_pair">
+<h3><a href="#pick_pair">pick_pair</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:48</span></div>
+<pre class="sig"><code>pick_pair(
+    data: dict,
+    mode: str = &#x27;states&#x27;,
+    min_cov: float = 0.85,
+    core_frac: float = 0.9,
+    trim: int = 5,
+    cluster_cut: float = 2.0,
+    min_cluster: int = 3
+)</code></pre>
+<div class="note">Choose A and B by Cα RMSD over core positions: the medoids of the two most populated average-linkage clusters (<code>mode="states"</code>), or the most different pair (<code>mode="extreme"</code>). Returns names, shared positions, both coordinate arrays, the core RMSD and cluster sizes, or <code>None</code> if there aren't two populated states.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Collected structures of one protein.</td></tr><tr><td><code>mode</code></td><td><code>str</code></td><td><code>&#x27;states&#x27;</code></td><td><code>"states"</code> or <code>"extreme"</code>.</td></tr><tr><td><code>min_cov</code></td><td><code>float</code></td><td><code>0.85</code></td><td>Only structures covering at least this fraction of the best coverage are candidates.</td></tr><tr><td><code>core_frac</code></td><td><code>float</code></td><td><code>0.9</code></td><td>A position is "core" if observed in at least this fraction of candidates.</td></tr><tr><td><code>trim</code></td><td><code>int</code></td><td><code>5</code></td><td>Residues dropped from each end of the core range (termini are floppy).</td></tr><tr><td><code>cluster_cut</code></td><td><code>float</code></td><td><code>2.0</code></td><td>Average-linkage distance cut in Å for defining states.</td></tr><tr><td><code>min_cluster</code></td><td><code>int</code></td><td><code>3</code></td><td>Smallest cluster that counts as a populated state.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Choose the conformational change A ↔ B, using Cα RMSD over core positions (observed in ≥ 90% of well-covered structures, minus `trim` residues at each end of the core range).</p><p>mode=&quot;states&quot; (default): average-linkage clusters at `cluster_cut` Å; A and B are the medoids of the two most populated clusters (with ≥ `min_cluster` members each). This compares typical states and is robust to one-off engineered constructs. mode=&quot;extreme&quot;: the single most different pair.</p></div>
+</article><article class="sym" id="blocks_from_cuts">
+<h3><a href="#blocks_from_cuts">blocks_from_cuts</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:106</span></div>
+<pre class="sig"><code>blocks_from_cuts(
+    positions: np.ndarray,
+    cuts: list[int],
+    min_block: int = MIN_BLOCK
+) -&gt; list[np.ndarray]</code></pre>
+<div class="note">Contiguous blocks between cut positions, as indices into the shared positions; blocks shorter than <code>min_block</code> are merged into a neighbour.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>positions</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Shared UniProt positions (sorted).</td></tr><tr><td><code>cuts</code></td><td><code>list[int]</code></td><td><span class=muted>required</span></td><td>Cut positions (UniProt numbering).</td></tr><tr><td><code>min_block</code></td><td><code>int</code></td><td><code>MIN_BLOCK</code></td><td>Smallest block.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Contiguous blocks (indices into `positions`) separated at the given UniProt cut positions; blocks shorter than min_block are merged into their left neighbour (or right, at the start).</p></div>
+</article><article class="sym" id="random_blocks">
+<h3><a href="#random_blocks">random_blocks</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:123</span></div>
+<pre class="sig"><code>random_blocks(n: int, k: int, rng, min_block: int = MIN_BLOCK) -&gt; list[np.ndarray]</code></pre>
+<div class="note">Random contiguous partition into <code>k</code> blocks, each at least <code>min_block</code> long.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>n</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Number of residues.</td></tr><tr><td><code>k</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Number of blocks.</td></tr><tr><td><code>rng</code></td><td><code></code></td><td><span class=muted>required</span></td><td>NumPy random generator.</td></tr><tr><td><code>min_block</code></td><td><code>int</code></td><td><code>MIN_BLOCK</code></td><td>Smallest block.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="oracle_blocks">
+<h3><a href="#oracle_blocks">oracle_blocks</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:131</span></div>
+<pre class="sig"><code>oracle_blocks(
+    a: np.ndarray,
+    b: np.ndarray,
+    k: int,
+    min_block: int = MIN_BLOCK,
+    step: int = 2
+)</code></pre>
+<div class="note">Best contiguous partition into <code>k</code> rigid blocks for the actual change: exact dynamic programming over cuts every <code>step</code> residues, minimising the summed residual of fitting each block A→B with its own rigid transform. It sees B, so it shows what well-placed blocks could do.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>a</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Cα coordinates of A.</td></tr><tr><td><code>b</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Cα coordinates of B (same residues).</td></tr><tr><td><code>k</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Number of blocks.</td></tr><tr><td><code>min_block</code></td><td><code>int</code></td><td><code>MIN_BLOCK</code></td><td>Smallest block.</td></tr><tr><td><code>step</code></td><td><code>int</code></td><td><code>2</code></td><td>Cut positions considered (every <code>step</code> residues), for speed.</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>cost</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><p>Best contiguous partition into k rigid blocks for the change A→B: minimises the summed squared residual of fitting each block from A to B by its own rigid transform (exact DP over cut positions every `step` residues). Uses the answer, so it&#x27;s an upper bound for blocks.</p></div>
+</article><article class="sym" id="score">
+<h3><a href="#score">score</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:166</span></div>
+<pre class="sig"><code>score(vecs: np.ndarray, d: np.ndarray, ca: np.ndarray) -&gt; dict</code></pre>
+<div class="note">Best single-mode overlap (among the first 10), the cumulative overlap of the first <code>K</code> modes, and the RMSD left after moving within them.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>vecs</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Modes as columns.</td></tr><tr><td><code>d</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Displacement vector.</td></tr><tr><td><code>ca</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Starting coordinates.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="evaluate">
+<h3><a href="#evaluate">evaluate</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:174</span></div>
+<pre class="sig"><code>evaluate(ca: np.ndarray, other: np.ndarray, block_sets: dict, rng) -&gt; dict</code></pre>
+<div class="note">Score every model for one direction, plus the random-block null for each fgsd and CATH block set: mean, 95th percentile, and the p-value of the real blocks' cumulative overlap.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ca</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Starting structure.</td></tr><tr><td><code>other</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Target structure.</td></tr><tr><td><code>block_sets</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Model name → list of blocks.</td></tr><tr><td><code>rng</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Random generator for the null.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>experiments/domain_dynamics/run.py:200</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Run the panel and write <code>results/domain_dynamics/summary_&lt;pairs&gt;.json</code>.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

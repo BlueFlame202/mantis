@@ -1,0 +1,178 @@
+<div class="eyebrow">Concepts</div>
+<h1>Concepts &amp; data structures</h1>
+<p class="lede">The mathematical picture, the structures the code passes around, the numbering schemes that are easy to mix up, the vocabulary, and why each part is built the way it is.</p>
+<nav class="toc"><a href="#picture">The picture</a> <a href="#structures">Core data structures</a> <a href="#flow">How they connect</a> <a href="#numbering">Three numbering schemes</a> <a href="#signature">Signatures, worked example</a> <a href="#terms">Terms</a> <a href="#decisions">Design decisions</a> <a href="#guarantees">What the tests guarantee</a></nav>
+
+<section id="picture">
+<h2>The picture</h2>
+<div class="prose">
+<p>Treat each protein as a formal sum of residue states (type plus backbone frame). Sums don't depend on order, so the natural object is a commutative (abelian) group, or more usefully a <strong>set algebra</strong>. With exact coordinates no two residues ever coincide and every structure would be its own generator, so a tolerance is essential. With one, "subtract A from B" splits the residues into three sets:</p>
+<ul><li><strong>A∩B</strong>: residues that coincide after superposition (shared);</li><li><strong>A∖B</strong>: in A only;</li><li><strong>B∖A</strong>: in B only.</li></ul>
+<p>Repeating this over many structures gives the <strong>atoms of the Boolean algebra</strong> they generate: the smallest pieces every structure can be cut into consistently. Groups of matching atoms across chains are the <strong>generators</strong>; each chain, read N- to C-terminus, is a <strong>word</strong> over them (Src = SH3 · SH2 · N-lobe · C-lobe).</p>
+<p>Two practical facts shape everything else. <em>Each shared part needs its own frame</em>, because domains sit at different angles in different proteins, so subtraction is iterated with a fresh superposition per part. And <em>"coincides within tolerance" is not transitive</em>, so grouping has to verify membership directly rather than follow chains of similarity.</p>
+</div>
+</section>
+
+<section id="structures">
+<h2>Core data structures</h2>
+<div class="scroll"><table class="args">
+<thead><tr><th>Structure</th><th>Holds</th><th>Made by</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td>[[fgsd.structure.Chain]]</td><td>One chain as per-residue arrays: names, label and author numbers, N/CA/C coordinates, <code>meta</code></td><td>[[fgsd.structure.load_chain]], the store</td><td>everything</td></tr>
+<tr><td>[[fgsd.align.Params]]</td><td>Coincidence tolerances (2 Å, 45°) and loop limits</td><td>defaults / runners</td><td>[[fgsd.align]]</td></tr>
+<tr><td>[[fgsd.align.Match]]</td><td>One shared rigid part between two chains: residue correspondences, rotation, translation, RMSD, pass level</td><td>[[fgsd.align.local_matches]]</td><td>signatures, links, description length, Parquet shards</td></tr>
+<tr><td>signature matrix</td><td>Per chain, a binary matrix residues × (partner, match number)</td><td>[[fgsd.decompose.signatures]]</td><td>[[fgsd.decompose.segment_chain]]</td></tr>
+<tr><td>[[fgsd.decompose.Segment]]</td><td>A contiguous stretch <code>[start, end)</code> of one chain, assigned to a generator</td><td>[[fgsd.decompose.decompose]]</td><td>words, evaluation, enrichment</td></tr>
+<tr><td>[[fgsd.decompose.Decomposition]]</td><td>All segments, every chain's word, every generator's members, raw link counts</td><td>[[fgsd.decompose.decompose]], [[fgsd.decompose.simplify]]</td><td>evaluation, description length, enrichment; cached as pickles</td></tr>
+<tr><td>[[fgsd.annotate.Sites]]</td><td>Per chain, boolean masks: catalytic (M-CSA) and ligand-binding residues</td><td>[[fgsd.annotate.annotate]]</td><td>[[fgsd.enrich.enrichment]]</td></tr>
+<tr><td>[[fgsd.enrich.Enrichment]]</td><td>One generator's test: observed and null density, fold enrichment, p (two nulls), q</td><td>[[fgsd.enrich.enrichment]]</td><td>reports</td></tr>
+<tr><td>[[fgsd.mdl.DL]]</td><td>Description length of one decomposition in three terms</td><td>[[fgsd.mdl.description_length]]</td><td>λ selection</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="flow">
+<h2>How they connect</h2>
+<div class="scroll">
+<svg class="diagram" viewBox="0 0 860 150" role="img" aria-label="Data flow: Chain to Match to signature matrix to Segment to Decomposition, then with Sites to Enrichment">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker></defs>
+  <rect class="box" x="10" y="20" width="120" height="50" rx="6"/><text class="t" x="22" y="42">Chain ×N</text><text class="s" x="22" y="60">residue frames</text>
+  <rect class="box key" x="160" y="20" width="130" height="50" rx="6"/><text class="t" x="172" y="42">Match ×M</text><text class="s" x="172" y="60">i↔j, R, t</text>
+  <rect class="box" x="320" y="20" width="140" height="50" rx="6"/><text class="t" x="332" y="42">signatures</text><text class="s" x="332" y="60">L × (partner, k)</text>
+  <rect class="box key" x="490" y="20" width="130" height="50" rx="6"/><text class="t" x="502" y="42">Segments</text><text class="s" x="502" y="60">cut at λ</text>
+  <rect class="box key" x="650" y="20" width="190" height="50" rx="6"/><text class="t" x="662" y="42">Decomposition</text><text class="s" x="662" y="60">generators, words</text>
+  <rect class="box" x="490" y="95" width="130" height="45" rx="6"/><text class="t" x="502" y="116">Sites</text><text class="s" x="502" y="132">catalytic, binding</text>
+  <rect class="box" x="650" y="95" width="190" height="45" rx="6"/><text class="t" x="662" y="116">Enrichment rows</text><text class="s" x="662" y="132">p, q per generator</text>
+  <path class="arr" d="M130 45 H158" marker-end="url(#ah2)"/><path class="arr" d="M290 45 H318" marker-end="url(#ah2)"/>
+  <path class="arr" d="M460 45 H488" marker-end="url(#ah2)"/><path class="arr" d="M620 45 H648" marker-end="url(#ah2)"/>
+  <path class="arr" d="M745 70 V93" marker-end="url(#ah2)"/><path class="arr" d="M620 117 H648" marker-end="url(#ah2)"/>
+  <path class="arr" d="M225 70 V85 H555 V93" marker-end="url(#ah2)"/>
+  <text class="s" x="300" y="82">matches also define links between segments</text>
+</svg>
+</div>
+<p class="prose">Matches are the only thing computed from coordinates in bulk; everything downstream is bookkeeping over them, except the grouping step's direct superpositions. That's why matches are cached (pickle for the pilot and Stage B, Parquet shards at whole-PDB scale) and decomposition settings can be changed in seconds.</p>
+</section>
+
+<section id="numbering">
+<h2>Three numbering schemes</h2>
+<div class="prose">
+<p>The most error-prone part of working with PDB data. A residue in a loaded <code>Chain</code> has three identities:</p>
+</div>
+<div class="scroll"><table class="args">
+<thead><tr><th>Scheme</th><th>Where in Chain</th><th>Used by</th><th>Example (chymotrypsin catalytic Ser)</th></tr></thead>
+<tbody>
+<tr><td><strong>Position</strong></td><td>array index <code>i</code></td><td>everything inside fgsd: <code>Match.idx_a</code>, <code>Segment.start</code>, masks</td><td>whatever index it lands at after missing residues are dropped</td></tr>
+<tr><td><strong>Label</strong> (<code>label_seq_id</code>)</td><td><code>seq_ids</code></td><td>CATH/ECOD/SCOP annotations from RCSB, RCSB instance ids (<code>PDB.label_asym</code>)</td><td>sequential from 1 along the deposited sequence</td></tr>
+<tr><td><strong>Author</strong></td><td><code>auth_ids</code> (and author chain id in <code>meta</code>)</td><td>M-CSA, papers, figures</td><td>Ser195</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p>Rules the code follows:</p>
+<ul>
+<li>never store PDB numbers in matches or segments, only positions;</li>
+<li>map annotations at the boundary: CATH by label number ([[fgsd.evaluate.cath_labels]]), M-CSA by author number <em>and</em> residue name ([[fgsd.annotate.catalytic_mask]]);</li>
+<li>load chains by author id whenever M-CSA will be used.</li>
+</ul>
+<p>Chain ids differ too: thrombin's heavy chain is label <code>B</code> but author <code>H</code>.</p>
+</div>
+</section>
+
+<section id="signature">
+<h2>Signatures, worked example</h2>
+<div class="prose"><p>A schematic of how cutting works for Src (SH3 · SH2 · kinase). Each row is one column of Src's signature matrix: one rigid match with one partner. Cuts fall where rows switch on or off together, and λ decides how much disagreement a cut must remove to be worth it.</p></div>
+<div class="scroll">
+<svg class="diagram" viewBox="0 0 820 210" role="img" aria-label="Schematic signature matrix for Src with four match rows and the resulting cuts into SH3, SH2, N-lobe and C-lobe">
+  <text class="lab" x="10" y="32">Grb2, match 0</text><rect class="c-sh2" x="250" y="20" width="190" height="16" rx="3"/>
+  <text class="lab" x="10" y="58">Grb2, match 1</text><rect class="c-sh3" x="150" y="46" width="98" height="16" rx="3"/>
+  <text class="lab" x="10" y="84">PKA, match 0</text><rect class="c-c" x="560" y="72" width="250" height="16" rx="3"/>
+  <text class="lab" x="10" y="110">PKA, match 1</text><rect class="c-n" x="445" y="98" width="112" height="16" rx="3"/>
+  <text class="lab" x="10" y="136">Fyn SH3, match 0</text><rect class="c-sh3" x="150" y="124" width="98" height="16" rx="3"/>
+  <line x1="249" y1="12" x2="249" y2="172" stroke="var(--ink-3)" stroke-dasharray="3 3"/>
+  <line x1="443" y1="12" x2="443" y2="172" stroke="var(--ink-3)" stroke-dasharray="3 3"/>
+  <line x1="558" y1="12" x2="558" y2="172" stroke="var(--ink-3)" stroke-dasharray="3 3"/>
+  <rect class="c-sh3 seg" x="150" y="178" width="98" height="14"/><rect class="c-sh2 seg" x="250" y="178" width="192" height="14"/>
+  <rect class="c-n seg" x="444" y="178" width="113" height="14"/><rect class="c-c seg" x="559" y="178" width="251" height="14"/>
+  <text class="lab" x="10" y="190">segments (word)</text>
+  <text class="s" x="170" y="205">SH3</text><text class="s" x="330" y="205">SH2</text><text class="s" x="470" y="205">N-lobe</text><text class="s" x="660" y="205">C-lobe</text>
+</svg>
+</div>
+<div class="prose">
+<p>The PKA rows show why columns are <em>(partner, match number)</em>, not just partner. Both kinase lobes match PKA, but under two different rotations (the hinge), so they're two rows and a cut can separate them. With one row per partner the lobes would always stay together.</p>
+<p>Real signatures flicker near boundaries, because tolerance makes edge residues come and go, so cuts come from an optimisation rather than from every change ([[fgsd.decompose.segment_chain]]).</p>
+</div>
+</section>
+
+<section id="terms">
+<h2>Terms</h2>
+<dl class="term">
+<dt>Residue state</dt><dd>A residue's type plus its backbone frame (orthonormal axes from N, CA, C).</dd>
+<dt>Coincide</dt><dd>Two residues coincide under a superposition if their CA atoms are within 2 Å and their frames within 45° ([[fgsd.align.coincide]]).</dd>
+<dt>Rigid match</dt><dd>A set of coinciding residue pairs between two chains under one rotation and translation ([[fgsd.align.Match]]).</dd>
+<dt>Iterated subtraction</dt><dd>Find a rigid match, remove its residues from both chains, realign the rest, repeat.</dd>
+<dt>Signature</dt><dd>For one residue, the set of rigid matches it belongs to.</dd>
+<dt>Atom (of the algebra)</dt><dd>A maximal set of residues with the same signature: the finest consistent piece.</dd>
+<dt>λ (lambda)</dt><dd>Penalty per cut when segmenting; the resolution knob. ≈ 250 gives domains, ≈ 8–20 motifs.</dd>
+<dt>Segment</dt><dd>A contiguous stretch of one chain after cutting; an instance of a generator.</dd>
+<dt>Link</dt><dd>Two segments in different chains whose matched residues cover ≥ 50% of both.</dd>
+<dt>Generator</dt><dd>A group of segments that all superpose directly on a common centre: a reusable part.</dd>
+<dt>Shared / private</dt><dd>A generator with instances in ≥ 2 chains / in one chain only.</dd>
+<dt>Generic generator</dt><dd>One that is mostly a bare helix or strand; geometrically valid but uninformative, reported separately.</dd>
+<dt>Word</dt><dd>A chain written as the ordered list of its generators.</dd>
+<dt>Tandem repeat</dt><dd>Two full adjacent copies of one generator; kept as two instances, unlike two halves of one copy.</dd>
+<dt>Description length (MDL)</dt><dd>Bits to write all chains as words over the generator dictionary; used to choose λ on small sets.</dd>
+<dt>Purity</dt><dd>Share of a generator's instances in its most common CATH domain or superfamily.</dd>
+<dt>Window null / shift null</dt><dd>Random same-length windows in the same chain / annotations rotated around the sequence.</dd>
+<dt>Exact p-value</dt><dd>Tail of the exact null distribution (a convolution of per-instance distributions), not a permutation estimate.</dd>
+<dt>Independent filtering</dt><dd>Dropping generators that can't reach significance, using information independent of the p-value, before multiple-testing correction.</dd>
+<dt>q-value</dt><dd>Benjamini–Hochberg adjusted p-value; q &lt; 0.05 means about 5% of called hits are expected to be false.</dd>
+<dt>Representative</dt><dd>One chain chosen per sequence-identity cluster (30%) to remove redundancy.</dd>
+<dt>Prefilter</dt><dd>Fast Foldseek search that decides which pairs get the exact comparison.</dd>
+</dl>
+</section>
+
+<section id="decisions">
+<h2>Design decisions and their reasons</h2>
+<p class="prose">Each decision links to the code. The decision log in <code>reports/</code> records the status of every numeric threshold (tested, convention, judgement).</p>
+<div class="scroll"><table class="args">
+<thead><tr><th>Decision</th><th>Why</th><th>Evidence / alternative</th></tr></thead>
+<tbody>
+<tr><td>Residue frames, not atoms ([[fgsd.structure.Chain.frames]])</td><td>Defined for every residue; insensitive to side-chain rotamers and atom naming</td><td>Cost: side chains, where catalysis happens, are invisible to matching</td></tr>
+<tr><td>Position + orientation test ([[fgsd.align.coincide]])</td><td>A strand crossing a helix at the same point shouldn't count as the same residue</td><td>CA-only matching would accept such crossings</td></tr>
+<tr><td>Iterated subtraction ([[fgsd.align._subtract]])</td><td>Each shared part gets its own frame, so hinged domains are all found</td><td>One superposition of Src on Grb2 found only SH2</td></tr>
+<tr><td>Refit on coinciding pairs (Kabsch)</td><td>US-align's transform is fitted to its whole alignment; refitting tightens it to the shared part</td><td>Three rounds stop changing in practice</td></tr>
+<tr><td>(partner, match number) signature columns</td><td>Separates parts that match the same partner under different rotations</td><td>Partner-only columns can't split kinase lobes</td></tr>
+<tr><td>Exact DP over change points ([[fgsd.decompose.segment_chain]])</td><td>Concavity puts the optimum at run boundaries; O(K²C) instead of O(L²C)</td><td>Same optimum as exhaustive DP on real chains for λ ≥ 30 and on 30 random cases (tested)</td></tr>
+<tr><td>Links need coverage of <em>both</em> segments</td><td>Stops a whole kinase linking to one lobe</td><td>One-sided coverage merges levels of the hierarchy</td></tr>
+<tr><td>Centre-verified grouping ([[fgsd.decompose.coherent_groups]])</td><td>Similarity isn't transitive; components chained four families into one generator</td><td>Largest generator went from 30% of residues to ~300–440 one-family instances; a test forces an A–B–C chain</td></tr>
+<tr><td>Tandem-aware fusion ([[fgsd.decompose.simplify]])</td><td>Keep two full copies, fuse two halves</td><td>A+A+B chimera → [A, A, B]; the old rule gave [A, B]</td></tr>
+<tr><td>λ hierarchy instead of one level</td><td>Description length picks a level on small sets but is flat (3%) on diverse ones</td><td>[[fgsd.mdl]]; functional tests sweep λ</td></tr>
+<tr><td>Author number + name for M-CSA ([[fgsd.annotate.catalytic_mask]])</td><td>A silent numbering error would invalidate every result</td><td>Chymotrypsinogen gives exactly His57/Asp102/Ser195 (tested)</td></tr>
+<tr><td>Binding sites computed from structures ([[fgsd.annotate.binding_mask]])</td><td>Explicit, reproducible, no extra database</td><td>Broader than BioLiP's biologically filtered sites</td></tr>
+<tr><td>Window null, exact ([[fgsd.enrich.enrichment]])</td><td>Controls part size, chain size and annotation load; exact removes the permutation floor</td><td>2000 draws capped q ≈ 0.11 for one hit; exact matches 20,000 draws (tested)</td></tr>
+<tr><td>Vacuity guard (<code>min_freedom</code>)</td><td>A part filling its chain makes the null equal the observation</td><td>The first dry run reported enrichment 1.00 everywhere because of this</td></tr>
+<tr><td>Independent filtering</td><td>Removes tests that can't succeed without biasing the null</td><td>Whole-PDB catalytic hits 0/2/1 → 2/5/10</td></tr>
+<tr><td>Generic-SSE flag ([[fgsd.structure.ss_class]])</td><td>Helices superpose on helices everywhere; real but uninformative</td><td>The two largest fine-scale groups were helices and strands</td></tr>
+<tr><td>Foldseek prefilter ([[fgsd.prefilter]])</td><td>All-vs-all US-align is impossible at scale</td><td>Known cost: undercounts small, strand-rich shared pieces</td></tr>
+<tr><td>Parse once into a store ([[fgsd.store]])</td><td>Parsing dominates reruns; binding sites need full atoms</td><td>11 GB of files → 750 MB store</td></tr>
+<tr><td>Atomic Parquet shards ([[fgsd.shards]])</td><td>Resume after interruption without trusting half-written files</td><td>Tested by deleting a shard</td></tr>
+<tr><td><code>forkserver</code> pools ([[fgsd.structure.process_pool]])</td><td>Forking after pyarrow starts threads can deadlock</td><td>Tests run with fork warnings as errors</td></tr>
+<tr><td>Parse source with <code>ast</code> for these docs ([[scripts.build_docs]])</td><td>Documents scripts without running them; always matches the code</td><td>pdoc-style importing would execute analysis scripts</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="guarantees">
+<h2>What the tests guarantee</h2>
+<div class="scroll"><table class="args">
+<thead><tr><th>Test</th><th>Property</th></tr></thead>
+<tbody>
+<tr><td><code>test_self_is_one_generator</code></td><td>A chain and a rigidly moved copy decompose into one shared generator</td></tr>
+<tr><td><code>test_chimeras_recover_parts</code></td><td>A+B and A+C chimeras (real domains, random relative orientations) give back A, B, C, cut within 5 residues of the junction</td></tr>
+<tr><td><code>test_rigid_invariance</code></td><td>Moving every input rigidly changes no word</td></tr>
+<tr><td><code>test_tandem_repeat_kept_separate</code></td><td>Two full adjacent copies stay two instances</td></tr>
+<tr><td><code>test_coherent_grouping_breaks_link_chains</code></td><td>A forced A–B–C link chain doesn't group unrelated A and C</td></tr>
+<tr><td><code>test_mdl_picks_three_generators</code></td><td>Description length picks the right resolution on the chimera set</td></tr>
+<tr><td><code>test_candidate_dp_matches_exact</code></td><td>Change-point DP is never worse than exhaustive DP</td></tr>
+<tr><td><code>test_mcsa_author_numbering_chymotrypsin</code>, <code>test_catalytic_mask_rejects_wrong_numbering</code></td><td>M-CSA maps to the right residues; wrong numbering is rejected</td></tr>
+<tr><td><code>test_binding_mask_finds_atp_site</code></td><td>Computed binding sites include PKA's glycine-rich loop; single ions are excluded</td></tr>
+<tr><td><code>test_enrichment_*</code>, <code>test_exact_*</code>, <code>test_vacuous_generator_is_dropped</code>, <code>test_independent_filter_*</code></td><td>Planted signals are found, null data stays null, exact = permutation, no floor, vacuous and unannotated tests are skipped</td></tr>
+<tr><td><code>test_parquet_roundtrip_and_resume</code></td><td>Sharded matches round-trip exactly; a deleted shard is the only one recomputed</td></tr>
+</tbody></table></div>
+</section>

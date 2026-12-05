@@ -1,0 +1,110 @@
+@@ module
+Writes <code>reports/hinge-scan.html</code>. For each protein: heatmaps of energy over the arrangement grid for both starts, with A, B and the minimum marked; the energy profile along the observed path; and a summary table with a verdict on whether B sits in its own energy minimum.
+
+@@ CLIP
+kcal/mol at which the heatmap colour saturates.
+
+@@ ENERGY
+Which energy to plot: the GBn2 + salt rescoring.
+
+@@ RAMP
+Sequential blue ramp, light to dark (dark = low energy in light mode; reversed in dark mode).
+
+@@ CELL_W
+Heatmap cell width.
+
+@@ CELL_H
+Heatmap cell height.
+
+@@ grid
+Energy above the scan's minimum on the (y, x) grid for one start.
+
+@@ grid(d)
+One protein's scan results.
+
+@@ grid(start)
+"A" or "B".
+
+@@ b_point
+Grid coordinates of B's arrangement: (1, 0) with one moving domain, (1, 1) with two.
+
+@@ b_point(d)
+One protein's scan results.
+
+@@ local_minima
+Grid cells lower than all their neighbours.
+
+@@ local_minima(E)
+Energy grid.
+
+@@ near
+Whether a grid cell lies within a given number of grid steps of some coordinates.
+
+@@ near(d)
+Scan results (for the grid axes).
+
+@@ near(cell)
+(row, column).
+
+@@ near(target)
+(x, y) coordinates.
+
+@@ near(tol)
+Grid steps.
+
+@@ summarise
+Per start: energies at A's and B's arrangements, where the global minimum is, and whether there are local minima near A and near B.
+
+@@ summarise(d)
+Scan results.
+
+@@ heatmap
+SVG heatmap of one scan, with hover values.
+
+@@ heatmap(d)
+Scan results.
+
+@@ heatmap(start)
+"A" or "B".
+
+@@ profile
+SVG line chart of energy along the observed path, for both starts.
+
+@@ profile(d)
+Scan results.
+
+@@ verdict
+One-line verdict: whether B is a local minimum in both scans, one scan, or neither.
+
+@@ verdict(s)
+Output of summarise.
+
+@@ main
+Build the report and print the summaries.
+
+@@ FAIL
+kcal/mol above a scan's median energy beyond which a point counts as a failed minimisation: rigid placement left atoms overlapping and the minimiser couldn't separate them. Shown as grey cells and excluded from minima.
+
+@@ n_failed
+Number of failed grid points in one scan.
+
+@@ n_failed(d)
+Scan results.
+
+@@ n_failed(start)
+"A" or "B".
+
+@@ roughness
+Median energy difference between neighbouring grid points along x: how noisy the scan is from point to point.
+
+@@ roughness(d)
+Scan results.
+
+@@ roughness(start)
+"A" or "B".
+
+@@ _num
+Format a tick value without a negative zero.
+
+@@ _num(v)
+Value.

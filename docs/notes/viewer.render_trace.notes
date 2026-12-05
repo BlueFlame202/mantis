@@ -1,0 +1,5 @@
+@@ module
+<p>Render every step of a trace to PNG without opening a window. Useful for figures, or as a smoke test of the viewer: the build of the steps and every recall must succeed, and the process must exit with status 0.</p>
+<pre><code>micromamba run -n fgsd-viz pymol -cq pymol/render_trace.py -- traces/2SRCA_1GRIA out 1200 900</code></pre>
+<p>Arguments after <code>--</code>: trace folder, output folder, and optionally width and height in pixels. Writes <code>01_p1_1_align.png</code> … <code>NN_result.png</code> and <code>steps.txt</code>.</p>
+<p class="muted">Implementation note: inside a script run by PyMOL, <code>__file__</code> points at PyMOL's own package, so the script finds the viewer through <code>sys.argv[0]</code>.</p>

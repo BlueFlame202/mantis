@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>viewer.fgsd_pymol · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html" class="here"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">pymol/fgsd_pymol.py · 415 lines</div>
+<h1><code>viewer.fgsd_pymol</code></h1>
+<div class="note lead"><p>The PyMOL viewer. Loading it with <code>run pymol/fgsd_pymol.py</code> adds the <code>fgsd_*</code> commands. It uses only PyMOL and the Python standard library, so it works in any PyMOL.</p>
+<p><strong>What it builds.</strong> Chain B never moves; chain A is moved onto B by each pass's superposition. Each pass gets three PyMOL <em>scenes</em> (PgUp/PgDn or <code>fgsd_next</code>/<code>fgsd_prev</code>):</p>
+<ul>
+<li><code>pK_1_align</code>: US-align's superposition of the residues still left, with a line per aligned pair coloured by verdict (green coincide, red too far, pink turned, yellow short run);</li>
+<li><code>pK_2_refined</code>: the refitted superposition and its verdicts;</li>
+<li><code>pK_3_matched</code>: the accepted part coloured on both chains (or <code>pK_3_stop</code> with the reason). Residues subtracted in earlier passes are drawn as a thin pale ribbon.</li>
+</ul>
+<p>A final <code>result</code> scene puts A beside B, coloured by part, with A∖B and B∖A in the base colours (sand for A, grey for B).</p>
+<p><strong>PyMOL pitfalls this works around:</strong></p>
+<ul>
+<li><em>Unicode in scene messages:</em> PyMOL 3.1 corrupts its heap when recalling a scene whose message holds several multi-byte characters, and crashes later, often at exit. Messages stored in scenes are converted to ASCII (<a class="xref" href="../api/viewer.fgsd_pymol.html#_ascii"><code>_ascii</code></a>); the readable versions with symbols are printed to the console instead.</li>
+<li><em>Auto-zoom:</em> creating an object moves the camera, which would make later steps jump. <code>auto_zoom</code> is off while building, and every step is stored with one fixed view framed on B.</li>
+<li><em>Reserved words:</em> names like <code>x</code> or <code>y</code> are keywords in PyMOL's selection language; every object is prefixed <code>fgsd_</code>.</li>
+<li><em>Transform convention:</em> matrices are passed row-major with <code>homogenous=1</code>, which applies x → R·x + t exactly (checked numerically).</li>
+</ul></div>
+
+<nav class="toc"><a href="#constants">Constants</a> <a href="#_resi"><code>_resi</code></a> <a href="#_sel"><code>_sel</code></a> <a href="#_matrix"><code>_matrix</code></a> <a href="#_apply"><code>_apply</code></a> <a href="#_lines"><code>_lines</code></a> <a href="#_base_look"><code>_base_look</code></a> <a href="#_subtracted"><code>_subtracted</code></a> <a href="#_ascii"><code>_ascii</code></a> <a href="#_store"><code>_store</code></a> <a href="#fgsd_load"><code>fgsd_load</code></a> <a href="#_summary"><code>_summary</code></a> <a href="#_drop_animations"><code>_drop_animations</code></a> <a href="#_go"><code>_go</code></a> <a href="#fgsd_next"><code>fgsd_next</code></a> <a href="#fgsd_prev"><code>fgsd_prev</code></a> <a href="#fgsd_go"><code>fgsd_go</code></a> <a href="#fgsd_scenes"><code>fgsd_scenes</code></a> <a href="#fgsd_refine"><code>fgsd_refine</code></a> <a href="#fgsd_help"><code>fgsd_help</code></a> <a href="#fgsd_trace"><code>fgsd_trace</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>PyMOL viewer for iterated subtraction (fgsd).</p><pre class="docstring">Load in PyMOL with:    run /path/to/pymol/fgsd_pymol.py
+Then:                  fgsd_load /path/to/traces/2SRCA_1GRIA
+                       fgsd_next / fgsd_prev   (or PgDn / PgUp)   step through the process
+                       fgsd_refine 1           animate pass 1&#x27;s refinement
+                       fgsd_help</pre><p>A trace folder is written by `python -m fgsd.viz.trace A B` in the fgsd environment. This file uses only PyMOL and the Python standard library, so it works in any PyMOL (open-source or Incentive). If fgsd itself is importable from PyMOL&#x27;s Python (the fgsd-viz environment), the command `fgsd_trace 2SRC.A, 1GRI.A` computes a new trace live and loads it.</p><pre class="docstring">What is shown (chain B never moves; chain A is moved onto B by each pass&#x27;s superposition):
+  pK · align     US-align superposes the residues still left in both chains. Lines join
+                 aligned residue pairs: green = coincide (CA &lt; 2 Å and frames &lt; 45°),
+                 red = too far, pink = turned, yellow = coincides but in a run that&#x27;s too short.
+  pK · refined   the superposition is refit on the coinciding pairs; verdicts recomputed.
+  pK · matched   the accepted pairs form part K (its own rigid transform), coloured on both
+                 chains. Residues matched in earlier passes are drawn as a thin grey ribbon:
+                 they&#x27;ve been subtracted and take no further part.
+  result         A beside B, coloured by part; A∖B and B∖A in the base colours.</pre></div>
+
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>PART</code></td><td><code>[&#x27;0x2a78d6&#x27;, &#x27;0xeb6834&#x27;, &#x27;0x1baf7a&#x27;, &#x27;0xeda100&#x27;, &#x27;0xe87ba4&#x27;, &#x27;0x6250d6&#x27;]</code></td><td>Colours for parts 1–6 (cycled beyond that), the same palette as the reports.</td></tr><tr><td><code>COLORS</code></td><td><code>{&#x27;fgsd_a&#x27;: (0.88, 0.76, 0.52), &#x27;fgsd_b&#x27;: (0.66, 0.66, 0.7), &#x27;fgsd_gone&#x27;: (0.86, 0.86, 0.86)}</code></td><td>Base colours: unmatched A (sand), unmatched B (neutral grey), subtracted residues (pale grey).</td></tr><tr><td><code>VERDICT</code></td><td><code>{&#x27;ok&#x27;: (0.11, 0.69, 0.48), &#x27;far&#x27;: (0.89, 0.29, 0.28), &#x27;turned&#x27;: (0.84, 0.32, 0.51), &#x27;short&#x27;: (0.93, 0.63, 0.0…</code></td><td>Line colours per verdict: ok green, far red, turned pink, short yellow.</td></tr><tr><td><code>FAR_LINE_MAX</code></td><td><code>10.0</code></td><td>'Far' pairs longer than this many Å aren't drawn; they're usually unrelated residues paired across the protein and only add clutter.</td></tr><tr><td><code>_ASCII</code></td><td><code>{&#x27;·&#x27;: &#x27;-&#x27;, &#x27;×&#x27;: &#x27;x&#x27;, &#x27;Å&#x27;: &#x27;A&#x27;, &#x27;∩&#x27;: &#x27; and &#x27;, &#x27;∖&#x27;: &#x27; minus &#x27;, &#x27;≥&#x27;: &#x27;&gt;=&#x27;, &#x27;≤&#x27;: &#x27;&lt;=&#x27;, &#x27;→&#x27;: &#x27;-&gt;&#x27;, &#x27;°&#x27;: &#x27; deg&#x27;}</code></td><td>Replacements used by <code>_ascii</code> for symbols that appear in step messages.</td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="_resi">
+<h3><a href="#_resi">_resi</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:46</span></div>
+<pre class="sig"><code>_resi(positions) -&gt; str</code></pre>
+<div class="note">Turn 0-based trace positions into a compact PyMOL residue selection (1-based, with ranges, e.g. <code>1-5+9</code>).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>positions</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Trace positions.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>0-based positions -&gt; PyMOL resi string of 1-based numbers with ranges, e.g. &#x27;1-5+9&#x27;.</p></div>
+</article><article class="sym" id="_sel">
+<h3><a href="#_sel">_sel</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:62</span></div>
+<pre class="sig"><code>_sel(obj: str, positions) -&gt; str</code></pre>
+<div class="note">Selection string for some positions of one object (<code>none</code> if empty).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>obj</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>PyMOL object name.</td></tr><tr><td><code>positions</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Trace positions.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_matrix">
+<h3><a href="#_matrix">_matrix</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:66</span></div>
+<pre class="sig"><code>_matrix(R, t)</code></pre>
+<div class="note">Rotation and translation → the 16-number row-major homogeneous matrix PyMOL's <code>transform_object</code> expects.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>R</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Rotation (3×3 nested list).</td></tr><tr><td><code>t</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Translation.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_apply">
+<h3><a href="#_apply">_apply</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:73</span></div>
+<pre class="sig"><code>_apply(R, t, x)</code></pre>
+<div class="note">Apply a rotation and translation to one point (pure Python; the viewer has no numpy dependency).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>R</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Rotation.</td></tr><tr><td><code>t</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Translation.</td></tr><tr><td><code>x</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Point.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_lines">
+<h3><a href="#_lines">_lines</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:77</span></div>
+<pre class="sig"><code>_lines(name: str, tr: dict, pairs: list, R, t, radius: float = 0.22)</code></pre>
+<div class="note">Build a CGO object of cylinders from each transformed A CA to its partner B CA, coloured by verdict. Returns whether anything was drawn.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Object name.</td></tr><tr><td><code>tr</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>The trace (for CA coordinates).</td></tr><tr><td><code>pairs</code></td><td><code>list</code></td><td><span class=muted>required</span></td><td>Verdict records from the trace.</td></tr><tr><td><code>R</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Superposition used to place A.</td></tr><tr><td><code>t</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Translation of that superposition.</td></tr><tr><td><code>radius</code></td><td><code>float</code></td><td><code>0.22</code></td><td>Cylinder radius in Å.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>CGO cylinders from transformed A CA to B CA, coloured by verdict.</p></div>
+</article><article class="sym" id="_base_look">
+<h3><a href="#_base_look">_base_look</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:93</span></div>
+<pre class="sig"><code>_base_look(obj: str, color: str)</code></pre>
+<div class="note">Reset an object to a cartoon in one colour.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>obj</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Object.</td></tr><tr><td><code>color</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Colour name.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_subtracted">
+<h3><a href="#_subtracted">_subtracted</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:99</span></div>
+<pre class="sig"><code>_subtracted(obj: str, positions)</code></pre>
+<div class="note">Draw residues removed in earlier passes as a thin pale ribbon, so it's visible what is no longer available.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>obj</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Object.</td></tr><tr><td><code>positions</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Trace positions removed so far.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Residues removed in earlier passes: thin grey ribbon instead of cartoon.</p></div>
+</article><article class="sym" id="_ascii">
+<h3><a href="#_ascii">_ascii</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:112</span></div>
+<pre class="sig"><code>_ascii(text: str) -&gt; str</code></pre>
+<div class="note">ASCII version of a message for storing in a scene (see the Unicode pitfall above).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>text</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Message.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Scene messages must be ASCII: PyMOL 3.1 corrupts its heap when recalling a scene whose message holds several multi-byte UTF-8 characters (it crashes later, often at exit).</p></div>
+</article><article class="sym" id="_store">
+<h3><a href="#_store">_store</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:120</span></div>
+<pre class="sig"><code>_store(key: str, message: str, view = None)</code></pre>
+<div class="note">Store the current display as a named scene and remember its readable message for <code>fgsd_scenes</code> and stepping.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>key</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Scene name.</td></tr><tr><td><code>message</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Explanation shown with the step.</td></tr><tr><td><code>view</code></td><td><code></code></td><td><code>None</code></td><td>Camera to set before storing (the fixed step view).</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="fgsd_load">
+<h3><a href="#fgsd_load">fgsd_load</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:129</span></div>
+<pre class="sig"><code>fgsd_load(path, quiet = 0)</code></pre>
+<div class="note"><p>PyMOL command. Load a trace folder and build every step. This clears previous <code>fgsd_*</code> objects and scenes, loads B and A, creates one superposed copy of A per pass, draws the verdict lines, stores the scenes, and goes to the first step.</p>
+<pre><code>fgsd_load traces/2SRCA_1GRIA</code></pre></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>path</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Trace folder (containing <code>trace.json</code>, <code>A.pdb</code>, <code>B.pdb</code>).</td></tr><tr><td><code>quiet</code></td><td><code></code></td><td><code>0</code></td><td>1 to skip printing the summary.</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>stage</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><pre class="docstring">DESCRIPTION
+    Load an fgsd subtraction trace folder (trace.json, A.pdb, B.pdb) and build one scene per
+    step. Step with fgsd_next / fgsd_prev or PgDn / PgUp.</pre><pre class="docstring">USAGE
+    fgsd_load path</pre></div>
+</article><article class="sym" id="_summary">
+<h3><a href="#_summary">_summary</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:273</span></div>
+<pre class="sig"><code>_summary() -&gt; str</code></pre>
+<div class="note">Text summary of the loaded trace (passes, part sizes, leftovers).</div>
+<p class="muted">No arguments.</p>
+
+
+</article><article class="sym" id="_drop_animations">
+<h3><a href="#_drop_animations">_drop_animations</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:289</span></div>
+<pre class="sig"><code>_drop_animations()</code></pre>
+<div class="note">Delete any refinement animation and clear the movie, before returning to the steps.</div>
+<p class="muted">No arguments.</p>
+
+
+</article><article class="sym" id="_go">
+<h3><a href="#_go">_go</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:296</span></div>
+<pre class="sig"><code>_go(i: int)</code></pre>
+<div class="note">Recall step <code>i</code> (wrapping around) and print its explanation.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>i</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>0-based step index.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="fgsd_next">
+<h3><a href="#fgsd_next">fgsd_next</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:309</span></div>
+<pre class="sig"><code>fgsd_next()</code></pre>
+<div class="note">PyMOL command: next step.</div>
+<p class="muted">No arguments.</p>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Go to the next step (scene).</p></div>
+</article><article class="sym" id="fgsd_prev">
+<h3><a href="#fgsd_prev">fgsd_prev</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:314</span></div>
+<pre class="sig"><code>fgsd_prev()</code></pre>
+<div class="note">PyMOL command: previous step.</div>
+<p class="muted">No arguments.</p>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Go to the previous step (scene).</p></div>
+</article><article class="sym" id="fgsd_go">
+<h3><a href="#fgsd_go">fgsd_go</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:319</span></div>
+<pre class="sig"><code>fgsd_go(step)</code></pre>
+<div class="note">PyMOL command: jump to a step by number or name (<code>fgsd_go 3</code>, <code>fgsd_go result</code>).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>step</code></td><td><code></code></td><td><span class=muted>required</span></td><td>1-based number or scene name.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><pre class="docstring">DESCRIPTION
+    Go to a step by number (1-based) or scene name, e.g. fgsd_go 3 or fgsd_go p2_3_matched.</pre></div>
+</article><article class="sym" id="fgsd_scenes">
+<h3><a href="#fgsd_scenes">fgsd_scenes</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:336</span></div>
+<pre class="sig"><code>fgsd_scenes()</code></pre>
+<div class="note">PyMOL command: list every step with its explanation.</div>
+<p class="muted">No arguments.</p>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>List all steps with their explanations.</p></div>
+</article><article class="sym" id="fgsd_refine">
+<h3><a href="#fgsd_refine">fgsd_refine</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:342</span></div>
+<pre class="sig"><code>fgsd_refine(k = 1, fps = 2)</code></pre>
+<div class="note"><p>PyMOL command: animate one pass's refinement. Builds a multi-state copy of A: state 1 is US-align's superposition, then one state per refit. It plays it as a movie, showing A sliding onto the residues that coincide. In a headless PyMOL the states are built but not played. <code>fgsd_next</code>/<code>fgsd_prev</code> remove the animation and return to the steps.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>k</code></td><td><code></code></td><td><code>1</code></td><td>Pass number.</td></tr><tr><td><code>fps</code></td><td><code></code></td><td><code>2</code></td><td>Frames per second.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><pre class="docstring">DESCRIPTION
+    Animate pass K&#x27;s refinement: chain A starts at US-align&#x27;s superposition and moves through
+    each refit onto the coinciding residues. Uses the movie controls (play/stop).</pre><pre class="docstring">USAGE
+    fgsd_refine [k [, fps]]</pre></div>
+</article><article class="sym" id="fgsd_help">
+<h3><a href="#fgsd_help">fgsd_help</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:383</span></div>
+<pre class="sig"><code>fgsd_help()</code></pre>
+<div class="note">PyMOL command: print the usage notes.</div>
+<p class="muted">No arguments.</p>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Show the fgsd commands.</p></div>
+</article><article class="sym" id="fgsd_trace">
+<h3><a href="#fgsd_trace">fgsd_trace</a></h3>
+<div class="meta"><span>pymol/fgsd_pymol.py:388</span></div>
+<pre class="sig"><code>fgsd_trace(a, b, out = None)</code></pre>
+<div class="note"><p>PyMOL command, live mode: record a new pair with fgsd and load it in one go. Needs fgsd importable from PyMOL's Python, i.e. PyMOL running in the <code>fgsd-viz</code> environment. Otherwise it prints the command to run in the fgsd environment instead.</p>
+<pre><code>fgsd_trace 1LCK.A, 2ABL.A</code></pre></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>a</code></td><td><code></code></td><td><span class=muted>required</span></td><td>First chain, <code>PDB.CHAIN</code> with an author chain id.</td></tr><tr><td><code>b</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>out</code></td><td><code></code></td><td><code>None</code></td><td>Output folder; defaults to <code>traces/&lt;A&gt;_&lt;B&gt;</code> under the current directory.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><pre class="docstring">DESCRIPTION
+    Live mode: compute a subtraction trace with fgsd and load it. Needs fgsd importable from
+    PyMOL&#x27;s Python (the fgsd-viz environment). Chains are PDB.CHAIN with author chain ids.</pre><pre class="docstring">USAGE
+    fgsd_trace 2SRC.A, 1GRI.A [, out_folder]</pre></div>
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

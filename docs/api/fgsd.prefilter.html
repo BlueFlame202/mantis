@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.prefilter · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html" class="here"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/prefilter.py · 76 lines</div>
+<h1><code>fgsd.prefilter</code></h1>
+<div class="note lead"><p>Decides which chain pairs are worth the exact (slow) comparison. Iterated subtraction costs about 0.33 CPU-seconds per pair, so all-vs-all is impossible beyond a few thousand chains (the whole PDB has 511 million pairs). Foldseek finds structurally similar pairs about a thousand times faster; only its hits go to US-align.</p>
+<p><strong>Keep rule.</strong> A pair is kept if Foldseek's alignment TM-score ≥ <code>min_tm</code> <em>or</em> it aligns at least <code>min_aln</code> residues. The "or" keeps partial matches: a pair sharing one domain out of several has a low global score but many aligned residues.</p>
+<p><strong>Known recall limit.</strong> A study on rejected pairs (full report, §4.8) found:</p>
+<ul>
+<li>39% of rejected within-family pairs still share a ≥ 25-residue rigid piece, mostly small and strand-rich. Foldseek's fast search drops them before scoring; this module's keep rule isn't the cause.</li>
+<li>Exhaustive mode recovers 94% of them but keeps 11× more pairs, and no Foldseek score separates real matches cheaply.</li>
+</ul>
+<p>So small shared motifs are undercounted under the default settings.</p></div>
+<p class="muted">Imports from the package: <code>.structure</code></p>
+<nav class="toc"><a href="#constants">Constants</a> <a href="#write_pdbs"><code>write_pdbs</code></a> <a href="#search"><code>search</code></a> <a href="#prefilter"><code>prefilter</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Foldseek prefilter: decide which chain pairs are worth subtracting.</p><p>Iterated subtraction costs ~0.3 CPU-s per pair, so all-vs-all is impossible beyond a few thousand chains. Foldseek finds structurally similar pairs ~1000x faster; only its hits go to US-align. Pairs are kept on alignment TM-score or aligned length, so partial matches (one shared domain out of several) survive the filter.</p></div>
+
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>FOLDSEEK</code></td><td><code>os.environ.get(&#x27;FOLDSEEK&#x27;) or shutil.which(&#x27;foldseek&#x27;) or &#x27;foldseek&#x27;</code></td><td></td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="write_pdbs">
+<h3><a href="#write_pdbs">write_pdbs</a></h3>
+<div class="meta"><span>src/fgsd/prefilter.py:23</span></div>
+<pre class="sig"><code>write_pdbs(chains: list[Chain], out_dir: Path) -&gt; Path</code></pre>
+<div class="note">Write each chain as a backbone PDB named <code>&lt;chain name&gt;.pdb</code> (existing files are kept) and return the folder. Foldseek identifies chains by file name, so hits map straight back to chain names.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains to export.</td></tr><tr><td><code>out_dir</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Output folder.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="search">
+<h3><a href="#search">search</a></h3>
+<div class="meta"><span>src/fgsd/prefilter.py:32</span></div>
+<pre class="sig"><code>search(
+    pdb_dir: Path,
+    work: Path,
+    min_tm: float = 0.3,
+    min_aln: int = 40,
+    max_seqs: int = 2000,
+    evalue: float = 0.001,
+    threads: int | None = None,
+    exhaustive: bool = False
+) -&gt; list[tuple[str, str, float, int]]</code></pre>
+<div class="note"><p>All-vs-all Foldseek search: <code>createdb</code>, then <code>search</code> in TM-align mode (<code>--alignment-type 2</code>, with alignment backtraces), then <code>convertalis</code> to a table. Returns <code>(a, b, alignment TM-score, aligned length)</code> for kept pairs, each unordered pair once (a &lt; b), self-hits removed.</p>
+<p><strong>Caveat:</strong> the Foldseek database is reused if <code>work/db.dbtype</code> exists, so use a fresh <code>work</code> folder whenever the chain set changes. The runners use one folder per tag.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pdb_dir</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Folder of PDB files to search.</td></tr><tr><td><code>work</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Working folder for the database, results and temporary files.</td></tr><tr><td><code>min_tm</code></td><td><code>float</code></td><td><code>0.3</code></td><td>Keep pairs with alignment TM-score at least this.</td></tr><tr><td><code>min_aln</code></td><td><code>int</code></td><td><code>40</code></td><td>…or at least this many aligned residues.</td></tr><tr><td><code>max_seqs</code></td><td><code>int</code></td><td><code>2000</code></td><td>Maximum hits per query passed from the k-mer prefilter to alignment (Foldseek <code>--max-seqs</code>). Not reached at whole-PDB scale (about 42 hits per chain on average).</td></tr><tr><td><code>evalue</code></td><td><code>float</code></td><td><code>0.001</code></td><td>E-value cutoff.</td></tr><tr><td><code>threads</code></td><td><code>int | None</code></td><td><code>None</code></td><td>Foldseek threads; defaults to all cores.</td></tr><tr><td><code>exhaustive</code></td><td><code>bool</code></td><td><code>False</code></td><td>Skip Foldseek's k-mer prefilter and align every pair. Far higher recall for small shared pieces, far more pairs; affordable for one family (40 s for 1.7k chains), not for the PDB.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>All-vs-all Foldseek. Returns (query, target, alntmscore, alnlen) for kept pairs.</p></div>
+</article><article class="sym" id="prefilter">
+<h3><a href="#prefilter">prefilter</a></h3>
+<div class="meta"><span>src/fgsd/prefilter.py:70</span></div>
+<pre class="sig"><code>prefilter(chains: list[Chain], work: Path, **kw) -&gt; list[tuple[str, str, float, int]]</code></pre>
+<div class="note">Export chains and run <a class="xref" href="../api/fgsd.prefilter.html#search"><code>search</code></a>; prints how many pairs were kept out of how many possible.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains to compare.</td></tr><tr><td><code>work</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Working folder (PDB exports go in <code>work/pdb</code>).</td></tr><tr><td><code>**kw</code></td><td><span class="tag">**kwargs</span> <code></code></td><td><span class=muted>required</span></td><td>Passed to <code>search</code>.</td></tr></tbody></table></div>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

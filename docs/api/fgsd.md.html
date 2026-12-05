@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.md · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html" class="here"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/md.py · 201 lines</div>
+<h1><code>fgsd.md</code></h1>
+<div class="note lead"><p>All-atom energies of domain arrangements in a physical force field, using OpenMM. This is the step beyond <a class="xref" href="../api/fgsd.dynamics.html"><code>dynamics</code></a>: elastic networks are built around the starting structure, but a force field can score <em>any</em> arrangement of the domains on the same footing, so other energy minima can show up.</p>
+<ul>
+<li><strong>Force field:</strong> AMBER ff14SB for the protein. Water is implicit (generalised Born): a continuum that screens charges and rewards burying hydrophobic surface, without simulating water molecules.</li>
+<li><strong>Two solvent models.</strong> Native OBC2 is used for minimisation because it is about 5× faster on CPU. GBn2 with Debye–Hückel salt screening at 0.15 M is used to rescore each minimised geometry. Salt ions cluster around charges and cancel their fields beyond about 8 Å (see debye_kappa).</li>
+<li><strong>Restrained minimisation:</strong> hold the domain cores at chosen poses (harmonic restraints on backbone N, CA, C), let side chains, hinges and loops relax, and report the energy without the restraint. The restraint term is reported separately as a check.</li>
+</ul>
+<p>Energies are in kcal/mol; kT at 300 K is 0.6 kcal/mol. Minimised energies are not free energies (no entropy) and are noisy at the level of a few kcal/mol, since thousands of side-chain degrees of freedom settle into slightly different local minima.</p></div>
+
+<nav class="toc"><a href="#constants">Constants</a> <a href="#RestrainedMinimizer"><code>RestrainedMinimizer</code></a> <a href="#prepare_chain"><code>prepare_chain</code></a> <a href="#debye_kappa"><code>debye_kappa</code></a> <a href="#_nm"><code>_nm</code></a> <a href="#match_residues"><code>match_residues</code></a> <a href="#backbone_atoms"><code>backbone_atoms</code></a> <a href="#residue_atoms"><code>residue_atoms</code></a> <a href="#build_system"><code>build_system</code></a> <a href="#_energies"><code>_energies</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>All-atom energies of domain arrangements with a physical force field (OpenMM).</p><p>The elastic networks in fgsd.dynamics are anchored to the starting structure. Here the energy is a standard force field (AMBER ff14SB) with an implicit-solvent model (generalised Born), so any arrangement of the domains can be scored on the same footing.</p><p>Two solvent models are used: native OBC2 for speed during minimisation, and GBn2 with Debye–Hückel salt screening to rescore the minimised geometries.</p><p>Typical use: prepare one chain with `prepare_chain`, build a `RestrainedMinimizer`, then for each arrangement hold the domain cores at target positions (harmonic restraints on backbone N, CA, C) while side chains, hinges and loops relax, and read off the energy without the restraint term. Energies are in kcal/mol; kT at 300 K is 0.6 kcal/mol.</p></div>
+
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>KJ_PER_KCAL</code></td><td><code>4.184</code></td><td>Unit conversion; OpenMM works in kJ/mol.</td></tr><tr><td><code>GROUPS</code></td><td><code>{&#x27;bonded&#x27;: 0, &#x27;restraint&#x27;: 1, &#x27;coulomb_lj&#x27;: 2, &#x27;solvation&#x27;: 3}</code></td><td>Force groups used to split the energy: bonded terms, the restraint, Coulomb plus Lennard-Jones (NonbondedForce), and implicit solvation (GB).</td></tr></tbody></table></div></section>
+<section><h2>Classes</h2><article class="sym cls" id="RestrainedMinimizer">
+<h3><a href="#RestrainedMinimizer">RestrainedMinimizer</a> <span class="tag">class</span></h3>
+<div class="meta"><span>src/fgsd/md.py:155</span></div>
+<pre class="sig"><code>class RestrainedMinimizer</code></pre>
+<div class="note">Minimises one chain many times with different restraint targets. The OpenMM contexts are built once and reused, so each new arrangement only costs a minimisation. One instance per worker process in <a class="xref" href="../api/experiments.hinge_scan.run.html"><code>run</code></a>.</div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Energy-minimise one chain with chosen atoms held near target positions, then rescore.</p><p>`restrained` are the atom indices that get a harmonic restraint of stiffness `k` (kcal/mol/Å²). Minimisation uses native OBC2 solvent; with `rescore` the minimised geometry is also scored in GBn2 with salt at `salt` molar (see `build_system`).</p></div>
+<div class="methods"><article class="sym" id="RestrainedMinimizer.__init__">
+<h4><a href="#RestrainedMinimizer.__init__">RestrainedMinimizer.__init__</a> <span class="tag">internal</span></h4>
+<div class="meta"><span>src/fgsd/md.py:162</span></div>
+<pre class="sig"><code>__init__(
+    topology,
+    restrained: np.ndarray,
+    k: float = 5.0,
+    salt: float = 0.15,
+    rescore: bool = True,
+    threads: int = 1
+)</code></pre>
+<div class="note">Build the minimisation system (OBC2 plus restraint) and, optionally, the GBn2 rescoring system.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>topology</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM topology.</td></tr><tr><td><code>restrained</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Atom indices to restrain (typically backbone_atoms of the domain cores).</td></tr><tr><td><code>k</code></td><td><code>float</code></td><td><code>5.0</code></td><td>Restraint stiffness, kcal/mol/Å². At 5, a 0.3 Å deviation costs about 0.2 kcal/mol per atom.</td></tr><tr><td><code>salt</code></td><td><code>float</code></td><td><code>0.15</code></td><td>Molar, for the rescoring model.</td></tr><tr><td><code>rescore</code></td><td><code>bool</code></td><td><code>True</code></td><td>Also score each minimised geometry in GBn2 with salt.</td></tr><tr><td><code>threads</code></td><td><code>int</code></td><td><code>1</code></td><td>CPU threads per context. 1 is appropriate when running one minimiser per worker process.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="RestrainedMinimizer.minimise">
+<h4><a href="#RestrainedMinimizer.minimise">RestrainedMinimizer.minimise</a></h4>
+<div class="meta"><span>src/fgsd/md.py:183</span></div>
+<pre class="sig"><code>minimise(
+    positions: np.ndarray,
+    targets: np.ndarray,
+    tolerance: float = 10.0,
+    max_iterations: int = 0
+) -&gt; dict</code></pre>
+<div class="note">Set the restraint targets, minimise from the given positions, and return the energy components and total (OBC2), the GBn2-with-salt rescoring (keys prefixed <code>salt_</code>), and the final positions.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>positions</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Starting coordinates of all atoms, Å.</td></tr><tr><td><code>targets</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Target coordinates for the restrained atoms, Å, in the same order.</td></tr><tr><td><code>tolerance</code></td><td><code>float</code></td><td><code>10.0</code></td><td>Convergence threshold on the force, kJ/mol/nm.</td></tr><tr><td><code>max_iterations</code></td><td><code>int</code></td><td><code>0</code></td><td>Iteration cap (0 = until converged).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Minimise from `positions` (Å, all atoms) with restrained atoms pulled towards `targets` (Å, one row per restrained atom). Returns energies (kcal/mol) by component and their total without the restraint (OBC2), the GBn2 + salt rescoring under keys prefixed &quot;salt_&quot;, and the final positions (Å).</p></div>
+</article></div>
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="prepare_chain">
+<h3><a href="#prepare_chain">prepare_chain</a></h3>
+<div class="meta"><span>src/fgsd/md.py:26</span></div>
+<pre class="sig"><code>prepare_chain(
+    cif: str | Path,
+    ca_ref: np.ndarray,
+    ph: float = 7.0,
+    trim_to: np.ndarray | None = None,
+    max_gap: int = 12
+)</code></pre>
+<div class="note">Turn one chain of a crystal structure into a complete all-atom model the force field accepts. It picks the chain whose Cα atoms match the reference, removes ligands and water, replaces modified residues (e.g. selenomethionine) with standard ones, and optionally trims tags and fusion partners. It then rebuilds missing internal residues and atoms (missing termini are not built) and adds hydrogens at the given pH.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cif</code></td><td><code>str | Path</code></td><td><span class=muted>required</span></td><td>mmCIF file, optionally gzipped.</td></tr><tr><td><code>ca_ref</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Cα coordinates (Å) known to belong to the wanted chain; the first five are used to identify it.</td></tr><tr><td><code>ph</code></td><td><code>float</code></td><td><code>7.0</code></td><td>pH for protonation states.</td></tr><tr><td><code>trim_to</code></td><td><code>np.ndarray | None</code></td><td><code>None</code></td><td>Cα coordinates of the residues to keep. Only the longest run of matching residues is kept, which removes fusion partners even when a few of their residues align by chance.</td></tr><tr><td><code>max_gap</code></td><td><code>int</code></td><td><code>12</code></td><td>Largest run of unmatched residues allowed inside the kept run (missing loops, small insertions).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Load the polymer chain of an mmCIF file whose Cα atoms match `ca_ref`, strip ligands and water and any deposited hydrogens, replace non-standard residues, rebuild missing internal residues and atoms, add hydrogens. Missing terminal residues are not built. With `trim_to` (Cα coordinates), only the longest run of residues matching them (gaps of at most `max_gap` unmatched residues) is kept, removing tags and fusion partners. Returns (topology, positions in Å).</p></div>
+</article><article class="sym" id="debye_kappa">
+<h3><a href="#debye_kappa">debye_kappa</a></h3>
+<div class="meta"><span>src/fgsd/md.py:76</span></div>
+<pre class="sig"><code>debye_kappa(salt: float, dielectric: float = 78.5, temperature: float = 300.0) -&gt; float</code></pre>
+<div class="note">Inverse Debye length for a 1:1 salt. In salt water, each charge attracts a cloud of opposite ions that cancels its field beyond about 1/κ: 7.9 Å at 0.15 M (physiological), longer at lower salt. Electrostatics between domains therefore matters mainly at short range (salt bridges across an interface), not between distant charged patches.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>salt</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Ionic strength, molar.</td></tr><tr><td><code>dielectric</code></td><td><code>float</code></td><td><code>78.5</code></td><td>Solvent dielectric constant (water ≈ 78.5).</td></tr><tr><td><code>temperature</code></td><td><code>float</code></td><td><code>300.0</code></td><td>Kelvin.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Inverse Debye screening length (1/Å) for a 1:1 salt at `salt` molar; 0.15 M gives 0.127 Å⁻¹, i.e. charges are screened over about 8 Å.</p></div>
+</article><article class="sym" id="_nm">
+<h3><a href="#_nm">_nm</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/md.py:82</span></div>
+<pre class="sig"><code>_nm()</code></pre>
+<div class="note">OpenMM's nanometre unit (lazy import).</div>
+<p class="muted">No arguments.</p>
+
+
+</article><article class="sym" id="match_residues">
+<h3><a href="#match_residues">match_residues</a></h3>
+<div class="meta"><span>src/fgsd/md.py:87</span></div>
+<pre class="sig"><code>match_residues(
+    topology,
+    positions: np.ndarray,
+    ca_ref: np.ndarray,
+    tol: float = 0.05
+) -&gt; np.ndarray</code></pre>
+<div class="note">Map reference Cα coordinates onto topology residues by position, which is more robust than residue numbering across mmCIF author and label schemes.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>topology</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM topology.</td></tr><tr><td><code>positions</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>All-atom positions, Å.</td></tr><tr><td><code>ca_ref</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Reference Cα coordinates, Å.</td></tr><tr><td><code>tol</code></td><td><code>float</code></td><td><code>0.05</code></td><td>Å; a Cα counts as the same atom within this distance.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>For each reference Cα, the index of the topology residue whose Cα sits on it (−1 if none).</p></div>
+</article><article class="sym" id="backbone_atoms">
+<h3><a href="#backbone_atoms">backbone_atoms</a></h3>
+<div class="meta"><span>src/fgsd/md.py:100</span></div>
+<pre class="sig"><code>backbone_atoms(topology, residues) -&gt; np.ndarray</code></pre>
+<div class="note">Atom indices of backbone N, CA, C in the given residues (the atoms that get restrained).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>topology</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM topology.</td></tr><tr><td><code>residues</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Topology residue indices.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Atom indices of backbone N, CA, C in the given topology residues.</p></div>
+</article><article class="sym" id="residue_atoms">
+<h3><a href="#residue_atoms">residue_atoms</a></h3>
+<div class="meta"><span>src/fgsd/md.py:107</span></div>
+<pre class="sig"><code>residue_atoms(topology, residues) -&gt; np.ndarray</code></pre>
+<div class="note">All atom indices in the given residues.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>topology</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM topology.</td></tr><tr><td><code>residues</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Topology residue indices.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>All atom indices in the given topology residues.</p></div>
+</article><article class="sym" id="build_system">
+<h3><a href="#build_system">build_system</a></h3>
+<div class="meta"><span>src/fgsd/md.py:113</span></div>
+<pre class="sig"><code>build_system(topology, solvent: str = &#x27;obc2&#x27;, cutoff: float = 12.0, salt: float = 0.15)</code></pre>
+<div class="note">Create the OpenMM system: ff14SB plus implicit solvent, with forces assigned to GROUPS.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>topology</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM topology (from prepare_chain).</td></tr><tr><td><code>solvent</code></td><td><code>str</code></td><td><code>&#x27;obc2&#x27;</code></td><td>"obc2" (native, fast, no salt) or "gbn2" (scripted, with salt screening).</td></tr><tr><td><code>cutoff</code></td><td><code>float</code></td><td><code>12.0</code></td><td>Nonbonded cutoff, Å.</td></tr><tr><td><code>salt</code></td><td><code>float</code></td><td><code>0.15</code></td><td>Molar; used by "gbn2" only.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>AMBER ff14SB system with implicit solvent, forces split into GROUPS.</p><p>solvent=&quot;obc2&quot;: OpenMM&#x27;s native GBSAOBCForce (OBC2 radii, with the default surface-area term, no salt); about 5× faster on CPU than the scripted models, used for minimisation. solvent=&quot;gbn2&quot;: the GBn2 model with Debye–Hückel salt screening at `salt` molar; used to rescore final geometries. `cutoff` in Å.</p></div>
+</article><article class="sym" id="_energies">
+<h3><a href="#_energies">_energies</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/md.py:147</span></div>
+<pre class="sig"><code>_energies(ctx) -&gt; dict</code></pre>
+<div class="note">Energy of each force group, plus the total without the restraint, in kcal/mol.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ctx</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM context.</td></tr></tbody></table></div>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

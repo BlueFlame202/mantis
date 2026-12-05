@@ -1,0 +1,173 @@
+@@ module
+<p>The functional test: does a generator hold annotated residues (catalytic or ligand-binding) more often than chance?</p>
+<p><strong>Statistic.</strong> For generator g, the <em>density</em> = annotated residues inside its instances ÷ residues in its instances.</p>
+<p><strong>Two null models,</strong> each controlling for something the claim must not rely on:</p>
+<ul>
+<li><strong>Window null:</strong> each instance is replaced by a random window of the same length in the same chain. This controls for part size, chain size, and how heavily each chain is annotated. It's the null the claim needs, and the one BH correction is applied to.</li>
+<li><strong>Shift null:</strong> keep the segments, rotate each chain's annotation mask around the sequence. Functional residues cluster in sequence; this keeps that clustering and breaks only their link to the parts. Reported alongside as a robustness check.</li>
+</ul>
+<p><strong>Exact p-values.</strong> The first version used 2000 random draws. With hundreds of generators tested, that capped the BH-corrected q near 0.11 for a single hit whatever the data, and made the catalytic test look null. Now the null distribution is exact: under either null, each instance's annotated count takes one value per window position (or shift) with equal probability, so the distribution of the total is the convolution of the per-instance distributions. Exact values agree with a 20,000-draw permutation run (tested).</p>
+<p><strong>Guards around the test:</strong></p>
+<ul>
+<li><em>Vacuity:</em> a part that fills most of its chain leaves no room for a random window, so the null equals the observation. Such generators are skipped (<code>min_freedom</code>) rather than reported as "no enrichment".</li>
+<li><em>Independent filtering:</em> optionally test only generators with enough instances in annotated chains (<code>min_annotated_chains</code>). See [[fgsd.enrich.enrichment]].</li>
+<li><em>Generic parts:</em> runners flag generators that are mostly bare helix or strand ([[fgsd.structure.ss_class]]) and report them separately.</li>
+</ul>
+
+@@ Enrichment
+One row of the enrichment table: one generator, its observed density, the null expectation, and p/q values.
+
+@@ Enrichment.generator
+Generator id.
+
+@@ Enrichment.n_instances
+Instances tested (segments in annotated-or-not chains present in <code>sites</code>).
+
+@@ Enrichment.n_chains
+Distinct chains those instances come from.
+
+@@ Enrichment.mean_len
+Mean instance length in residues.
+
+@@ Enrichment.total_res
+Total residues across instances: the denominator of the density.
+
+@@ Enrichment.n_annotated
+Annotated residues across instances: the numerator.
+
+@@ Enrichment.density
+<code>n_annotated / total_res</code>.
+
+@@ Enrichment.null_density
+Expected density under the window null (exact mean, or mean of draws with <code>method="perm"</code>).
+
+@@ Enrichment.enrichment
+Fold enrichment: <code>density / null_density</code>.
+
+@@ Enrichment.p_window
+One-sided p-value under the window null.
+
+@@ Enrichment.p_shift
+One-sided p-value under the shift null.
+
+@@ Enrichment.q_window
+Benjamini–Hochberg adjusted <code>p_window</code> across all generators tested in the same call.
+
+@@ Enrichment.label
+Free-text label from the runner, e.g. dominant families, prefixed <code>GENERIC-helix</code> / <code>GENERIC-strand</code> for generic parts.
+
+@@ Enrichment.meta
+Spare dictionary for runner-specific extras (unused by the package).
+
+@@ bh
+Benjamini–Hochberg adjusted p-values (monotone, capped at 1). Controls the expected fraction of false discoveries among the generators called significant.
+
+@@ bh(p)
+Raw p-values.
+
+@@ _convolve_all
+Distribution of a sum of independent counts, by pairwise (tree) convolution, using FFT when both arrays are long. Tiny negative values from FFT round-off are clipped and each intermediate is renormalised. Tree order keeps the work close to linear in the final support size.
+
+@@ _convolve_all(pmfs)
+Per-instance probability mass functions; index k = probability of count k.
+
+@@ _pmf
+Empirical probability mass function of integer counts, all positions equally likely.
+
+@@ _pmf(counts)
+Integer counts, one per possible window position or shift.
+
+@@ _window_pmf
+Window null for one instance: the annotated count in every same-length window of the chain, from a prefix sum. Each position is equally likely.
+
+@@ _window_pmf(cum)
+Prefix sum of the chain's annotation mask (length L + 1).
+
+@@ _window_pmf(L)
+Chain length.
+
+@@ _window_pmf(w)
+Instance length.
+
+@@ _shift_pmf
+Shift null for one instance: the annotated count in the instance's window for every circular shift of the mask, which is the count in every circular window of length <code>w</code>.
+
+@@ _shift_pmf(a)
+The chain's annotation mask.
+
+@@ _shift_pmf(w)
+Instance length.
+
+@@ _tail
+Upper-tail probability P(X ≥ k) of a pmf.
+
+@@ _tail(pmf)
+Probability mass function.
+
+@@ _tail(k)
+Observed count.
+
+@@ _instances
+A generator's instances as <code>(chain name, start, end)</code>.
+
+@@ _instances(dec)
+Decomposition.
+
+@@ _instances(g)
+Generator id.
+
+@@ enrichment
+<p>Test every eligible generator and return rows sorted by q-value (then fold enrichment). A generator is tested if it has at least <code>min_instances</code> instances in at least <code>min_chains</code> chains, enough positional freedom, and (optionally) enough instances in annotated chains.</p>
+<p>Chains with no annotation contribute a point mass at zero, so they're skipped in the convolution. That keeps the exact test fast even for generators with thousands of instances.</p>
+
+@@ enrichment(chains)
+Chains in the decomposition.
+
+@@ enrichment(dec)
+Decomposition to test.
+
+@@ enrichment(sites)
+<code>{chain name: Sites}</code>; chains missing from it are ignored.
+
+@@ enrichment(kind)
+<code>"catalytic"</code> or <code>"binding"</code>: which mask to test.
+
+@@ enrichment(n_null)
+Number of random draws, used only with <code>method="perm"</code>.
+
+@@ enrichment(min_instances)
+Fewest instances a generator needs to be tested.
+
+@@ enrichment(min_chains)
+Fewest distinct chains a generator needs to be tested.
+
+@@ enrichment(seed)
+Random seed for <code>method="perm"</code>.
+
+@@ enrichment(labels)
+Optional <code>{generator: label}</code> copied into the rows.
+
+@@ enrichment(min_freedom)
+Minimum mean <code>(chain length − instance length) / chain length</code>. Below it the window null has no room and the test would be vacuous.
+
+@@ enrichment(method)
+<code>"exact"</code> (default) or <code>"perm"</code> (random draws, kept as a cross-check and for reproducing the old capped behaviour).
+
+@@ enrichment(min_annotated_chains)
+<p><strong>Independent filtering</strong> (Bourgon et al. 2010): test only generators with at least this many instances in chains carrying <em>any</em> annotation. 0 disables it.</p>
+<p>Valid because the filter looks only at which chains a generator occupies, never at where annotated residues fall within them. Under either null that is independent of the p-value, so BH still controls false discoveries; it just removes tests that couldn't succeed. At whole-PDB scale it raised catalytic hits from 0/2/1 to 2/5/10 across the three levels.</p>
+
+@@ concentration
+How concentrated annotated residues are across generators: generators are sorted by how many annotated residues they hold, and the cumulative share of annotations is reported against the cumulative share of all residues. Returns totals and the first 40 points of that curve.
+
+@@ concentration(chains)
+Chains.
+
+@@ concentration(dec)
+Decomposition.
+
+@@ concentration(sites)
+<code>{chain name: Sites}</code>.
+
+@@ concentration(kind)
+<code>"catalytic"</code> or <code>"binding"</code>.

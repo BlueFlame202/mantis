@@ -1,0 +1,4 @@
+@@ module
+<p><strong>Diagnostic for the giant-generator problem.</strong> For each grouping method given, decomposes the Stage B set at three resolutions and reports the largest generator (instances, share of residues, share from its top family) and how many generators with ≥ 10 instances are less than 90% one family.</p>
+<pre><code>python -m experiments.stage_b.diagnostics.check_grouping components,coherent</code></pre>
+<p>Argument: a comma-separated list of methods for [[fgsd.decompose.decompose]]. With <code>components</code> this reproduces the original failure (largest generator 30% of residues, four families); with <code>coherent</code>, the fix. Reads <code>results/stage_b/matches_full.pkl</code>.</p>

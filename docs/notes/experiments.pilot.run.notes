@@ -1,0 +1,52 @@
+@@ module
+<p>The pilot experiment, end to end: load the 26 pilot chains, compare every pair (325 pairs), decompose, simplify, score against CATH, write one representative PDB fragment per shared generator, and print each chain's word. Takes about a minute. See [[experiments|the experiments page]] for the design, the expected output and how to read it.</p>
+<p>Matches are cached in <code>results/matches_ca&lt;tol&gt;_mm&lt;min&gt;[_relaxed].pkl</code>, so changing only decomposition settings (λ, coverage, grouping) re-runs in seconds; pass <code>--recompute</code> after changing matching settings that aren't in the cache name.</p>
+
+@@ link_density
+<p>For each shared generator, the fraction of member pairs (from different chains) joined by at least one direct rigid match. Low density means the group is held together by chains of links rather than direct similarity, which is the warning sign for non-transitive chaining.</p>
+<p>To keep it fast, each match is mapped to segments using about 8 sampled residues rather than all of them.</p>
+
+@@ link_density(dec)
+Decomposition.
+
+@@ link_density(matches)
+Rigid matches.
+
+@@ load_matches
+All-pairs matches for the pilot, from the cache if present, otherwise computed with [[fgsd.align.all_pairs]] and saved.
+
+@@ load_matches(chains)
+Pilot chains.
+
+@@ load_matches(p)
+Matching tolerances; the CA tolerance and minimum match appear in the cache file name.
+
+@@ load_matches(relaxed)
+Include the relaxed second pass (separate cache file).
+
+@@ load_matches(recompute)
+Ignore the cache.
+
+@@ load_matches(workers)
+Processes.
+
+@@ main
+Command-line entry point; see the options above. Writes <code>results/summary.json</code> and <code>results/generators/*.pdb</code>.
+
+@@ --min-len
+Minimum segment length (residues).
+
+@@ --cover
+Mutual coverage for links and for joining a group's centre.
+
+@@ --ca-cut
+CA tolerance in Å for matching (changes the cache file).
+
+@@ --min-match
+Minimum residues in a rigid match (changes the cache file).
+
+@@ --cluster
+Grouping method: <code>coherent</code> (default), <code>components</code> or <code>leiden</code>.
+
+@@ --recompute
+Recompute matches even if cached.

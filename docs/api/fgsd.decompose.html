@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.decompose · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html" class="here"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/decompose.py · 360 lines</div>
+<h1><code>fgsd.decompose</code></h1>
+<div class="note lead"><p>Turns pairwise rigid matches into a generating set of parts, in three steps.</p>
+<ol>
+<li><strong>Signatures.</strong> Each residue records which rigid matches it belongs to. Residues with the same signature lie in the same atom of the Boolean algebra generated by all pairwise shared / A-only / B-only splits.</li>
+<li><strong>Cutting.</strong> Each chain is cut into contiguous segments of near-constant signature by an exact dynamic program with a penalty λ per cut. λ is the resolution knob: small λ gives motif-sized pieces, large λ gives domains.</li>
+<li><strong>Grouping.</strong> Segments in different chains linked by matches become candidate groups; every member must superpose directly onto the group's centre. Each group is a <em>generator</em>, and each chain becomes a <em>word</em>: the ordered list of its segments' generators.</li>
+</ol>
+<p><a class="xref" href="../api/fgsd.decompose.html#simplify"><code>simplify</code></a> then reduces the generating set without changing which words can be written.</p></div>
+<p class="muted">Imports from the package: <code>.align</code>, <code>.structure</code></p>
+<nav class="toc"><a href="#Segment"><code>Segment</code></a> <a href="#Decomposition"><code>Decomposition</code></a> <a href="#signatures"><code>signatures</code></a> <a href="#change_points"><code>change_points</code></a> <a href="#segment_chain"><code>segment_chain</code></a> <a href="#_cluster"><code>_cluster</code></a> <a href="#_coincide_job"><code>_coincide_job</code></a> <a href="#coherent_groups"><code>coherent_groups</code></a> <a href="#decompose"><code>decompose</code></a> <a href="#simplify"><code>simplify</code></a> <a href="#residue_labels"><code>residue_labels</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Turn pairwise rigid matches into a generating set of parts.</p><pre class="docstring">1. Signatures. For chain X, residue r gets a binary vector over columns (Y, k): r was
+   matched to chain Y in Y&#x27;s k-th rigid match. Residues with equal signatures lie in the
+   same atom of the Boolean algebra generated by all pairwise intersections/differences.
+   Using (Y, k) rather than Y means two regions that coincide with Y under *different*
+   rigid transforms (e.g. two kinase lobes across a hinge) are separated.
+2. Segmentation. Tolerance makes signatures flicker at boundaries, so each chain is cut
+   into contiguous segments by an exact 1D DP minimizing
+       sum_segments (Hamming disagreement with the segment&#x27;s majority signature) + lam,
+   with a minimum segment length.
+3. Generators. Segments s (in X) and t (in Y) are linked when the residue
+   correspondences between them cover &gt;= `cover` of both. Connected components of the
+   link graph are generators; each chain becomes a word (ordered list) of generators.</pre></div>
+
+
+<section><h2>Classes</h2><article class="sym cls" id="Segment">
+<h3><a href="#Segment">Segment</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/decompose.py:30</span></div>
+<pre class="sig"><code>class Segment</code></pre>
+<div class="note">A contiguous stretch of one chain, <code>[start, end)</code> in residue positions, assigned to one generator. The instances of a generator are its segments.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>str</code></td><td></td><td>Name of the chain the segment belongs to.</td></tr><tr><td><code>start</code></td><td><code>int</code></td><td></td><td><span class="muted">source comment: index into chain residues, inclusive</span></td></tr><tr><td><code>end</code></td><td><code>int</code></td><td></td><td><span class="muted">source comment: exclusive</span></td></tr><tr><td><code>generator</code></td><td><code>int</code></td><td><code>-1</code></td><td>Generator id after grouping; <code>-1</code> before. Ids are renumbered so that generators shared by the most chains come first (so <code>g0</code> is the most widely shared part).</td></tr></tbody></table></div>
+
+<div class="methods"><article class="sym" id="Segment.size">
+<h4><a href="#Segment.size">Segment.size</a></h4>
+<div class="meta"><span class="tag">@property</span> <span>src/fgsd/decompose.py:37</span></div>
+<pre class="sig"><code>size() -&gt; int</code></pre>
+<div class="note">Length in residues (<code>end − start</code>).</div>
+<p class="muted">No arguments.</p>
+
+
+</article></div>
+</article><article class="sym cls" id="Decomposition">
+<h3><a href="#Decomposition">Decomposition</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/decompose.py:42</span></div>
+<pre class="sig"><code>class Decomposition</code></pre>
+<div class="note"><p>The result of decomposing a set of chains: all segments, each chain's word, and each generator's members. This is what the evaluation, description-length and enrichment code consume, and what the whole-PDB runner caches to <code>decomposition_lam*_min*.pkl</code>.</p>
+<p>A generator with members in only one chain is <em>private</em>: it's that chain's leftover (A∖everything). <code>shared()</code> returns only generators that occur in at least two chains, the ones that count as reusable parts.</p></div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>segments</code></td><td><code>list[Segment]</code></td><td></td><td>All segments of all chains. Generators and words refer to segments by their index in this list.</td></tr><tr><td><code>words</code></td><td><code>dict[str, list[int]]</code></td><td></td><td><span class="muted">source comment: chain -&gt; generator ids in sequence order</span></td></tr><tr><td><code>generators</code></td><td><code>dict[int, list[int]]</code></td><td></td><td><span class="muted">source comment: generator -&gt; segment indices</span></td></tr><tr><td><code>links</code></td><td><code>dict[tuple[int, int], int]</code></td><td><code>field(default_factory=dict)</code></td><td>Raw link counts <code>(segment, segment) → number of matched residue pairs</code> between them. Only filled by <a class="xref" href="../api/fgsd.decompose.html#decompose"><code>decompose</code></a> (empty after <a class="xref" href="../api/fgsd.decompose.html#simplify"><code>simplify</code></a>, which creates new segments). Used for diagnostics such as link density.</td></tr></tbody></table></div>
+
+<div class="methods"><article class="sym" id="Decomposition.shared">
+<h4><a href="#Decomposition.shared">Decomposition.shared</a></h4>
+<div class="meta"><span>src/fgsd/decompose.py:48</span></div>
+<pre class="sig"><code>shared() -&gt; dict[int, list[int]]</code></pre>
+<div class="note">Generators with members in at least two different chains, as <code>{generator: [segment indices]}</code>.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></div>
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="signatures">
+<h3><a href="#signatures">signatures</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:52</span></div>
+<pre class="sig"><code>signatures(chains: list[Chain], matches: list[Match]) -&gt; dict[str, np.ndarray]</code></pre>
+<div class="note"><p>The binary signature matrix of every chain: <code>S[i, j] = 1</code> if residue <code>i</code> is in column <code>j</code>'s match. Columns are <em>(partner chain, match number)</em>, not just the partner.</p>
+<p><strong>Why the match number.</strong> Two kinase lobes that both match the same partner, but under different rotations (a hinge), then get different signatures and can be cut apart. With partner-only columns, the lobes would always stay together.</p>
+<p>Returns <code>{chain name: S}</code>, with <code>S</code> of shape <code>(L, number of matches involving that chain)</code>.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains to build signatures for.</td></tr><tr><td><code>matches</code></td><td><code>list[Match]</code></td><td><span class=muted>required</span></td><td>All rigid matches.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="change_points">
+<h3><a href="#change_points">change_points</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:70</span></div>
+<pre class="sig"><code>change_points(S: np.ndarray) -&gt; np.ndarray</code></pre>
+<div class="note">Positions where a chain's signature row differs from the previous row, plus 0 and L. Between two change points every residue has the same signature.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Signature matrix of one chain.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Positions i (0 &lt; i &lt; L) where the signature row differs from row i-1, plus 0 and L.</p></div>
+</article><article class="sym" id="segment_chain">
+<h3><a href="#segment_chain">segment_chain</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:79</span></div>
+<pre class="sig"><code>segment_chain(
+    S: np.ndarray,
+    lam: float = 10.0,
+    min_len: int = 15,
+    candidates: str = &#x27;change&#x27;
+) -&gt; list[tuple[int, int]]</code></pre>
+<div class="note"><p>Optimal piecewise-constant segmentation of one chain's signature matrix. The cost of a segment is the number of signature bits that disagree with its majority (per column, <code>min(ones, zeros)</code>, from prefix sums), plus λ. The DP minimises total cost subject to a minimum segment length.</p>
+<p><strong>Why only change points are tried.</strong> Inside a run of constant signature, each column's cost is concave in the cut position, so an optimum always lies at a run boundary. Restricting cuts to change points, plus change points ± <code>min_len</code> for cuts the length limit pushes off a boundary, turns O(L²·C) into O(K²·C) for K change points. On real chains this matches the exhaustive optimum for every λ ≥ 30 (within 2 cost units at λ = 10), and a test checks it on 30 random matrices.</p>
+<p>Returns a list of <code>(start, end)</code> covering the chain.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>S</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Signature matrix, shape (L, C).</td></tr><tr><td><code>lam</code></td><td><code>float</code></td><td><code>10.0</code></td><td>Penalty per segment (λ), in units of disagreeing signature bits. A cut is made only when it removes more than λ disagreements.</td></tr><tr><td><code>min_len</code></td><td><code>int</code></td><td><code>15</code></td><td>Minimum segment length in residues.</td></tr><tr><td><code>candidates</code></td><td><code>str</code></td><td><code>&#x27;change&#x27;</code></td><td><code>"change"</code> (default) tries only change points ± <code>min_len</code>; <code>"all"</code> tries every position (reference implementation, used in tests).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Optimal piecewise-constant segmentation of binary signature rows.</p><p>Cost of a segment = sum over columns of min(#ones, #zeros) (Hamming disagreement with the segment&#x27;s majority signature) + lam. With candidates=&quot;change&quot;, cuts are restricted to signature change points: inside a constant run each column&#x27;s cost is concave in the cut position, so an optimum lies at a run endpoint; change points ± min_len are added for cuts that min_len pushes off an endpoint. That turns the DP from O(L^2 C) into O(K^2 C) for K change points. candidates=&quot;all&quot; runs the exact DP over every position (reference implementation).</p></div>
+</article><article class="sym" id="_cluster">
+<h3><a href="#_cluster">_cluster</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/decompose.py:124</span></div>
+<pre class="sig"><code>_cluster(
+    n_nodes: int,
+    edges: list[tuple[int, int, float]],
+    method: str,
+    resolution: float
+) -&gt; np.ndarray</code></pre>
+<div class="note">Group segments with one of the older methods: <code>components</code> (connected components of the link graph) or <code>leiden</code> (CPM community detection). Kept for comparison; the default is <a class="xref" href="../api/fgsd.decompose.html#coherent_groups"><code>coherent_groups</code></a>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>n_nodes</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Number of segments.</td></tr><tr><td><code>edges</code></td><td><code>list[tuple[int, int, float]]</code></td><td><span class=muted>required</span></td><td>Links as <code>(segment, segment, weight)</code>.</td></tr><tr><td><code>method</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td><code>"components"</code> or <code>"leiden"</code>.</td></tr><tr><td><code>resolution</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Leiden CPM resolution: a cluster must have mean internal link weight above this.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_coincide_job">
+<h3><a href="#_coincide_job">_coincide_job</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/decompose.py:141</span></div>
+<pre class="sig"><code>_coincide_job(args)</code></pre>
+<div class="note">Fraction of the smaller of two segments that coincides with the other after a direct superposition: one subtraction pass with the usual tolerances but no minimum match size. This is the membership test of coherent grouping. Top level so it can run in worker processes.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>args</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Tuple <code>(A, B)</code> of segment chains (made with <a class="xref" href="../api/fgsd.structure.html#Chain.subset"><code>subset</code></a>).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Fraction of the smaller of two segments that coincides with the other after a direct rigid superposition (same tolerance as matching, but no minimum match size).</p></div>
+</article><article class="sym" id="coherent_groups">
+<h3><a href="#coherent_groups">coherent_groups</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:152</span></div>
+<pre class="sig"><code>coherent_groups(
+    chains: list[Chain],
+    segs: list[Segment],
+    edges: list[tuple[int, int, float]],
+    cover: float = 0.5,
+    workers: int | None = None,
+    hops: int = 2
+) -&gt; np.ndarray</code></pre>
+<div class="note"><p>Group segments so that every member of a generator <em>directly</em> superposes on the generator's central member.</p>
+<p><strong>Why.</strong> Links aren't transitive: A resembles B and B resembles C does not mean A resembles C. Plain connected components chained unrelated segments together; on the 1758-chain Stage B set one generator spread over 30% of all residues and four protein families. Here, links only <em>propose</em> groups:</p>
+<ol>
+<li>take a connected component of the link graph;</li>
+<li>pick the segment with the most links inside it (ties: the longest) as the centre;</li>
+<li>superpose every segment within <code>hops</code> links of the centre directly onto it, keeping those covering ≥ <code>cover</code>;</li>
+<li>re-split the rest into connected components and repeat.</li>
+</ol>
+<p>Each round removes at least the centre, so it always terminates.</p>
+<p><strong>Two performance lessons are built in.</strong> The first version superposed the centre against the <em>whole</em> component and rebuilt components in pure Python each round; both grow quadratically, and the run stalled. Now candidates are limited to the centre's neighbourhood, and components are computed by slicing a CSR sparse matrix (compiled code). After the fix the largest generator at every resolution is about 300–440 instances from a single family.</p>
+<p>Returns an array giving each segment's group label.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>All chains (segments are cut out of them for superposition).</td></tr><tr><td><code>segs</code></td><td><code>list[Segment]</code></td><td><span class=muted>required</span></td><td>All segments.</td></tr><tr><td><code>edges</code></td><td><code>list[tuple[int, int, float]]</code></td><td><span class=muted>required</span></td><td>Links that passed the coverage rule, as <code>(segment, segment, weight)</code>.</td></tr><tr><td><code>cover</code></td><td><code>float</code></td><td><code>0.5</code></td><td>Minimum fraction of the smaller segment that must coincide with the centre.</td></tr><tr><td><code>workers</code></td><td><code>int | None</code></td><td><code>None</code></td><td>Processes for the superpositions; small candidate sets (≤ 64) run in the main process to avoid overhead.</td></tr><tr><td><code>hops</code></td><td><code>int</code></td><td><code>2</code></td><td>How many links away from the centre a segment can be and still be tested. Two is enough in practice: a segment that truly coincides with the centre almost always shares a link or a neighbour with it.</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>components</code>, <code>sub</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><p>Groups in which every member directly superposes on the group&#x27;s central member.</p><p>Connected components of the link graph only *propose* groups: links are not transitive, so A~B and B~C does not make A resemble C (on Stage B this joined four CATH families into one generator). Within a proposed group the most-linked segment becomes the centre; the segments within `hops` links of it are superposed directly onto it, and those covering &gt;= `cover` are kept. The rest are re-split into components of their own links and processed the same way, so the procedure always terminates (each round removes at least the centre). Restricting candidates to the centre&#x27;s neighbourhood keeps the cost per round proportional to the neighbourhood, not to the whole component.</p></div>
+</article><article class="sym" id="decompose">
+<h3><a href="#decompose">decompose</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:225</span></div>
+<pre class="sig"><code>decompose(
+    chains: list[Chain],
+    matches: list[Match],
+    lam: float = 10.0,
+    min_len: int = 15,
+    cover: float = 0.5,
+    cluster: str = &#x27;coherent&#x27;,
+    resolution: float = 0.5,
+    workers: int | None = None
+) -&gt; Decomposition</code></pre>
+<div class="note"><p>The full decomposition: signatures → cutting → links → grouping → renumbering. Two segments are linked when the matched residue pairs between them cover at least <code>cover</code> of <em>both</em>; requiring both stops a whole kinase from linking to a single lobe.</p>
+<p>Returns a <a class="xref" href="../api/fgsd.decompose.html#Decomposition"><code>Decomposition</code></a>. Usually followed by <a class="xref" href="../api/fgsd.decompose.html#simplify"><code>simplify</code></a>.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains to decompose.</td></tr><tr><td><code>matches</code></td><td><code>list[Match]</code></td><td><span class=muted>required</span></td><td>Rigid matches between them (from <a class="xref" href="../api/fgsd.align.html#all_pairs"><code>all_pairs</code></a> or the sharded runner).</td></tr><tr><td><code>lam</code></td><td><code>float</code></td><td><code>10.0</code></td><td>Resolution λ (penalty per cut). Typical levels: 250 (domains), 60, 20, 8 (motifs). Can be chosen by <a class="xref" href="../api/fgsd.mdl.html#select_lambda"><code>select_lambda</code></a> on small sets.</td></tr><tr><td><code>min_len</code></td><td><code>int</code></td><td><code>15</code></td><td>Minimum segment length in residues; 15 by default, 6–8 for motif-scale runs.</td></tr><tr><td><code>cover</code></td><td><code>float</code></td><td><code>0.5</code></td><td>Mutual coverage needed for a link, and the coverage needed to join a group's centre.</td></tr><tr><td><code>cluster</code></td><td><code>str</code></td><td><code>&#x27;coherent&#x27;</code></td><td><code>"coherent"</code> (default), or <code>"components"</code> / <code>"leiden"</code> for comparison. <code>components</code> reproduces the chaining failure.</td></tr><tr><td><code>resolution</code></td><td><code>float</code></td><td><code>0.5</code></td><td>Leiden resolution (only used with <code>cluster="leiden"</code>).</td></tr><tr><td><code>workers</code></td><td><code>int | None</code></td><td><code>None</code></td><td>Processes for coherent grouping.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Generators from link-graph grouping.</p><p>cluster=&quot;coherent&quot; (default): every member must superpose directly on its group&#x27;s centre (see coherent_groups). cluster=&quot;components&quot;: plain connected components, which chain across unrelated segments at scale. cluster=&quot;leiden&quot;: CPM clustering of the link graph, which over-splits when links are sparse (1-to-1 subtraction makes them sparse).</p></div>
+</article><article class="sym" id="simplify">
+<h3><a href="#simplify">simplify</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:269</span></div>
+<pre class="sig"><code>simplify(
+    dec: Decomposition,
+    together: float = 0.8,
+    tandem: float = 1.5
+) -&gt; Decomposition</code></pre>
+<div class="note"><p>Reduce the generating set without changing which words can be written, in the spirit of grammar compression. Two rules, repeated until nothing changes:</p>
+<ul>
+<li><strong>g · g → g</strong>: adjacent segments of the same generator are fused, unless together they are longer than <code>tandem</code> × the generator's median instance. Two halves of one domain merge; a genuine tandem repeat (two full SH3 domains in a row) stays as two instances.</li>
+<li><strong>Co-occurring pairs</strong>: if generators a and b appear adjacent in at least <code>together</code> of the occurrences of <em>both</em>, they're fused into a new generator. If two parts never occur apart, one generator does the job of two.</li>
+</ul>
+<p>Nested helpers: <code>fuse_runs</code> fuses adjacent segments that satisfy a predicate; <code>fragments</code> is the tandem-aware predicate. The tandem check uses a per-pass index of each generator's instances. An earlier version rescanned every segment for each adjacent pair, which was quadratic and stalled on 1758 chains. Medians are computed exactly (excluding the two segments being tested) for generators with ≤ 50 instances, and approximately (all instances) above that.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition to simplify (not modified; a new one is returned).</td></tr><tr><td><code>together</code></td><td><code>float</code></td><td><code>0.8</code></td><td>Co-occurrence threshold for fusing a pair; ≥ 1 effectively disables the pair rule.</td></tr><tr><td><code>tandem</code></td><td><code>float</code></td><td><code>1.5</code></td><td>Two adjacent copies are fused only if their combined length is at most this multiple of the generator's median instance length.</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>fuse_runs</code>, <code>fragments</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><p>Reduce the generating set without changing which words are expressible.</p><pre class="docstring">(i) adjacent segments carrying the same generator are fused (g·g -&gt; g);
+(ii) grammar-compression step: an adjacent pair (a, b) is fused into a new generator
+    when ab accounts for &gt;= `together` of the occurrences of *both* a and b, i.e. the
+    two never occur independently, so {a, b} is not a minimal generating set.
+Tandem repeats: two adjacent copies of g are fused only when together they are no longer
+than `tandem` x the median instance length of g elsewhere, i.e. they are two fragments of
+one instance rather than two full instances (e.g. a pair of adjacent SH3 domains).</pre></div>
+</article><article class="sym" id="residue_labels">
+<h3><a href="#residue_labels">residue_labels</a></h3>
+<div class="meta"><span>src/fgsd/decompose.py:355</span></div>
+<pre class="sig"><code>residue_labels(chain: Chain, dec: Decomposition) -&gt; np.ndarray</code></pre>
+<div class="note">Per-residue segment index for one chain (−1 where no segment covers a residue, which shouldn't happen after a full decomposition). Used by the CATH evaluation.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain to label.</td></tr><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition containing that chain's segments.</td></tr></tbody></table></div>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

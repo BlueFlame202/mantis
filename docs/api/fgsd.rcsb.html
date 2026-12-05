@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.rcsb · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html" class="here"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/rcsb.py · 267 lines</div>
+<h1><code>fgsd.rcsb</code></h1>
+<div class="note lead"><p>Generic access to the RCSB PDB: structure files, domain annotations, sequence-cluster representatives, and the mapping from entities to chain ids. <em>Which</em> chains to use (families, resolution cutoffs, the pilot list) is an experiment's decision; this module only fetches.</p>
+<p><strong>RCSB quirks handled here:</strong></p>
+<ul>
+<li>A search with no results returns HTTP 204 with an <em>empty body</em>; that's treated as "no results", not an error.</li>
+<li>Sequence-identity grouping only accepts 30/50/70/90/95/100%; anything else (e.g. 40) is HTTP 400.</li>
+<li>Long <code>in</code> lists are rejected with HTTP 400, so id lists are sent in batches of 100.</li>
+</ul>
+<p><strong>Two numbering schemes.</strong> CATH annotations and RCSB instance ids use <em>label</em> chain ids (<code>PDB.label_asym</code>), while M-CSA and papers use <em>author</em> ids. <a class="xref" href="../api/fgsd.rcsb.html#entity_chains"><code>entity_chains</code></a> returns both, and <a class="xref" href="../api/fgsd.structure.html#load_chain"><code>load_chain</code></a> can load by either.</p></div>
+
+<nav class="toc"><a href="#constants">Constants</a> <a href="#post"><code>post</code></a> <a href="#cath_query"><code>cath_query</code></a> <a href="#quality_query"><code>quality_query</code></a> <a href="#fetch_cif"><code>fetch_cif</code></a> <a href="#fetch_annotations"><code>fetch_annotations</code></a> <a href="#cath_superfamilies"><code>cath_superfamilies</code></a> <a href="#representatives"><code>representatives</code></a> <a href="#entities_in_entries"><code>entities_in_entries</code></a> <a href="#entity_chains"><code>entity_chains</code></a> <a href="#download_cifs"><code>download_cifs</code></a> <a href="#uniprot_entities"><code>uniprot_entities</code></a> <a href="#uniprot_sequence"><code>uniprot_sequence</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Access to RCSB PDB: structure files, domain annotations, sequence-cluster representatives.</p><p>Everything here is generic data access; *which* chains an experiment uses (families, resolution cutoffs, the pilot list) is decided in experiments/.</p><pre class="docstring">RCSB quirks handled here:
+* a search with no results returns HTTP 204 with an empty body (treated as &quot;no results&quot;);
+* sequence-identity grouping only accepts 30/50/70/90/95/100 (anything else is HTTP 400);
+* long `in` lists are rejected (HTTP 400), so id lists are sent in batches.</pre></div>
+
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ROOT</code></td><td><code>Path(__file__).resolve().parents[2]</code></td><td></td></tr><tr><td><code>CIF_DIR</code></td><td><code>ROOT / &#x27;data&#x27; / &#x27;cif&#x27;</code></td><td>Default folder for single structures fetched with <code>fetch_cif</code> (<code>data/cif</code> in the project).</td></tr><tr><td><code>SEARCH</code></td><td><code>&#x27;https://search.rcsb.org/rcsbsearch/v2/query&#x27;</code></td><td>RCSB search API endpoint.</td></tr><tr><td><code>GRAPHQL</code></td><td><code>&#x27;https://data.rcsb.org/graphql&#x27;</code></td><td>RCSB data (GraphQL) API endpoint.</td></tr><tr><td><code>_FEATURES_Q</code></td><td><code>&#x27;query($ids:[String!]!){ polymer_entity_instances(instance_ids:$ids){\n  rcsb_id rcsb_polymer_instance_featur…</code></td><td></td></tr><tr><td><code>_CATH_LINEAGE_Q</code></td><td><code>&#x27;query($ids:[String!]!){ polymer_entity_instances(instance_ids:$ids){\n  rcsb_id\n  rcsb_polymer_instance_ann…</code></td><td></td></tr><tr><td><code>_ENTITY_Q</code></td><td><code>&#x27;query($ids:[String!]!){ polymer_entities(entity_ids:$ids){\n  rcsb_id\n  rcsb_polymer_entity_container_ident…</code></td><td></td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="post">
+<h3><a href="#post">post</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:30</span></div>
+<pre class="sig"><code>post(url: str, body: dict, tries: int = 4) -&gt; dict</code></pre>
+<div class="note">POST a JSON query with retries and backoff. An empty or 204 response returns an empty result set.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>url</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Endpoint: <a class="xref" href="../api/fgsd.rcsb.html#constants"><code>SEARCH</code></a> or <a class="xref" href="../api/fgsd.rcsb.html#constants"><code>GRAPHQL</code></a>.</td></tr><tr><td><code>body</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Search query, or GraphQL query with variables.</td></tr><tr><td><code>tries</code></td><td><code>int</code></td><td><code>4</code></td><td>Attempts before giving up.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>POST a JSON query with retries; an empty 204 response means no results.</p></div>
+</article><article class="sym" id="cath_query">
+<h3><a href="#cath_query">cath_query</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:53</span></div>
+<pre class="sig"><code>cath_query(cath_id: str) -&gt; dict</code></pre>
+<div class="note">Search node for "chain annotated with this CATH id". RCSB stores CATH lineage per instance, so the node also requires the annotation type to be CATH. Combine it with <code>quality_query</code> nodes in an <code>and</code> group.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cath_id</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>CATH superfamily id such as <code>3.40.50.300</code> (any lineage level works).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Search node: chain instance annotated with this CATH superfamily (or any lineage id).</p></div>
+</article><article class="sym" id="quality_query">
+<h3><a href="#quality_query">quality_query</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:64</span></div>
+<pre class="sig"><code>quality_query(max_res: float, min_len: int, max_len: int) -&gt; list[dict]</code></pre>
+<div class="note">Search nodes for resolution ≤ <code>max_res</code> (which excludes NMR, since it has no resolution), sequence length in range, and protein polymer type.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>max_res</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Maximum resolution, Å.</td></tr><tr><td><code>min_len</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Minimum sequence length.</td></tr><tr><td><code>max_len</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Maximum sequence length.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Search nodes: resolution ≤ max_res (excludes NMR), length in range, protein only.</p></div>
+</article><article class="sym" id="fetch_cif">
+<h3><a href="#fetch_cif">fetch_cif</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:81</span></div>
+<pre class="sig"><code>fetch_cif(pdb: str, cif_dir: Path = CIF_DIR) -&gt; Path</code></pre>
+<div class="note">Download one entry's mmCIF (uncompressed) unless it's already there; return the path. Used for single structures (tests, the pilot, the PyMOL recorder).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pdb</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Four-character PDB id.</td></tr><tr><td><code>cif_dir</code></td><td><code>Path</code></td><td><code>CIF_DIR</code></td><td>Folder to save into.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Download one entry&#x27;s mmCIF (uncompressed) unless present; return its path.</p></div>
+</article><article class="sym" id="fetch_annotations">
+<h3><a href="#fetch_annotations">fetch_annotations</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:100</span></div>
+<pre class="sig"><code>fetch_annotations(ids: list[str]) -&gt; dict</code></pre>
+<div class="note">CATH, ECOD and SCOP domain features per chain instance, as <code>{instance id: {"CATH": [(name, begin, end), …], …}}</code> in label numbering. Missing names become <code>"?"</code>. This is the ground truth for <a class="xref" href="../api/fgsd.evaluate.html#evaluate"><code>evaluate</code></a>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ids</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>Instance ids <code>PDB.label_asym</code>, e.g. <code>2SRC.A</code>.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>{instance_id: {&quot;CATH&quot;: [(name, beg, end), ...], &quot;ECOD&quot;: [...], &quot;SCOP&quot;: [...]}}, positions in label_seq_id numbering. Instance ids are PDB.label_asym.</p></div>
+</article><article class="sym" id="cath_superfamilies">
+<h3><a href="#cath_superfamilies">cath_superfamilies</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:122</span></div>
+<pre class="sig"><code>cath_superfamilies(instance_ids: list[str], batch: int = 200) -&gt; dict[str, list[str]]</code></pre>
+<div class="note">CATH superfamily ids per chain instance, read from each instance's CATH annotation lineage (the depth-4 nodes). Batches of 200 per request.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>instance_ids</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>Instance ids <code>PDB.label_asym</code>.</td></tr><tr><td><code>batch</code></td><td><code>int</code></td><td><code>200</code></td><td>Instances per request.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>instance id (PDB.label_asym) -&gt; CATH superfamily ids (the depth-4 lineage nodes).</p></div>
+</article><article class="sym" id="representatives">
+<h3><a href="#representatives">representatives</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:143</span></div>
+<pre class="sig"><code>representatives(
+    cath_id: str | None = None,
+    cutoff: int = 30,
+    max_res: float = 3.5,
+    min_len: int = 40,
+    max_len: int = 1500,
+    page: int = 10000
+) -&gt; list[str]</code></pre>
+<div class="note"><p>One polymer-entity id per sequence-identity cluster (RCSB chooses the representative), either within one CATH superfamily or, with <code>cath_id=None</code>, across the whole PDB. Pages through results 10,000 clusters at a time.</p>
+<p>Defaults are the whole-PDB choices (≤ 3.5 Å, 40–1500 residues); Stage B passes stricter ones (≤ 2.5 Å, 80–1200). Typical numbers: 32,681 clusters across the PDB at 30%; 74 for trypsin-like proteases.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cath_id</code></td><td><code>str | None</code></td><td><code>None</code></td><td>CATH superfamily id, or <code>None</code> for the whole PDB.</td></tr><tr><td><code>cutoff</code></td><td><code>int</code></td><td><code>30</code></td><td>Identity cutoff: 30, 50, 70, 90, 95 or 100.</td></tr><tr><td><code>max_res</code></td><td><code>float</code></td><td><code>3.5</code></td><td>Maximum resolution, Å.</td></tr><tr><td><code>min_len</code></td><td><code>int</code></td><td><code>40</code></td><td>Minimum length.</td></tr><tr><td><code>max_len</code></td><td><code>int</code></td><td><code>1500</code></td><td>Maximum length.</td></tr><tr><td><code>page</code></td><td><code>int</code></td><td><code>10000</code></td><td>Clusters per request.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>One polymer-entity id per sequence-identity cluster (RCSB picks the representative), within one CATH superfamily or, with cath_id=None, across the whole PDB.</p></div>
+</article><article class="sym" id="entities_in_entries">
+<h3><a href="#entities_in_entries">entities_in_entries</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:165</span></div>
+<pre class="sig"><code>entities_in_entries(cath_id: str, pdbs: list[str], batch: int = 100) -&gt; list[str]</code></pre>
+<div class="note">Polymer-entity ids within a CATH superfamily whose PDB entry is in a given list. Stage B uses it to pull in every M-CSA reference chain of a family, deliberately without quality filters, because those chains carry the catalytic labels.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cath_id</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>CATH superfamily id.</td></tr><tr><td><code>pdbs</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>PDB ids to intersect with.</td></tr><tr><td><code>batch</code></td><td><code>int</code></td><td><code>100</code></td><td>Ids per request.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Polymer-entity ids within a CATH superfamily whose PDB entry is in `pdbs` (used to pull in M-CSA reference chains). No quality filters are applied.</p></div>
+</article><article class="sym" id="entity_chains">
+<h3><a href="#entity_chains">entity_chains</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:189</span></div>
+<pre class="sig"><code>entity_chains(entity_ids: list[str], batch: int = 200) -&gt; dict[str, dict]</code></pre>
+<div class="note">Map polymer-entity ids (<code>1A2C_2</code>) to their first chain instance: label chain id, author chain id, sequence length and description (GraphQL, batches of 200). The returned fields are what <a class="xref" href="../api/fgsd.store.html#build_store"><code>build_store</code></a> needs as records. Thrombin's heavy chain shows why both ids matter: label <code>B</code>, author <code>H</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>entity_ids</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>Entity ids.</td></tr><tr><td><code>batch</code></td><td><code>int</code></td><td><code>200</code></td><td>Ids per request.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>entity id -&gt; {asym, auth_asym, length, description} for its first chain instance. Both chain ids are returned: CATH uses label ids, M-CSA uses author ids.</p></div>
+</article><article class="sym" id="download_cifs">
+<h3><a href="#download_cifs">download_cifs</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:211</span></div>
+<pre class="sig"><code>download_cifs(pdbs: list[str], cif_dir: Path, workers: int = 8) -&gt; set[str]</code></pre>
+<div class="note">Download gzipped mmCIF files for many entries with parallel threads (existing files skipped, three attempts each). Returns the PDB ids whose file is present.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pdbs</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>PDB ids (duplicates are fine: many chains share an entry).</td></tr><tr><td><code>cif_dir</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Folder to save <code>&lt;PDB&gt;.cif.gz</code> files into.</td></tr><tr><td><code>workers</code></td><td><code>int</code></td><td><code>8</code></td><td>Download threads.</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>one</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><p>Download gzipped mmCIF files for many entries in parallel threads (existing files are skipped; three attempts each). Returns the PDB ids whose file is now present.</p></div>
+</article><article class="sym" id="uniprot_entities">
+<h3><a href="#uniprot_entities">uniprot_entities</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:245</span></div>
+<pre class="sig"><code>uniprot_entities(accession: str, max_res: float = 2.8) -&gt; list[str]</code></pre>
+<div class="note">Polymer-entity ids that RCSB maps to a UniProt accession, from structures at or better than <code>max_res</code> Å (which excludes NMR). Fusion constructs are included (e.g. receptor–T4 lysozyme fusions), so map residues with <a class="xref" href="../api/fgsd.structure.html#map_to_reference"><code>map_to_reference</code></a> and keep only what matches.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>accession</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>UniProt accession, e.g. <code>P69441</code>.</td></tr><tr><td><code>max_res</code></td><td><code>float</code></td><td><code>2.8</code></td><td>Maximum resolution, Å.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Polymer-entity ids mapped to a UniProt accession (by RCSB/SIFTS), from structures at or better than max_res Å (which excludes NMR). Fusion constructs are included; map residues with fgsd.structure.map_to_reference to keep only the part matching the accession.</p></div>
+</article><article class="sym" id="uniprot_sequence">
+<h3><a href="#uniprot_sequence">uniprot_sequence</a></h3>
+<div class="meta"><span>src/fgsd/rcsb.py:263</span></div>
+<pre class="sig"><code>uniprot_sequence(accession: str) -&gt; str</code></pre>
+<div class="note">The canonical sequence of a UniProt entry, from the UniProt REST API. Used as the shared numbering for all structures of one protein.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>accession</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>UniProt accession.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Canonical sequence of a UniProt entry (UniProt REST API).</p></div>
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

@@ -1,0 +1,8 @@
+@@ module
+<p><strong>Experiments</strong>: each one picks data, runs the core methods ([[fgsd]]) and tests a hypothesis. Nothing here is imported by the core; a test (<code>tests/test_boundaries.py</code>) enforces that, so these files can be rewritten freely.</p>
+<ul>
+<li>[[experiments.pilot]]: 26 chains with a known answer. Does subtraction recover known domains?</li>
+<li>[[experiments.stage_b]]: 1758 chains from five families. Do small parts hold catalytic and binding residues?</li>
+<li>[[experiments.whole_pdb]]: 32,681 representatives. Does it scale, and do the motifs reappear?</li>
+</ul>
+<p>Experiments run from the project root as modules, e.g. <code>python -m experiments.pilot.run</code>. Paths come from [[experiments.paths]].</p>

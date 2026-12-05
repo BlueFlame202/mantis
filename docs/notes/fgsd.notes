@@ -1,0 +1,13 @@
+@@ module
+<p><strong>The core library</strong>: methods and abstractions, independent of any particular experiment. Modules in pipeline order:</p>
+<ol>
+<li>[[fgsd.structure]]: chains as residue frames (<code>Chain</code>, <code>load_chain</code>);</li>
+<li>[[fgsd.prefilter]]: which pairs to compare (Foldseek);</li>
+<li>[[fgsd.align]]: iterated subtraction → rigid matches (<code>Params</code>, <code>Match</code>, <code>local_matches</code>, <code>all_pairs</code>);</li>
+<li>[[fgsd.decompose]]: signatures, cutting, grouping → generators and words (<code>decompose</code>, <code>simplify</code>, <code>Decomposition</code>);</li>
+<li>[[fgsd.mdl]]: resolution by description length;</li>
+<li>[[fgsd.annotate]] and [[fgsd.enrich]]: functional labels and the enrichment test;</li>
+<li>[[fgsd.evaluate]]: agreement with reference domains (CATH).</li>
+</ol>
+<p>Data access and infrastructure: [[fgsd.rcsb]] (RCSB queries and downloads), [[fgsd.store]] (parse once, cache), [[fgsd.shards]] (resumable sharded subtraction). Visualisation: [[fgsd.viz.trace]] (record a pair for the PyMOL viewer).</p>
+<p>Experiments that use this library live in <code>experiments/</code> ([[experiments]]); the core never imports them. See [[library|the library guide]] for a minimal experiment written from scratch.</p>

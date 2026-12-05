@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.structure · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html" class="here"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/structure.py · 249 lines</div>
+<h1><code>fgsd.structure</code></h1>
+<div class="note lead"><p>The residue-level representation every other module works on. A protein chain is reduced to one <em>residue state</em> per residue: its type and a <strong>backbone frame</strong> built from the N, CA and C atoms. That gives each residue a position <em>and</em> an orientation, which is what the coincidence test in <a class="xref" href="../api/fgsd.align.html#coincide"><code>coincide</code></a> needs.</p>
+<p><strong>Why residues and not atoms.</strong> Atom-level matching depends on atom naming and side-chain rotamers, which vary between crystals of the same protein. A backbone frame is defined for every standard residue and is insensitive to side-chain conformation. The cost is that side chains, where catalysis happens, are invisible to matching (see the limitations in the full report).</p>
+<p>The module also holds small utilities shared everywhere: Kabsch superposition, a uniform random rotation for tests, a coarse secondary-structure classifier, and the <code>forkserver</code> process pool.</p></div>
+
+<nav class="toc"><a href="#Chain"><code>Chain</code></a> <a href="#concat"><code>concat</code></a> <a href="#load_chain"><code>load_chain</code></a> <a href="#write_pdb"><code>write_pdb</code></a> <a href="#kabsch"><code>kabsch</code></a> <a href="#random_rotation"><code>random_rotation</code></a> <a href="#ss_class"><code>ss_class</code></a> <a href="#process_pool"><code>process_pool</code></a> <a href="#_dihedral"><code>_dihedral</code></a> <a href="#_angle"><code>_angle</code></a> <a href="#backbone_geometry"><code>backbone_geometry</code></a> <a href="#sequence"><code>sequence</code></a> <a href="#map_to_reference"><code>map_to_reference</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Residue-level protein chain representation.</p><p>A chain is an ordered list of residue &quot;states&quot;: (residue type, backbone frame). The backbone frame of residue i is the orthonormal frame built from its N, CA, C atoms, so two residues can be compared both by position (CA) and by orientation.</p></div>
+
+
+<section><h2>Classes</h2><article class="sym cls" id="Chain">
+<h3><a href="#Chain">Chain</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/structure.py:16</span></div>
+<pre class="sig"><code>class Chain</code></pre>
+<div class="note"><p>The core data structure: one protein chain as parallel per-residue arrays. Every array has length <code>L</code> (the number of residues kept) and index <code>i</code> means the same residue in all of them. Residues missing any of N, CA or C are dropped at load time, so indices are <em>positions in these arrays</em>, not PDB residue numbers. <code>seq_ids</code> and <code>auth_ids</code> map back to the two PDB numbering schemes.</p>
+<p>Chains are cheap to copy and pickle (coordinates only), which matters because they're shipped to worker processes for every alignment.</p></div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code>str</code></td><td></td><td>Identifier used everywhere as a dictionary key, normally <code>PDB.chain</code>, e.g. <code>2SRC.A</code>. Matches, segments and annotations refer to chains by this name, so it must be unique within a run.</td></tr><tr><td><code>resnames</code></td><td><code>list[str]</code></td><td></td><td>Three-letter residue names (<code>"GLY"</code>, <code>"SER"</code>, …), one per kept residue. Used for the M-CSA name check and for writing PDB files; matching itself ignores residue type.</td></tr><tr><td><code>seq_ids</code></td><td><code>np.ndarray</code></td><td></td><td><span class="muted">source comment: label_seq_id (matches RCSB/CATH annotations)</span></td></tr><tr><td><code>n</code></td><td><code>np.ndarray</code></td><td></td><td><span class="muted">source comment: (L, 3)</span></td></tr><tr><td><code>ca</code></td><td><code>np.ndarray</code></td><td></td><td><span class="muted">source comment: (L, 3)</span></td></tr><tr><td><code>c</code></td><td><code>np.ndarray</code></td><td></td><td><span class="muted">source comment: (L, 3)</span></td></tr><tr><td><code>meta</code></td><td><code>dict</code></td><td><code>field(default_factory=dict)</code></td><td>Free-form dictionary. Loaders put <code>path</code>, <code>label_asym</code> and <code>auth_chain</code> here, and runners add <code>pdb</code>, <code>families</code>/<code>cath</code>, <code>description</code>, and at whole-PDB scale the precomputed <code>binding</code> mask and <code>ligands</code>. Copied (shallowly) by <code>subset</code> and <code>transformed</code>.</td></tr><tr><td><code>auth_ids</code></td><td><code>np.ndarray | None</code></td><td><code>None</code></td><td><span class="muted">source comment: author residue numbers (M-CSA / literature numbering)</span></td></tr></tbody></table></div>
+
+<div class="methods"><article class="sym" id="Chain.__len__">
+<h4><a href="#Chain.__len__">Chain.__len__</a> <span class="tag">internal</span></h4>
+<div class="meta"><span>src/fgsd/structure.py:26</span></div>
+<pre class="sig"><code>__len__() -&gt; int</code></pre>
+<div class="note">Number of residues kept (<code>L</code>).</div>
+<p class="muted">No arguments.</p>
+
+
+</article><article class="sym" id="Chain.subset">
+<h4><a href="#Chain.subset">Chain.subset</a></h4>
+<div class="meta"><span>src/fgsd/structure.py:29</span></div>
+<pre class="sig"><code>subset(idx: np.ndarray, name: str | None = None) -&gt; &#x27;Chain&#x27;</code></pre>
+<div class="note"><p>A new chain containing only the residues at <code>idx</code>, in the given order. Iterated subtraction uses this to build the "what's left" chain after removing matched residues; the grouping step uses it to cut out a segment for direct superposition.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>idx</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Integer positions (0-based indices into this chain's arrays) to keep.</td></tr><tr><td><code>name</code></td><td><code>str | None</code></td><td><code>None</code></td><td>Name for the new chain; defaults to the original name.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="Chain.transformed">
+<h4><a href="#Chain.transformed">Chain.transformed</a></h4>
+<div class="meta"><span>src/fgsd/structure.py:35</span></div>
+<pre class="sig"><code>transformed(R: np.ndarray, t: np.ndarray, name: str | None = None) -&gt; &#x27;Chain&#x27;</code></pre>
+<div class="note">A copy with every backbone atom moved by <code>x → R x + t</code>. Used by tests to check rigid-motion invariance and to place domains in chimeras.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>R</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>3×3 rotation matrix.</td></tr><tr><td><code>t</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Translation vector (3,), in Å.</td></tr><tr><td><code>name</code></td><td><code>str | None</code></td><td><code>None</code></td><td>Name for the new chain; defaults to the original name.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="Chain.frames">
+<h4><a href="#Chain.frames">Chain.frames</a></h4>
+<div class="meta"><span>src/fgsd/structure.py:41</span></div>
+<pre class="sig"><code>frames() -&gt; np.ndarray</code></pre>
+<div class="note"><p>Per-residue orthonormal frames, shape <code>(L, 3, 3)</code>, columns are the axes. <code>e1</code> points from CA to C; <code>e2</code> is the CA→N direction made orthogonal to <code>e1</code>; <code>e3 = e1 × e2</code>. This is the standard backbone frame used by structure-prediction models.</p>
+<p>Two residues "point the same way" after superposition when the rotation between their frames is small; <a class="xref" href="../api/fgsd.align.html#coincide"><code>coincide</code></a> measures that angle.</p></div>
+<p class="muted">No arguments.</p>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>(L, 3, 3) rotation matrices; columns are the local frame axes.</p></div>
+</article></div>
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="concat">
+<h3><a href="#concat">concat</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:51</span></div>
+<pre class="sig"><code>concat(chains: list[Chain], name: str) -&gt; Chain</code></pre>
+<div class="note">Join chains end to end into one chain, renumbering <code>seq_ids</code> 1..L and dropping author numbering. Used only to build synthetic chimeras in tests (e.g. SH3 + SH2 in random relative orientations).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains to join, in order.</td></tr><tr><td><code>name</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Name of the combined chain.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Concatenate chains into one (renumbering seq_ids 1..L).</p></div>
+</article><article class="sym" id="load_chain">
+<h3><a href="#load_chain">load_chain</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:58</span></div>
+<pre class="sig"><code>load_chain(
+    path: str | Path,
+    label_asym: str,
+    name: str | None = None,
+    auth_chain: str | None = None
+) -&gt; Chain</code></pre>
+<div class="note"><p>Read one protein chain from an mmCIF file (gzipped or not), first model only. Keeps standard amino acids that have all three backbone atoms and a label sequence number; for alternate locations, the first atom of each name wins.</p>
+<p><strong>Two ways to select a chain.</strong> CATH/ECOD annotations and RCSB instance ids use <em>label</em> chain ids (<code>label_asym_id</code>), while M-CSA and papers use <em>author</em> chain ids. Passing <code>auth_chain</code> selects by author id and takes that chain's first polymer subchain. Both numbering schemes are stored, so a single chain can be matched against either kind of annotation.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>path</code></td><td><code>str | Path</code></td><td><span class=muted>required</span></td><td>mmCIF file (<code>.cif</code> or <code>.cif.gz</code>).</td></tr><tr><td><code>label_asym</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Label chain id (<code>label_asym_id</code>). Ignored when <code>auth_chain</code> is given (pass <code>None</code>).</td></tr><tr><td><code>name</code></td><td><code>str | None</code></td><td><code>None</code></td><td>Name for the chain; defaults to <code>FILESTEM.label_asym</code>.</td></tr><tr><td><code>auth_chain</code></td><td><code>str | None</code></td><td><code>None</code></td><td>Author chain id. When set, the chain is selected by author id instead of label id, and <code>meta["auth_chain"]</code> is recorded so M-CSA records can be looked up later.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Load one polymer chain from an mmCIF file, first model.</p><p>By default `label_asym` selects the subchain by label_asym_id (what CATH/ECOD annotations use). Pass `auth_chain` instead to select by author chain id (what M-CSA and the literature use); the first polymer subchain of that chain is taken.</p></div>
+</article><article class="sym" id="write_pdb">
+<h3><a href="#write_pdb">write_pdb</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:104</span></div>
+<pre class="sig"><code>write_pdb(
+    chain: Chain,
+    path: str | Path,
+    residue_numbers: np.ndarray | None = None
+) -&gt; None</code></pre>
+<div class="note">Write a backbone-only PDB file (N, CA, C, chain A). This is what US-align and Foldseek read. Residue numbers default to 1..L, which is fine for alignment; pass real numbers when writing a generator fragment for a human to look at.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain to write.</td></tr><tr><td><code>path</code></td><td><code>str | Path</code></td><td><span class=muted>required</span></td><td>Output file.</td></tr><tr><td><code>residue_numbers</code></td><td><code>np.ndarray | None</code></td><td><code>None</code></td><td>Optional residue numbers to write (e.g. <code>chain.seq_ids</code>), taken modulo 10000 to fit the PDB column.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Write backbone-only PDB. Residues are numbered 1..L unless given.</p></div>
+</article><article class="sym" id="kabsch">
+<h3><a href="#kabsch">kabsch</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:116</span></div>
+<pre class="sig"><code>kabsch(P: np.ndarray, Q: np.ndarray) -&gt; tuple[np.ndarray, np.ndarray]</code></pre>
+<div class="note">Optimal rigid superposition (least-squares): returns <code>R, t</code> minimising ‖R·P + t − Q‖ over corresponding rows, with the reflection correction so <code>R</code> is a proper rotation. Iterated subtraction re-runs this on the residues that coincide, so the final transform is fitted to the shared part only, not to the whole US-align alignment.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>P</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Coordinates to move, shape (n, 3).</td></tr><tr><td><code>Q</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Target coordinates, same shape, rows corresponding to <code>P</code>.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>R, t minimizing |R P + t - Q|.</p></div>
+</article><article class="sym" id="random_rotation">
+<h3><a href="#random_rotation">random_rotation</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:126</span></div>
+<pre class="sig"><code>random_rotation(rng: np.random.Generator) -&gt; np.ndarray</code></pre>
+<div class="note">Uniformly distributed random rotation (from a random unit quaternion). Used by tests to place domains in arbitrary orientations.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>rng</code></td><td><code>np.random.Generator</code></td><td><span class=muted>required</span></td><td>NumPy random generator, for reproducibility.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="ss_class">
+<h3><a href="#ss_class">ss_class</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:133</span></div>
+<pre class="sig"><code>ss_class(chain: Chain, start: int, end: int) -&gt; str</code></pre>
+<div class="note"><p>Coarse secondary structure of a segment from CA(i)–CA(i+3) distances, about 5 Å in an α-helix and about 10 Å in a β-strand. Returns <code>helix</code> if more than 80% of distances are under 6 Å, <code>strand</code> if more than 80% are over 9 Å, otherwise <code>mixed</code>.</p>
+<p><strong>Why it exists.</strong> At fine resolution, bare helices and strands superpose on each other across unrelated proteins, so they form large, geometrically valid generators that carry no information about the fold. Runners use this to flag such generators as <em>generic</em> and keep them out of claims. It's deliberately simple: DSSP would be more accurate but adds a dependency for a yes/no flag.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain the segment belongs to.</td></tr><tr><td><code>start</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>First residue position (inclusive).</td></tr><tr><td><code>end</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Last residue position (exclusive).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Coarse secondary structure of a segment from CA(i, i+3) distances: ~5 Å in a helix, ~10 Å in a strand. Returns &#x27;helix&#x27;, &#x27;strand&#x27; or &#x27;mixed&#x27; (or &#x27;?&#x27; if shorter than 4).</p></div>
+</article><article class="sym" id="process_pool">
+<h3><a href="#process_pool">process_pool</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:146</span></div>
+<pre class="sig"><code>process_pool(workers: int | None = None)</code></pre>
+<div class="note"><p>A <code>ProcessPoolExecutor</code> that starts workers with <code>forkserver</code> instead of <code>fork</code>. Every parallel step in the package uses it.</p>
+<p><strong>Why.</strong> pyarrow (used for match shards) starts background threads in the parent process, and forking a multi-threaded process can leave a child holding a lock that is never released: a deadlock. On a run lasting hours that's a real risk. <code>forkserver</code> forks from a clean single-threaded server. The test suite runs with fork warnings turned into errors to catch regressions.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>workers</code></td><td><code>int | None</code></td><td><code>None</code></td><td>Number of processes; <code>None</code> means all cores. Every runner exposes this as <code>--workers</code>.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Process pool using the forkserver start method.</p><p>pyarrow (and some BLAS builds) start threads in the parent; forking a multi-threaded process can deadlock the child, which on a day-long run is a real risk. forkserver forks workers from a clean single-threaded server instead.</p></div>
+</article><article class="sym" id="_dihedral">
+<h3><a href="#_dihedral">_dihedral</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/structure.py:158</span></div>
+<pre class="sig"><code>_dihedral(p0, p1, p2, p3) -&gt; np.ndarray</code></pre>
+<div class="note">Dihedral angles in degrees (−180…180) for arrays of four-point sets, using the standard atan2 form (numerically stable near 0° and 180°).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>p0</code></td><td><code></code></td><td><span class=muted>required</span></td><td>First points, shape (n, 3).</td></tr><tr><td><code>p1</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Second points.</td></tr><tr><td><code>p2</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Third points.</td></tr><tr><td><code>p3</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Fourth points.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Dihedral angles (degrees, -180..180) for arrays of 4-point sets, each of shape (n, 3).</p></div>
+</article><article class="sym" id="_angle">
+<h3><a href="#_angle">_angle</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/structure.py:169</span></div>
+<pre class="sig"><code>_angle(a, b, c) -&gt; np.ndarray</code></pre>
+<div class="note">Angle a–b–c in degrees for arrays of points.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>a</code></td><td><code></code></td><td><span class=muted>required</span></td><td>First points, shape (n, 3).</td></tr><tr><td><code>b</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Vertex points.</td></tr><tr><td><code>c</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Third points.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Angle a-b-c in degrees for arrays of points, each of shape (n, 3).</p></div>
+</article><article class="sym" id="backbone_geometry">
+<h3><a href="#backbone_geometry">backbone_geometry</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:176</span></div>
+<pre class="sig"><code>backbone_geometry(chain: Chain, max_peptide: float = 2.0) -&gt; dict[str, np.ndarray]</code></pre>
+<div class="note"><p>Per-residue backbone geometry for one chain, NaN where undefined. Returns a dict of arrays: <code>tau</code> (N–CA–C bond angle), <code>phi</code>, <code>psi</code>, <code>ca_angle</code> (CA pseudo-angle) and <code>ca_dihedral</code> (CA pseudo-dihedral).</p>
+<p><strong>Breaks.</strong> A peptide bond C(i)–N(i+1) longer than <code>max_peptide</code> means residues are missing between them, so no angle or dihedral spans it. Otherwise a missing loop would appear as an enormous, meaningless "variation".</p>
+<p><strong>Which quantity measures flexibility.</strong> τ is held near ≈111° by chemistry and restrained during crystallographic refinement, so its variation mostly reflects refinement and resolution. φ/ψ are where a hinge actually bends; the CA pseudo-angles are a coarser, more robust version. Checked against textbook values on ubiquitin: helix φ/ψ ≈ −62°/−42° with a helical CA pseudo-dihedral ≈ 50°, strand ψ > 100°.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain to measure.</td></tr><tr><td><code>max_peptide</code></td><td><code>float</code></td><td><code>2.0</code></td><td>Longest C–N peptide bond (Å) still counted as connected.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Per-residue backbone geometry, NaN where undefined (chain ends, chain breaks).</p><p>tau bond angle N-CA-C (restrained near 111° by chemistry and by refinement) phi, psi backbone dihedrals C(i-1)-N-CA-C and N-CA-C-N(i+1) ca_angle CA pseudo-angle CA(i-1)-CA(i)-CA(i+1) ca_dihedral CA pseudo-dihedral CA(i-1)-CA(i)-CA(i+1)-CA(i+2)</p><p>A peptide bond C(i)-N(i+1) longer than `max_peptide` Å counts as a break (missing residues), so no angle spans it.</p></div>
+</article><article class="sym" id="sequence">
+<h3><a href="#sequence">sequence</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:214</span></div>
+<pre class="sig"><code>sequence(chain: Chain) -&gt; str</code></pre>
+<div class="note">One-letter sequence of the residues kept in a chain (modified residues map to their parent where gemmi knows it, otherwise X).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>One-letter sequence of the residues kept in the chain (X for unknown).</p></div>
+</article><article class="sym" id="map_to_reference">
+<h3><a href="#map_to_reference">map_to_reference</a></h3>
+<div class="meta"><span>src/fgsd/structure.py:224</span></div>
+<pre class="sig"><code>map_to_reference(chain: Chain, ref_seq: str) -&gt; tuple[np.ndarray, float]</code></pre>
+<div class="note"><p>Align a chain's sequence to a reference sequence (typically UniProt) with gemmi and return each residue's 0-based reference index (−1 if unaligned) plus the identity over aligned positions. This puts structures of the same protein with different constructs, tags, mutations and missing loops on one shared numbering. That's what makes "variance at position p across 150 structures" well defined.</p>
+<p>A test checks the alignment direction on an N-terminal tag, an insertion and a deletion. The identity rejects homologs when only the protein itself is wanted (the hinge experiment requires ≥ 0.9).</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain to map.</td></tr><tr><td><code>ref_seq</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Reference sequence, one-letter.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Align the chain&#x27;s sequence to a reference sequence (e.g. UniProt) and return, for every residue position, its 0-based index in the reference (-1 if unaligned), plus the identity over aligned positions. Lets structures of the same protein with different constructs, tags, mutations and missing loops be compared position by position.</p></div>
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

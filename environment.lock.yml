@@ -1,0 +1,20 @@
+# Exact versions used for every result in reports/ (Linux x86_64, Nov 2026).
+# The same versions exist on bioconda/conda-forge for osx-64 and osx-arm64.
+#   micromamba create -f environment.lock.yml
+name: fgsd
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.16
+  - numpy=2.5.5
+  - scipy=1.18.1
+  - scikit-learn=1.9.1
+  - gemmi=0.7.5
+  - requests=2.34.2
+  - pytest=9.2.0
+  - pyarrow=26.0.1
+  - python-igraph=1.0.0
+  - leidenalg=0.12.0
+  - usalign=20241201
+  - foldseek=10.941cd33

@@ -1,0 +1,4 @@
+@@ module
+<p>Same as <code>inspect_catalytic.py</code>, for the whole-PDB run. It reads a saved decomposition pickle instead of recomputing, plus the parsed store. Catalytic residues are reported by position within the segment, since segments come from many proteins with different numbering.</p>
+<pre><code>python -m experiments.whole_pdb.inspect_catalytic results/stage_c/full/decomposition_lam60_min15.pkl 8,77,51</code></pre>
+<p>Arguments: decomposition file, comma-separated generator ids (from <code>results/stage_c/full/summary.json</code>). This identified the α/β-hydrolase nucleophile elbow, the α-amylase GFRFDA region and the PLP-binding Asp of aminotransferases.</p>

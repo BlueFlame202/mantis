@@ -1,0 +1,186 @@
+@@ module
+<p>The PyMOL viewer. Loading it with <code>run pymol/fgsd_pymol.py</code> adds the <code>fgsd_*</code> commands. It uses only PyMOL and the Python standard library, so it works in any PyMOL.</p>
+<p><strong>What it builds.</strong> Chain B never moves; chain A is moved onto B by each pass's superposition. Each pass gets three PyMOL <em>scenes</em> (PgUp/PgDn or <code>fgsd_next</code>/<code>fgsd_prev</code>):</p>
+<ul>
+<li><code>pK_1_align</code>: US-align's superposition of the residues still left, with a line per aligned pair coloured by verdict (green coincide, red too far, pink turned, yellow short run);</li>
+<li><code>pK_2_refined</code>: the refitted superposition and its verdicts;</li>
+<li><code>pK_3_matched</code>: the accepted part coloured on both chains (or <code>pK_3_stop</code> with the reason). Residues subtracted in earlier passes are drawn as a thin pale ribbon.</li>
+</ul>
+<p>A final <code>result</code> scene puts A beside B, coloured by part, with A∖B and B∖A in the base colours (sand for A, grey for B).</p>
+<p><strong>PyMOL pitfalls this works around:</strong></p>
+<ul>
+<li><em>Unicode in scene messages:</em> PyMOL 3.1 corrupts its heap when recalling a scene whose message holds several multi-byte characters, and crashes later, often at exit. Messages stored in scenes are converted to ASCII ([[viewer.fgsd_pymol._ascii]]); the readable versions with symbols are printed to the console instead.</li>
+<li><em>Auto-zoom:</em> creating an object moves the camera, which would make later steps jump. <code>auto_zoom</code> is off while building, and every step is stored with one fixed view framed on B.</li>
+<li><em>Reserved words:</em> names like <code>x</code> or <code>y</code> are keywords in PyMOL's selection language; every object is prefixed <code>fgsd_</code>.</li>
+<li><em>Transform convention:</em> matrices are passed row-major with <code>homogenous=1</code>, which applies x → R·x + t exactly (checked numerically).</li>
+</ul>
+
+@@ PART
+Colours for parts 1–6 (cycled beyond that), the same palette as the reports.
+
+@@ COLORS
+Base colours: unmatched A (sand), unmatched B (neutral grey), subtracted residues (pale grey).
+
+@@ VERDICT
+Line colours per verdict: ok green, far red, turned pink, short yellow.
+
+@@ FAR_LINE_MAX
+'Far' pairs longer than this many Å aren't drawn; they're usually unrelated residues paired across the protein and only add clutter.
+
+@@ _ASCII
+Replacements used by <code>_ascii</code> for symbols that appear in step messages.
+
+@@ _resi
+Turn 0-based trace positions into a compact PyMOL residue selection (1-based, with ranges, e.g. <code>1-5+9</code>).
+
+@@ _resi(positions)
+Trace positions.
+
+@@ _sel
+Selection string for some positions of one object (<code>none</code> if empty).
+
+@@ _sel(obj)
+PyMOL object name.
+
+@@ _sel(positions)
+Trace positions.
+
+@@ _matrix
+Rotation and translation → the 16-number row-major homogeneous matrix PyMOL's <code>transform_object</code> expects.
+
+@@ _matrix(R)
+Rotation (3×3 nested list).
+
+@@ _matrix(t)
+Translation.
+
+@@ _apply
+Apply a rotation and translation to one point (pure Python; the viewer has no numpy dependency).
+
+@@ _apply(R)
+Rotation.
+
+@@ _apply(t)
+Translation.
+
+@@ _apply(x)
+Point.
+
+@@ _lines
+Build a CGO object of cylinders from each transformed A CA to its partner B CA, coloured by verdict. Returns whether anything was drawn.
+
+@@ _lines(name)
+Object name.
+
+@@ _lines(tr)
+The trace (for CA coordinates).
+
+@@ _lines(pairs)
+Verdict records from the trace.
+
+@@ _lines(R)
+Superposition used to place A.
+
+@@ _lines(t)
+Translation of that superposition.
+
+@@ _lines(radius)
+Cylinder radius in Å.
+
+@@ _base_look
+Reset an object to a cartoon in one colour.
+
+@@ _base_look(obj)
+Object.
+
+@@ _base_look(color)
+Colour name.
+
+@@ _subtracted
+Draw residues removed in earlier passes as a thin pale ribbon, so it's visible what is no longer available.
+
+@@ _subtracted(obj)
+Object.
+
+@@ _subtracted(positions)
+Trace positions removed so far.
+
+@@ _ascii
+ASCII version of a message for storing in a scene (see the Unicode pitfall above).
+
+@@ _ascii(text)
+Message.
+
+@@ _store
+Store the current display as a named scene and remember its readable message for <code>fgsd_scenes</code> and stepping.
+
+@@ _store(key)
+Scene name.
+
+@@ _store(message)
+Explanation shown with the step.
+
+@@ _store(view)
+Camera to set before storing (the fixed step view).
+
+@@ fgsd_load
+<p>PyMOL command. Load a trace folder and build every step. This clears previous <code>fgsd_*</code> objects and scenes, loads B and A, creates one superposed copy of A per pass, draws the verdict lines, stores the scenes, and goes to the first step.</p>
+<pre><code>fgsd_load traces/2SRCA_1GRIA</code></pre>
+
+@@ fgsd_load(path)
+Trace folder (containing <code>trace.json</code>, <code>A.pdb</code>, <code>B.pdb</code>).
+
+@@ fgsd_load(quiet)
+1 to skip printing the summary.
+
+@@ _summary
+Text summary of the loaded trace (passes, part sizes, leftovers).
+
+@@ _drop_animations
+Delete any refinement animation and clear the movie, before returning to the steps.
+
+@@ _go
+Recall step <code>i</code> (wrapping around) and print its explanation.
+
+@@ _go(i)
+0-based step index.
+
+@@ fgsd_next
+PyMOL command: next step.
+
+@@ fgsd_prev
+PyMOL command: previous step.
+
+@@ fgsd_go
+PyMOL command: jump to a step by number or name (<code>fgsd_go 3</code>, <code>fgsd_go result</code>).
+
+@@ fgsd_go(step)
+1-based number or scene name.
+
+@@ fgsd_scenes
+PyMOL command: list every step with its explanation.
+
+@@ fgsd_refine
+<p>PyMOL command: animate one pass's refinement. Builds a multi-state copy of A: state 1 is US-align's superposition, then one state per refit. It plays it as a movie, showing A sliding onto the residues that coincide. In a headless PyMOL the states are built but not played. <code>fgsd_next</code>/<code>fgsd_prev</code> remove the animation and return to the steps.</p>
+
+@@ fgsd_refine(k)
+Pass number.
+
+@@ fgsd_refine(fps)
+Frames per second.
+
+@@ fgsd_help
+PyMOL command: print the usage notes.
+
+@@ fgsd_trace
+<p>PyMOL command, live mode: record a new pair with fgsd and load it in one go. Needs fgsd importable from PyMOL's Python, i.e. PyMOL running in the <code>fgsd-viz</code> environment. Otherwise it prints the command to run in the fgsd environment instead.</p>
+<pre><code>fgsd_trace 1LCK.A, 2ABL.A</code></pre>
+
+@@ fgsd_trace(a)
+First chain, <code>PDB.CHAIN</code> with an author chain id.
+
+@@ fgsd_trace(b)
+Second chain.
+
+@@ fgsd_trace(out)
+Output folder; defaults to <code>traces/&lt;A&gt;_&lt;B&gt;</code> under the current directory.

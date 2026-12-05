@@ -1,0 +1,75 @@
+@@ module
+<p><strong>Identified functional sites against known annotations.</strong> For each catalytically enriched Stage B generator named in the report (trypsin GDSGGP, Walker A, the Old Yellow Enzyme site and the YxxxK pair), picks example chains with M-CSA annotations and writes a colour spec for [[viewer.render_sites]]. Each example shows the generator's instance (the identified site), M-CSA catalytic residues and computed ligand-contact residues. It also summarises how all instances of each generator relate to the annotations.</p>
+<pre><code>micromamba run -n fgsd python -m experiments.stage_b.site_figures --workers 20
+micromamba run -n fgsd-viz pymol -cq pymol/render_sites.py -- reports/figures/sites.json</code></pre>
+<p>Generator ids only mean something within one decomposition, so the λ = 60 and λ = 250 decompositions are recomputed exactly as [[experiments.stage_b.run]] does (<code>cover=0.5</code>, default <code>simplify</code>) from <code>results/stage_b/matches_v2.pkl</code>. The script stops if any generator's instance count differs from <code>report_v2.json</code>. Nothing under <code>results/</code> is written.</p>
+@@ TARGETS
+The four generators shown: (λ, min_len, generator id, short name, what the report identified it as). The ids come from <code>results/stage_b/report_v2.json</code>.
+@@ one_letter
+One-letter code for a residue name, or X if unknown.
+@@ one_letter(resname)
+Three-letter residue name.
+@@ check_ids
+Exit if a generator's instance count differs from the report's at the same λ and min_len; that would mean the ids no longer refer to the same generators.
+@@ check_ids(dec)
+The recomputed decomposition.
+@@ check_ids(lam)
+Segment penalty of that level.
+@@ check_ids(min_len)
+Minimum segment length of that level.
+@@ check_ids(gens)
+Generator ids to check.
+@@ generator_stats
+Over all instances of one generator: number and mean length, how many lie in chains with M-CSA annotations, how many contain a catalytic residue or a ligand-contact residue, which residue types the catalytic hits are, and the commonest sequences.
+@@ generator_stats(dec)
+The decomposition.
+@@ generator_stats(g)
+Generator id.
+@@ generator_stats(by)
+Chain name → Chain.
+@@ generator_stats(sites)
+Chain name → [[fgsd.annotate.Sites]].
+@@ pick_examples
+Instances in M-CSA-annotated chains, ranked by catalytic residues inside the instance, then ligand-contact residues inside, then catalytic residues in the whole chain; at most one per PDB entry.
+@@ pick_examples(dec)
+The decomposition.
+@@ pick_examples(g)
+Generator id.
+@@ pick_examples(by)
+Chain name → Chain.
+@@ pick_examples(sites)
+Chain name → Sites.
+@@ pick_examples(n)
+Number of examples.
+@@ example_spec
+Everything the renderer needs for one instance, in <code>label_seq_id</code> numbering (PyMOL with <code>cif_use_auth 0</code>): site range (also in author numbering) and sequence, catalytic residues (with author number and whether they fall inside the site), ligand-contact residues and ligand names.
+@@ example_spec(dec)
+The decomposition.
+@@ example_spec(i)
+Segment index of the instance.
+@@ example_spec(by)
+Chain name → Chain.
+@@ example_spec(sites)
+Chain name → Sites.
+@@ main
+Recompute each needed decomposition, check ids, collect statistics and examples, and write the spec.
+@@ --examples
+Example chains per generator.
+@@ --out
+Spec file to write (default <code>reports/figures/sites.json</code>).
+@@ --workers
+Processes for decomposition (default: all cores).
+@@ example_spec(asym)
+The chain's <code>label_asym_id</code> from <code>data/stage_b_set.json</code>. Stage B chain names use the author chain id (e.g. <code>1DS2.E</code> is label chain A), so the name cannot be used to select the chain in the mmCIF file.
+@@ CSS
+Stylesheet of the generated page, in the same style as the other reports, with light and dark themes.
+@@ write_html
+Write the local page (default <code>reports/functional-sites.html</code>): per generator, how many instances lie in M-CSA-annotated chains and how many of those contain a catalytic residue; per example, the two renders from [[viewer.render_sites]], the site sequence, every M-CSA catalytic residue marked inside or outside the site, and the ligands. Image paths follow the renderer's numbering, so the page fills in once the renderer has run.
+@@ write_html(spec)
+The spec written by [[experiments.stage_b.site_figures.main]].
+@@ write_html(path)
+Page to write.
+@@ --html
+Page to write (default <code>reports/functional-sites.html</code>).
+@@ --html-only
+Rebuild the page from an existing spec (<code>--out</code>) without recomputing decompositions.

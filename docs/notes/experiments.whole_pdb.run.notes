@@ -1,0 +1,42 @@
+@@ module
+<p>The whole-PDB orchestrator: representatives → download → store → Foldseek → sharded subtraction → annotation → decomposition and enrichment at several levels. Every step is cached, so re-running the same tag skips finished work. Decompositions are pickled per level (<code>decomposition_lam*_min*.pkl</code>) so analyses can reuse them without re-grouping.</p>
+<p><strong>Dry runs.</strong> <code>--sample N</code> runs the identical pipeline on N random representatives. This is the recommended first step before a full run, and the practical mode on a laptop. The 500- and 2000-chain samples showed a stable candidate-pair fraction (0.16–0.17%), which predicted the full run's cost well.</p>
+<p><strong>Enrichment at this scale</strong> is reported twice per level: plain, and with <em>independent filtering</em> (only generators with ≥ 3 instances in annotated chains). With only 233 annotated chains spread over hundreds of families, filtering is what gives the catalytic test power (see [[fgsd.enrich.enrichment]]).</p>
+<p>Output: <code>results/stage_c/&lt;tag&gt;/summary.json</code>, with per-level results and a timing row per step.</p>
+
+@@ Clock
+Records wall time and peak memory per pipeline step, for the summary and for extrapolating dry runs to the full set.
+
+@@ Clock.__init__
+Start with an empty list of rows.
+
+@@ Clock.step
+<p>Record one finished step: seconds since <code>t0</code>, peak resident memory of this process so far (GB), and any extra numbers. Also prints a one-line progress message.</p>
+<p>Peak memory comes from <code>ru_maxrss</code>, which Linux reports in kilobytes and macOS in bytes; the conversion handles both (it used to assume Linux, which would have overstated memory about 1000× on a Mac).</p>
+
+@@ Clock.step(name)
+Step name.
+
+@@ Clock.step(t0)
+Start time (<code>time.time()</code>) of the step.
+
+@@ Clock.step(extra)
+Extra values to record (counts such as pairs, matches, significant hits).
+
+@@ main
+Command-line entry point; see the options above.
+
+@@ --seed
+Random seed for <code>--sample</code>.
+
+@@ --tag
+Names the store, work and results folders. Defaults to <code>sample&lt;N&gt;_s&lt;seed&gt;</code> or <code>full</code>.
+
+@@ --levels
+JSON list of <code>[λ, min_len]</code> resolutions to decompose and test.
+
+@@ --workers
+Processes for parsing, subtraction and grouping (all cores by default).
+
+@@ --shard
+Pairs per subtraction shard.

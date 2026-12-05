@@ -1,0 +1,25 @@
+@@ module
+<p>Defines the whole-PDB set: one polymer chain per 30%-identity sequence cluster, resolution ≤ 3.5 Å, 40–1500 residues, protein only. That gives 32,681 chains. CATH superfamily labels are attached per chain; only 16,347 (50%) have one, because many newer structures aren't classified yet.</p>
+<p><strong>Why 30% clusters.</strong> They remove near-duplicates that would otherwise dominate every count. The cost is that each protein usually appears in one conformation, and small families have few representatives (trypsin has about 74), which limits per-family statistics.</p>
+<p>The set is built with core functions ([[fgsd.rcsb.representatives]], [[fgsd.rcsb.entity_chains]], [[fgsd.rcsb.cath_superfamilies]]) and cached in <code>data/stage_c/reps.json</code>; delete that file to rebuild against the current PDB.</p>
+
+@@ build
+Build (or load, if cached) the representative set. Returns <code>{chain key: {pdb, entity, asym, auth_asym, length, description, cath}}</code>; these records feed [[fgsd.store.build_store]] directly.
+
+@@ build(cutoff)
+Identity cutoff for clusters.
+
+@@ build(max_res)
+Maximum resolution, Å.
+
+@@ build(min_len)
+Minimum length.
+
+@@ build(max_len)
+Maximum length.
+
+@@ DIR
+Folder for whole-PDB data (<code>data/stage_c</code>).
+
+@@ REPS
+The cached set (<code>data/stage_c/reps.json</code>).

@@ -1,0 +1,136 @@
+@@ module
+<p>Validation of domain-level elastic networks ([[fgsd.dynamics]]) on the hinge panel's structures (cached by [[experiments.hinges.run]]). For each protein, a real conformational change A ↔ B is chosen; modes are computed from one structure; and the models are scored by how well their six slowest modes point toward the other structure, in both directions.</p>
+<p><strong>Models:</strong> residue ANM (baseline); rigid blocks from fgsd cuts (λ=250, λ=60), from CATH, from random contiguous segments with the same count (the null, 200 draws), and an oracle (the best contiguous rigid partition of the actual change).</p>
+<p><strong>Design choices:</strong></p>
+<ul>
+<li><em>Typical states, not extremes</em> (default <code>--pairs states</code>). A and B are the representative structures of the two most populated RMSD clusters. The most-different pair (<code>--pairs extreme</code>) tends to pick engineered constructs, e.g. an 85° maltose-binding protein "hinge" against its usual ≈ 24°.</li>
+<li><em>Equal mode budget.</em> Cumulative overlap over the first six modes, because two rigid blocks have only six internal modes.</li>
+<li><em>Matched random null.</em> Random blocks have the same number of blocks and minimum size. Without it, "RTB works" would say nothing about whether the block choice matters, and it mostly doesn't.</li>
+<li><em>The oracle isn't a strict upper bound on overlap:</em> it maximises rigidity of the change, not agreement of elastic modes.</li>
+</ul>
+
+@@ HINGES
+Where the hinge experiment's cache and summary live.
+
+@@ OUT
+Results folder (<code>results/domain_dynamics</code>).
+
+@@ K
+Mode budget for cumulative overlap.
+
+@@ MIN_BLOCK
+Smallest block (residues); shorter fgsd/CATH segments are merged into a neighbour.
+
+@@ N_RANDOM
+Random block sets per test.
+
+@@ CUTOFF
+ANM spring cutoff (Å).
+
+@@ ca_by_position
+A structure's Cα coordinates keyed by UniProt position.
+
+@@ ca_by_position(s)
+A collected structure.
+
+@@ pick_pair
+Choose A and B by Cα RMSD over core positions: the medoids of the two most populated average-linkage clusters (<code>mode="states"</code>), or the most different pair (<code>mode="extreme"</code>). Returns names, shared positions, both coordinate arrays, the core RMSD and cluster sizes, or <code>None</code> if there aren't two populated states.
+
+@@ pick_pair(data)
+Collected structures of one protein.
+
+@@ pick_pair(mode)
+<code>"states"</code> or <code>"extreme"</code>.
+
+@@ pick_pair(min_cov)
+Only structures covering at least this fraction of the best coverage are candidates.
+
+@@ pick_pair(core_frac)
+A position is "core" if observed in at least this fraction of candidates.
+
+@@ pick_pair(trim)
+Residues dropped from each end of the core range (termini are floppy).
+
+@@ pick_pair(cluster_cut)
+Average-linkage distance cut in Å for defining states.
+
+@@ pick_pair(min_cluster)
+Smallest cluster that counts as a populated state.
+
+@@ blocks_from_cuts
+Contiguous blocks between cut positions, as indices into the shared positions; blocks shorter than <code>min_block</code> are merged into a neighbour.
+
+@@ blocks_from_cuts(positions)
+Shared UniProt positions (sorted).
+
+@@ blocks_from_cuts(cuts)
+Cut positions (UniProt numbering).
+
+@@ blocks_from_cuts(min_block)
+Smallest block.
+
+@@ random_blocks
+Random contiguous partition into <code>k</code> blocks, each at least <code>min_block</code> long.
+
+@@ random_blocks(n)
+Number of residues.
+
+@@ random_blocks(k)
+Number of blocks.
+
+@@ random_blocks(rng)
+NumPy random generator.
+
+@@ random_blocks(min_block)
+Smallest block.
+
+@@ oracle_blocks
+Best contiguous partition into <code>k</code> rigid blocks for the actual change: exact dynamic programming over cuts every <code>step</code> residues, minimising the summed residual of fitting each block A→B with its own rigid transform. It sees B, so it shows what well-placed blocks could do.
+
+@@ oracle_blocks(a)
+Cα coordinates of A.
+
+@@ oracle_blocks(b)
+Cα coordinates of B (same residues).
+
+@@ oracle_blocks(k)
+Number of blocks.
+
+@@ oracle_blocks(min_block)
+Smallest block.
+
+@@ oracle_blocks(step)
+Cut positions considered (every <code>step</code> residues), for speed.
+
+@@ score
+Best single-mode overlap (among the first 10), the cumulative overlap of the first <code>K</code> modes, and the RMSD left after moving within them.
+
+@@ score(vecs)
+Modes as columns.
+
+@@ score(d)
+Displacement vector.
+
+@@ score(ca)
+Starting coordinates.
+
+@@ evaluate
+Score every model for one direction, plus the random-block null for each fgsd and CATH block set: mean, 95th percentile, and the p-value of the real blocks' cumulative overlap.
+
+@@ evaluate(ca)
+Starting structure.
+
+@@ evaluate(other)
+Target structure.
+
+@@ evaluate(block_sets)
+Model name → list of blocks.
+
+@@ evaluate(rng)
+Random generator for the null.
+
+@@ main
+Run the panel and write <code>results/domain_dynamics/summary_&lt;pairs&gt;.json</code>.
+
+@@ --pairs
+How A and B are chosen.

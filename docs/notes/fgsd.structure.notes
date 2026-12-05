@@ -1,0 +1,171 @@
+@@ module
+<p>The residue-level representation every other module works on. A protein chain is reduced to one <em>residue state</em> per residue: its type and a <strong>backbone frame</strong> built from the N, CA and C atoms. That gives each residue a position <em>and</em> an orientation, which is what the coincidence test in [[fgsd.align.coincide]] needs.</p>
+<p><strong>Why residues and not atoms.</strong> Atom-level matching depends on atom naming and side-chain rotamers, which vary between crystals of the same protein. A backbone frame is defined for every standard residue and is insensitive to side-chain conformation. The cost is that side chains, where catalysis happens, are invisible to matching (see the limitations in the full report).</p>
+<p>The module also holds small utilities shared everywhere: Kabsch superposition, a uniform random rotation for tests, a coarse secondary-structure classifier, and the <code>forkserver</code> process pool.</p>
+
+@@ Chain
+<p>The core data structure: one protein chain as parallel per-residue arrays. Every array has length <code>L</code> (the number of residues kept) and index <code>i</code> means the same residue in all of them. Residues missing any of N, CA or C are dropped at load time, so indices are <em>positions in these arrays</em>, not PDB residue numbers. <code>seq_ids</code> and <code>auth_ids</code> map back to the two PDB numbering schemes.</p>
+<p>Chains are cheap to copy and pickle (coordinates only), which matters because they're shipped to worker processes for every alignment.</p>
+
+@@ Chain.name
+Identifier used everywhere as a dictionary key, normally <code>PDB.chain</code>, e.g. <code>2SRC.A</code>. Matches, segments and annotations refer to chains by this name, so it must be unique within a run.
+
+@@ Chain.resnames
+Three-letter residue names (<code>"GLY"</code>, <code>"SER"</code>, …), one per kept residue. Used for the M-CSA name check and for writing PDB files; matching itself ignores residue type.
+
+@@ Chain.meta
+Free-form dictionary. Loaders put <code>path</code>, <code>label_asym</code> and <code>auth_chain</code> here, and runners add <code>pdb</code>, <code>families</code>/<code>cath</code>, <code>description</code>, and at whole-PDB scale the precomputed <code>binding</code> mask and <code>ligands</code>. Copied (shallowly) by <code>subset</code> and <code>transformed</code>.
+
+@@ Chain.__len__
+Number of residues kept (<code>L</code>).
+
+@@ Chain.subset
+<p>A new chain containing only the residues at <code>idx</code>, in the given order. Iterated subtraction uses this to build the "what's left" chain after removing matched residues; the grouping step uses it to cut out a segment for direct superposition.</p>
+
+@@ Chain.subset(idx)
+Integer positions (0-based indices into this chain's arrays) to keep.
+
+@@ Chain.subset(name)
+Name for the new chain; defaults to the original name.
+
+@@ Chain.transformed
+A copy with every backbone atom moved by <code>x → R x + t</code>. Used by tests to check rigid-motion invariance and to place domains in chimeras.
+
+@@ Chain.transformed(R)
+3×3 rotation matrix.
+
+@@ Chain.transformed(t)
+Translation vector (3,), in Å.
+
+@@ Chain.transformed(name)
+Name for the new chain; defaults to the original name.
+
+@@ Chain.frames
+<p>Per-residue orthonormal frames, shape <code>(L, 3, 3)</code>, columns are the axes. <code>e1</code> points from CA to C; <code>e2</code> is the CA→N direction made orthogonal to <code>e1</code>; <code>e3 = e1 × e2</code>. This is the standard backbone frame used by structure-prediction models.</p>
+<p>Two residues "point the same way" after superposition when the rotation between their frames is small; [[fgsd.align.coincide]] measures that angle.</p>
+
+@@ concat
+Join chains end to end into one chain, renumbering <code>seq_ids</code> 1..L and dropping author numbering. Used only to build synthetic chimeras in tests (e.g. SH3 + SH2 in random relative orientations).
+
+@@ concat(chains)
+Chains to join, in order.
+
+@@ concat(name)
+Name of the combined chain.
+
+@@ load_chain
+<p>Read one protein chain from an mmCIF file (gzipped or not), first model only. Keeps standard amino acids that have all three backbone atoms and a label sequence number; for alternate locations, the first atom of each name wins.</p>
+<p><strong>Two ways to select a chain.</strong> CATH/ECOD annotations and RCSB instance ids use <em>label</em> chain ids (<code>label_asym_id</code>), while M-CSA and papers use <em>author</em> chain ids. Passing <code>auth_chain</code> selects by author id and takes that chain's first polymer subchain. Both numbering schemes are stored, so a single chain can be matched against either kind of annotation.</p>
+
+@@ load_chain(path)
+mmCIF file (<code>.cif</code> or <code>.cif.gz</code>).
+
+@@ load_chain(label_asym)
+Label chain id (<code>label_asym_id</code>). Ignored when <code>auth_chain</code> is given (pass <code>None</code>).
+
+@@ load_chain(name)
+Name for the chain; defaults to <code>FILESTEM.label_asym</code>.
+
+@@ load_chain(auth_chain)
+Author chain id. When set, the chain is selected by author id instead of label id, and <code>meta["auth_chain"]</code> is recorded so M-CSA records can be looked up later.
+
+@@ write_pdb
+Write a backbone-only PDB file (N, CA, C, chain A). This is what US-align and Foldseek read. Residue numbers default to 1..L, which is fine for alignment; pass real numbers when writing a generator fragment for a human to look at.
+
+@@ write_pdb(chain)
+Chain to write.
+
+@@ write_pdb(path)
+Output file.
+
+@@ write_pdb(residue_numbers)
+Optional residue numbers to write (e.g. <code>chain.seq_ids</code>), taken modulo 10000 to fit the PDB column.
+
+@@ kabsch
+Optimal rigid superposition (least-squares): returns <code>R, t</code> minimising ‖R·P + t − Q‖ over corresponding rows, with the reflection correction so <code>R</code> is a proper rotation. Iterated subtraction re-runs this on the residues that coincide, so the final transform is fitted to the shared part only, not to the whole US-align alignment.
+
+@@ kabsch(P)
+Coordinates to move, shape (n, 3).
+
+@@ kabsch(Q)
+Target coordinates, same shape, rows corresponding to <code>P</code>.
+
+@@ random_rotation
+Uniformly distributed random rotation (from a random unit quaternion). Used by tests to place domains in arbitrary orientations.
+
+@@ random_rotation(rng)
+NumPy random generator, for reproducibility.
+
+@@ ss_class
+<p>Coarse secondary structure of a segment from CA(i)–CA(i+3) distances, about 5 Å in an α-helix and about 10 Å in a β-strand. Returns <code>helix</code> if more than 80% of distances are under 6 Å, <code>strand</code> if more than 80% are over 9 Å, otherwise <code>mixed</code>.</p>
+<p><strong>Why it exists.</strong> At fine resolution, bare helices and strands superpose on each other across unrelated proteins, so they form large, geometrically valid generators that carry no information about the fold. Runners use this to flag such generators as <em>generic</em> and keep them out of claims. It's deliberately simple: DSSP would be more accurate but adds a dependency for a yes/no flag.</p>
+
+@@ ss_class(chain)
+Chain the segment belongs to.
+
+@@ ss_class(start)
+First residue position (inclusive).
+
+@@ ss_class(end)
+Last residue position (exclusive).
+
+@@ process_pool
+<p>A <code>ProcessPoolExecutor</code> that starts workers with <code>forkserver</code> instead of <code>fork</code>. Every parallel step in the package uses it.</p>
+<p><strong>Why.</strong> pyarrow (used for match shards) starts background threads in the parent process, and forking a multi-threaded process can leave a child holding a lock that is never released: a deadlock. On a run lasting hours that's a real risk. <code>forkserver</code> forks from a clean single-threaded server. The test suite runs with fork warnings turned into errors to catch regressions.</p>
+
+@@ process_pool(workers)
+Number of processes; <code>None</code> means all cores. Every runner exposes this as <code>--workers</code>.
+
+@@ _dihedral
+Dihedral angles in degrees (−180…180) for arrays of four-point sets, using the standard atan2 form (numerically stable near 0° and 180°).
+
+@@ _dihedral(p0)
+First points, shape (n, 3).
+
+@@ _dihedral(p1)
+Second points.
+
+@@ _dihedral(p2)
+Third points.
+
+@@ _dihedral(p3)
+Fourth points.
+
+@@ _angle
+Angle a–b–c in degrees for arrays of points.
+
+@@ _angle(a)
+First points, shape (n, 3).
+
+@@ _angle(b)
+Vertex points.
+
+@@ _angle(c)
+Third points.
+
+@@ backbone_geometry
+<p>Per-residue backbone geometry for one chain, NaN where undefined. Returns a dict of arrays: <code>tau</code> (N–CA–C bond angle), <code>phi</code>, <code>psi</code>, <code>ca_angle</code> (CA pseudo-angle) and <code>ca_dihedral</code> (CA pseudo-dihedral).</p>
+<p><strong>Breaks.</strong> A peptide bond C(i)–N(i+1) longer than <code>max_peptide</code> means residues are missing between them, so no angle or dihedral spans it. Otherwise a missing loop would appear as an enormous, meaningless "variation".</p>
+<p><strong>Which quantity measures flexibility.</strong> τ is held near ≈111° by chemistry and restrained during crystallographic refinement, so its variation mostly reflects refinement and resolution. φ/ψ are where a hinge actually bends; the CA pseudo-angles are a coarser, more robust version. Checked against textbook values on ubiquitin: helix φ/ψ ≈ −62°/−42° with a helical CA pseudo-dihedral ≈ 50°, strand ψ > 100°.</p>
+
+@@ backbone_geometry(chain)
+Chain to measure.
+
+@@ backbone_geometry(max_peptide)
+Longest C–N peptide bond (Å) still counted as connected.
+
+@@ sequence
+One-letter sequence of the residues kept in a chain (modified residues map to their parent where gemmi knows it, otherwise X).
+
+@@ sequence(chain)
+Chain.
+
+@@ map_to_reference
+<p>Align a chain's sequence to a reference sequence (typically UniProt) with gemmi and return each residue's 0-based reference index (−1 if unaligned) plus the identity over aligned positions. This puts structures of the same protein with different constructs, tags, mutations and missing loops on one shared numbering. That's what makes "variance at position p across 150 structures" well defined.</p>
+<p>A test checks the alignment direction on an N-terminal tag, an insertion and a deletion. The identity rejects homologs when only the protein itself is wanted (the hinge experiment requires ≥ 0.9).</p>
+
+@@ map_to_reference(chain)
+Chain to map.
+
+@@ map_to_reference(ref_seq)
+Reference sequence, one-letter.

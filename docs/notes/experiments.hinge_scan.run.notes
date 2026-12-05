@@ -1,0 +1,123 @@
+@@ module
+<p>For each protein with two populated states (A and B from [[experiments.domain_dynamics.run]] <code>--pairs states</code>):</p>
+<ol>
+<li>Split the chain into rigid domains with [[fgsd.dynamics.rigid_domains]]. Two domains by default; three for adenylate kinase (CORE, LID, NMP). Residues that don't move rigidly are left free.</li>
+<li>Describe each moving domain's A→B motion as a screw.</li>
+<li>Scan a grid of arrangements. With one moving domain, the axes are the screw fraction s (0 = A, 1 = B, beyond = further along the same path) and a tilt φ about a perpendicular axis. With two moving domains, the axes are each domain's screw fraction. At every point the domain cores are held in place while everything else relaxes ([[fgsd.md.RestrainedMinimizer]]).</li>
+<li>Do the whole scan twice, from A's atoms and from B's, because each structure's side chains are packed for its own arrangement.</li>
+</ol>
+<p>Calmodulin is skipped: its lobes change shape between the states, so the change isn't a rigid-domain motion. Results are written to <code>results/hinge_scan/&lt;accession&gt;.json</code>. Each point records its grid coordinates, the start, energy components, the salt-rescored energies, the restraint RMSD and the time taken.</p>
+
+@@ DD
+Input: the state pairs chosen by the domain-dynamics experiment.
+
+@@ HINGE_CACHE
+Per-protein structure caches from [[experiments.hinges.run]] (Cα coordinates mapped to UniProt numbering).
+
+@@ CIF
+Local mmCIF files for the hinge panel.
+
+@@ OUT
+Output folder.
+
+@@ S_GRID
+Screw fractions scanned with one moving domain: −0.5 to 1.5 in steps of 0.1.
+
+@@ S_GRID2
+Per-domain screw fractions with two moving domains: −0.4 to 1.4 in steps of 0.2.
+
+@@ PHI_GRID
+Tilts about the perpendicular axis, degrees.
+
+@@ CORE_CUT
+Å; residues moved within this by their domain's rigid transform form the restrained core.
+
+@@ N_DOMAINS
+Number of rigid domains per protein where it isn't 2.
+
+@@ SKIP
+Proteins left out, with the reason.
+
+@@ TOLERANCE
+Minimiser convergence on the force, kJ/mol/nm.
+
+@@ MAX_ITER
+Minimiser iteration cap.
+
+@@ K_RESTRAINT
+Restraint stiffness on core backbone atoms, kcal/mol/Å².
+
+@@ _CACHE
+Per-worker cache of the prepared minimiser (one protein and start at a time).
+
+@@ arrangement
+Pose of the moving domain at grid point (s, φ), relative to A's arrangement: the screw fraction s, then a tilt φ about the perpendicular axis through the screw axis point.
+
+@@ arrangement(p)
+Screw from [[fgsd.dynamics.screw_params]].
+
+@@ arrangement(u)
+Unit tilt axis, perpendicular to the screw axis.
+
+@@ arrangement(s)
+Screw fraction.
+
+@@ arrangement(phi)
+Tilt, degrees.
+
+@@ residue_labels
+Domain label used to move each topology residue. Residues seen in both structures take their rigid-domain label. Free residues and residues present in only one structure (rebuilt loops, extra termini) take the label of the nearest labelled residue in sequence, so they travel with their domain and aren't left behind.
+
+@@ residue_labels(top)
+OpenMM topology.
+
+@@ residue_labels(mapped)
+Topology residue index of each shared position (−1 if absent).
+
+@@ residue_labels(labels)
+Domain label per shared position (0 fixed, 1… moving, −1 free).
+
+@@ _minimise
+Worker: apply the rigid moves to the moving domains, minimise with the cores restrained at their new poses, and return the energies.
+
+@@ _minimise(job)
+Grid point, start, rigid moves, and the pickled prepared chain.
+
+@@ setup
+Prepare one protein. It loads A and B, finds the rigid domains (the largest is held fixed), computes each moving domain's screw, and prepares the all-atom chains for both starts, superposed on the fixed domain. Chains are trimmed to the shared residues, which removes fusion partners.
+
+@@ setup(acc)
+UniProt accession.
+
+@@ setup(e)
+The protein's entry from the domain-dynamics summary.
+
+@@ moves_for
+The rigid move for each moving domain, taking it from a start's own arrangement to a grid point. The start's arrangement is screw fraction 0 for A and 1 for B.
+
+@@ moves_for(screws)
+(screw, tilt axis) per moving domain.
+
+@@ moves_for(x)
+Grid x: screw fraction (of domain 1).
+
+@@ moves_for(y)
+Grid y: tilt φ, or the screw fraction of domain 2.
+
+@@ moves_for(s0)
+The start's own screw fraction.
+
+@@ _ranges
+Collapse a sorted list of residue numbers into [first, last] ranges.
+
+@@ _ranges(nums)
+Residue numbers.
+
+@@ main
+Run every protein (or <code>--only</code>), in parallel over grid points.
+
+@@ --only
+UniProt accessions to run; default all.
+
+@@ --workers
+Worker processes; each minimiser uses one thread.

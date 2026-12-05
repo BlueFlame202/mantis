@@ -1,0 +1,39 @@
+@@ module
+<p>Iterated subtraction over hundreds of thousands of pairs, in shards that each write one Parquet file. An interrupted run restarts at the first missing shard and loses at most one shard's work (about 10 minutes at full scale).</p>
+<p><strong>Atomic writes.</strong> Each shard is written to <code>shard_NNNNN.tmp</code> and then renamed. A rename is atomic on one filesystem, so a shard file is either complete or absent, never half-written; the resume logic can trust any file it finds. A test deletes a shard and checks that only that one is recomputed.</p>
+<p>Used by [[experiments.whole_pdb.run]]; reusable for any large pair list (e.g. from [[fgsd.prefilter.prefilter]]).</p>
+<p><strong>Why Parquet.</strong> Matches are ragged (residue index arrays of different lengths); Parquet stores list columns compactly and reads fast. The 684k whole-PDB matches take 126 MB.</p>
+<p><strong>Caveat:</strong> shards are identified by position in the pair list. Re-running the same output folder with a different pair list mixes old and new results; use a new folder (tag).</p>
+
+@@ _to_table
+Matches → a pyarrow table with columns <code>a, b, idx_a, idx_b</code> (int32 lists), <code>R</code> (9 floats, row-major), <code>t</code> (3 floats), <code>rmsd</code>, <code>level</code>.
+
+@@ _to_table(ms)
+Matches to store.
+
+@@ read_shards
+Read every shard in a folder back into [[fgsd.align.Match]] objects (coordinates as float64, indices as int64), in shard order.
+
+@@ read_shards(out_dir)
+Folder of <code>shard_*.parquet</code> files.
+
+@@ run_sharded
+Run the missing shards and return all matches (old and new). Prints throughput after each shard.
+
+@@ run_sharded(chains)
+All chains referenced by the pairs.
+
+@@ run_sharded(pairs)
+<code>(name_a, name_b)</code> pairs, normally from the prefilter. Their order defines the shards.
+
+@@ run_sharded(out_dir)
+Folder for shard files.
+
+@@ run_sharded(p)
+Matching tolerances.
+
+@@ run_sharded(shard)
+Pairs per shard. 20,000 gives about 10-minute shards at full scale.
+
+@@ run_sharded(workers)
+Processes.

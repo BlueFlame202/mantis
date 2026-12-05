@@ -1,0 +1,16 @@
+@@ module
+<p>Data for the pilot: 26 chains chosen because the right answer is known. They're SH3/SH2/kinase signalling proteins whose domain architecture is textbook, plus three unrelated controls (T4 lysozyme, ubiquitin, a TIM barrel). If the method can't recover SH3, SH2 and the kinase lobes here, nothing larger is worth running. See [[experiments|the experiments page]] for the design.</p>
+<p>Downloads go through the core: [[fgsd.rcsb.fetch_cif]] and [[fgsd.rcsb.fetch_annotations]].</p>
+
+@@ fetch_pilot
+Download every pilot structure and its annotations; writes <code>data/annotations.json</code>.
+
+@@ fetch_pilot(ids)
+<code>{instance id: label}</code>; defaults to [[experiments.pilot.chains.PILOT]].
+
+@@ PILOT
+The 26 chains as <code>{PDB.label_asym: label}</code>, grouped by domain architecture.
+
+@@ ANN_FILE
+Where the CATH/ECOD/SCOP annotations are cached (<code>data/annotations.json</code>).
+

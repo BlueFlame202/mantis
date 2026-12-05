@@ -1,0 +1,29 @@
+@@ module
+Writes <code>reports/domain-dynamics.html</code>: the result in brief; per protein, a dot chart of cumulative overlap for every model in both directions, with the matched random-block null as a band; the table of motions with hinge/shear class; and the extreme-pair summary. Inline SVG, theme-aware, values on hover.
+
+@@ ROW_H
+Height of one model row (SVG units).
+
+@@ LABEL_W
+Width reserved for model labels.
+
+@@ PLOT_W
+Width of the 0–1 axis.
+
+@@ TOP
+Space for the axis labels.
+
+@@ _x
+Overlap value → x coordinate.
+
+@@ _x(v)
+Value in 0–1.
+
+@@ dot_chart
+One protein's chart: a row per model, filled dot = predicted from A, hollow = from B, grey band = random blocks of the same number (mean to 95th percentile).
+
+@@ dot_chart(entry)
+The protein's entry from the summary.
+
+@@ main
+Build the report.

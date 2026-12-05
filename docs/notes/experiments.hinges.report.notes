@@ -1,0 +1,56 @@
+@@ module
+Writes <code>reports/hinges.html</code> from <code>results/hinges/summary.json</code>: the result in brief, the pooled test table, and for each protein two profile charts (φ/ψ circular variance and τ SD along the sequence). CATH boundary zones are shaded, fgsd cuts are drawn as ticks on separate tracks per level, and there's a secondary-structure track. Charts are inline SVG with no JavaScript, and adapt to light and dark themes.
+
+@@ W
+Chart width in SVG units.
+
+@@ H
+Chart height in SVG units (before tracks).
+
+@@ ML
+Left margin.
+
+@@ MR
+Right margin.
+
+@@ MT
+Top margin.
+
+@@ MB
+Bottom margin.
+
+@@ TRACK
+Height of one track row (cuts, secondary structure).
+
+@@ _x
+Sequence position → x coordinate.
+
+@@ _x(p)
+0-based position.
+
+@@ _x(L)
+Sequence length.
+
+@@ profile_svg
+One profile chart as SVG: the metric along the sequence (broken at positions without data), CATH zones shaded, optional tracks for fgsd cuts and secondary structure.
+
+@@ profile_svg(prot)
+Per-protein entry from the summary.
+
+@@ profile_svg(metric)
+Metric key.
+
+@@ profile_svg(label)
+Chart label.
+
+@@ profile_svg(ymax)
+Axis maximum (values above are clipped).
+
+@@ profile_svg(step)
+Tick spacing.
+
+@@ profile_svg(show_tracks)
+Draw the cut and secondary-structure tracks.
+
+@@ main
+Build the report.

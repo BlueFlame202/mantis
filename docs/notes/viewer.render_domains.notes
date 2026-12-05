@@ -1,0 +1,14 @@
+@@ module
+<p>Render pilot chains in 3D without a window: each chain twice from the same view, coloured by CATH domain and by generator. The colour spec comes from [[experiments.pilot.figures]].</p>
+<pre><code>micromamba run -n fgsd-viz pymol -cq pymol/render_domains.py -- reports/figures/structures_report.json 900 750</code></pre>
+<p>Arguments after <code>--</code>: the spec file, and optionally width and height in pixels. Writes <code>&lt;id&gt;_cath.png</code> and <code>&lt;id&gt;_generators.png</code> per chain into a folder named after the spec, and, when ImageMagick is installed, one two-column panel next to the spec. Structures are loaded with <code>cif_use_auth 0</code>, so residue numbers are <code>label_seq_id</code> as in the CATH annotations. The view frames the CATH-annotated residues, so disordered tails (such as EGFR's C-terminus) do not shrink the protein. Residues outside every range are very light grey; private generators use the darker grey of Figure 1.</p>
+@@ color_name
+Register a hex colour with PyMOL under a name derived from it, and return the name.
+@@ color_name(hexcode)
+Colour as <code>#rrggbb</code>.
+@@ paint
+Colour the whole object very light grey, then each range in its colour.
+@@ paint(obj)
+PyMOL object name.
+@@ paint(ranges)
+List of <code>[first, last, hexcode, label]</code> in <code>label_seq_id</code> numbering.

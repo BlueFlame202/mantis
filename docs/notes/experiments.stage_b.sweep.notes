@@ -1,0 +1,3 @@
+@@ module
+<p><strong>Threshold sweep on Stage B</strong> at a fixed motif-scale resolution (λ = 60). Six settings: default; link coverage 0.7; CA 1.5 or 2.5 Å; minimum match 15 or 40. Each new CA or minimum-match setting needs a fresh subtraction (about 15 minutes); the annotations are cached in <code>results/stage_b/sweep/sites.pkl</code>. Writes <code>results/stage_b/sweep/sweep.json</code>.</p>
+<p>Result: 32–47 specific binding hits and 2–4 catalytic hits in every setting; the trypsin catalytic generator in all six, the TIM one in five; median family purity 1.00 everywhere.</p>

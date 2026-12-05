@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.viz.trace · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html" class="here"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/viz/trace.py · 191 lines</div>
+<h1><code>fgsd.viz.trace</code></h1>
+<div class="note lead"><p>Iterated subtraction for one pair, with every step kept: remaining residues, US-align's alignment, each refit, every aligned pair's distance, angle and verdict, the accepted part, and why the loop stopped.</p>
+<p><strong>Faithfulness.</strong> The loop deliberately mirrors <a class="xref" href="../api/fgsd.align.html#_subtract"><code>_subtract</code></a> and calls the same primitives. A test (<code>tests/test_viz.py</code>) checks that the accepted parts are identical to <a class="xref" href="../api/fgsd.align.html#local_matches"><code>local_matches</code></a>, so the picture is the computation actually used. If the matching code changes, that test fails until this file is updated too.</p>
+<p><strong>Verdicts</strong> for each aligned pair under a given superposition: <code>ok</code> (coincides and in a long-enough run), <code>far</code> (CA beyond tolerance), <code>turned</code> (frames rotated beyond tolerance), <code>short</code> (coincides but in a run shorter than <code>min_run</code>). The counts for a pass add up to the number of aligned pairs.</p>
+<p><strong>Output folder:</strong> <code>trace.json</code> plus full-atom <code>A.pdb</code>/<code>B.pdb</code>, renumbered so trace position <em>i</em> is residue <em>i</em>+1. That makes selections in PyMOL trivial and keeps cartoons and side chains drawable. Default location: <code>traces/&lt;A&gt;_&lt;B&gt;/</code>.</p></div>
+<p class="muted">Imports from the package: <code>..align</code>, <code>..structure</code></p>
+<nav class="toc"><a href="#cli">Command line</a> <a href="#_verdicts"><code>_verdicts</code></a> <a href="#_rt"><code>_rt</code></a> <a href="#trace_pair"><code>trace_pair</code></a> <a href="#write_full_atom"><code>write_full_atom</code></a> <a href="#save"><code>save</code></a> <a href="#load_spec"><code>load_spec</code></a> <a href="#describe"><code>describe</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Record every step of iterated subtraction for one pair of chains, for the PyMOL viewer.</p><p>The loop is the same as `fgsd.align._subtract` and uses the same primitives (`usalign`, `coincide`, `kabsch`, `_keep_runs`); the difference is that each intermediate state is kept:</p><pre class="docstring">  pass k
+    remaining residues of A and B before the pass
+    US-align&#x27;s alignment and superposition                     (&quot;align&quot;)
+    every refit of the superposition on coinciding pairs        (&quot;refine&quot;)
+    the final superposition, and for every aligned pair its CA distance, frame angle and
+    verdict: ok / far (CA &gt; tolerance) / turned (frame angle &gt; tolerance) /
+    short (coincides but in a run shorter than min_run)        (&quot;refined&quot;)
+    the accepted match, or why the loop stopped                 (&quot;matched&quot;)</pre><p>A test checks that the accepted matches are identical to `fgsd.align.local_matches`, so the picture shown is the computation actually used.</p><pre class="docstring">Output folder:
+    trace.json    everything above, positions are 0-based residue indices
+    A.pdb, B.pdb  full-atom chains renumbered 1..L, so residue i of the trace is resi i+1</pre><pre class="docstring">    micromamba run -n fgsd python -m fgsd.viz.trace 2SRC.A 1GRI.A --out traces/src_grb2</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python -m fgsd.viz.trace [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>a</code></td><td><code>str</code></td><td></td><td>first chain as PDB.CHAIN, e.g. 2SRC.A (author chain id)</td></tr><tr><td><code>b</code></td><td><code>str</code></td><td></td><td>second chain, e.g. 1GRI.A</td></tr><tr><td><code>--out</code></td><td><code>str</code></td><td><code>None</code></td><td>output folder (default traces/&lt;A&gt;_&lt;B&gt;)</td></tr><tr><td><code>--label</code></td><td><code>flag</code></td><td><code>off</code></td><td>chain ids are label_asym ids instead of author ids</td></tr><tr><td><code>--ca-cut</code></td><td><code>float</code></td><td><code>2.0</code></td><td>CA tolerance in Å (2.0 by default; try 3.0 to watch kinase lobes merge).</td></tr><tr><td><code>--angle-cut</code></td><td><code>float</code></td><td><code>45.0</code></td><td>Frame-angle tolerance in degrees.</td></tr><tr><td><code>--min-match</code></td><td><code>int</code></td><td><code>25</code></td><td>Smallest accepted part, in residues.</td></tr><tr><td><code>--min-run</code></td><td><code>int</code></td><td><code>4</code></td><td>Shortest run of coinciding residues kept.</td></tr><tr><td><code>--max-iter</code></td><td><code>int</code></td><td><code>6</code></td><td>Maximum number of passes.</td></tr></tbody></table></div></section>
+
+
+<section><h2>Functions</h2><article class="sym" id="_verdicts">
+<h3><a href="#_verdicts">_verdicts</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:37</span></div>
+<pre class="sig"><code>_verdicts(
+    A: Chain,
+    B: Chain,
+    pairs: np.ndarray,
+    R: np.ndarray,
+    t: np.ndarray,
+    p: Params
+)</code></pre>
+<div class="note">Distance, frame angle and verdict for every aligned pair under one superposition. Returns a list of <code>{i, j, d, angle, verdict}</code>. Runs are judged in chain-A order, exactly as in the subtraction loop.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain (the one moved).</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>pairs</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Aligned pairs as global positions, shape (n, 2).</td></tr><tr><td><code>R</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Rotation taking A onto B.</td></tr><tr><td><code>t</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Translation taking A onto B.</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><span class=muted>required</span></td><td>Tolerances.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>CA distance, frame angle and verdict for each aligned pair (global positions).</p></div>
+</article><article class="sym" id="_rt">
+<h3><a href="#_rt">_rt</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:52</span></div>
+<pre class="sig"><code>_rt(R, t) -&gt; dict</code></pre>
+<div class="note">Rotation and translation as rounded lists for JSON.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>R</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Rotation matrix.</td></tr><tr><td><code>t</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Translation vector.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="trace_pair">
+<h3><a href="#trace_pair">trace_pair</a></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:56</span></div>
+<pre class="sig"><code>trace_pair(A: Chain, B: Chain, p: Params = Params()) -&gt; dict</code></pre>
+<div class="note"><p>Run the recorded subtraction. Each pass entry holds <code>remaining_a</code>/<code>remaining_b</code>, <code>align</code> (transform, aligned count, verdicts under US-align's superposition), <code>refine</code> (each refit and how many pairs coincided before it), <code>refined</code> (final transform, verdicts, counts), and either <code>match</code> (accepted part: residues, RMSD, transform) or <code>stop</code> (why the loop ended). The top level adds both chains' residue labels and CA coordinates, the parameters, and the A-only/B-only leftovers.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain.</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><code>Params()</code></td><td>Tolerances and loop limits (same meaning as in <a class="xref" href="../api/fgsd.align.html#Params"><code>Params</code></a>).</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>info</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><p>Run iterated subtraction on A and B, recording each pass. Returns a JSON-able dict.</p></div>
+</article><article class="sym" id="write_full_atom">
+<h3><a href="#write_full_atom">write_full_atom</a></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:115</span></div>
+<pre class="sig"><code>write_full_atom(c: Chain, path: Path, chain_id: str) -&gt; None</code></pre>
+<div class="note">Write exactly the residues of a <code>Chain</code>, in the same order, with all heavy atoms from the original file, renumbered 1..L. Needs <code>meta["path"]</code> and <code>meta["label_asym"]</code>, which <a class="xref" href="../api/fgsd.structure.html#load_chain"><code>load_chain</code></a> records. Full atoms matter for display: PyMOL assigns secondary structure from backbone hydrogen bonds, which need the carbonyl oxygens a backbone-only file lacks.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>c</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain to write.</td></tr><tr><td><code>path</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Output PDB file.</td></tr><tr><td><code>chain_id</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>Chain id in the file (<code>A</code> or <code>B</code>).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Full-atom PDB of exactly the residues in `c` (same order), renumbered 1..L, so PyMOL can draw cartoons and side chains while trace positions map to resi = position + 1.</p></div>
+</article><article class="sym" id="save">
+<h3><a href="#save">save</a></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:137</span></div>
+<pre class="sig"><code>save(A: Chain, B: Chain, out: Path, p: Params = Params()) -&gt; dict</code></pre>
+<div class="note">Record a trace and write the folder (<code>trace.json</code>, <code>A.pdb</code>, <code>B.pdb</code>). Returns the trace.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain.</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>out</code></td><td><code>Path</code></td><td><span class=muted>required</span></td><td>Output folder (created if needed).</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><code>Params()</code></td><td>Tolerances.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="load_spec">
+<h3><a href="#load_spec">load_spec</a></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:146</span></div>
+<pre class="sig"><code>load_spec(spec: str, by_label: bool = False) -&gt; Chain</code></pre>
+<div class="note">Load a chain from a short spec such as <code>2SRC.A</code>, downloading the entry if needed. Chain ids are <em>author</em> ids by default (what papers and the PDB website show).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>spec</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td><code>PDB.CHAIN</code>.</td></tr><tr><td><code>by_label</code></td><td><code>bool</code></td><td><code>False</code></td><td>Treat the chain id as a label id (<code>label_asym_id</code>) instead.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>&#x27;2SRC.A&#x27; → chain A of 2SRC (author chain id unless by_label), downloading if needed.</p></div>
+</article><article class="sym" id="describe">
+<h3><a href="#describe">describe</a></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:156</span></div>
+<pre class="sig"><code>describe(tr: dict) -&gt; str</code></pre>
+<div class="note">One line per pass: residues matched, RMSD, and how many aligned pairs failed and why, then the stop reason and leftovers.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>tr</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>A trace from <code>trace_pair</code>.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>src/fgsd/viz/trace.py:169</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Command-line entry point: record a pair and print where to load it.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

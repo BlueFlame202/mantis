@@ -1,0 +1,19 @@
+name: fgsd
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - scikit-learn
+  - gemmi
+  - requests
+  - pytest
+  - pyarrow
+  - python-igraph
+  - leidenalg
+  - usalign
+  - foldseek
+  - openmm          # domain-level energies and dynamics (fgsd.md)
+  - pdbfixer

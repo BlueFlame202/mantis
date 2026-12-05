@@ -1,0 +1,3 @@
+@@ module
+<p>Recording the subtraction process so it can be watched. [[fgsd.viz.trace]] runs iterated subtraction on one pair while keeping every intermediate state. The PyMOL viewer ([[viewer.fgsd_pymol]]) turns that record into steps that can be paged through.</p>
+<p><strong>Why record instead of computing inside PyMOL.</strong> Incentive PyMOL ships its own Python, without gemmi, US-align or fgsd. Splitting the work means the viewer needs nothing but PyMOL, while the recorder runs wherever fgsd does. Live mode (computing inside PyMOL) is available when PyMOL itself runs in the <code>fgsd-viz</code> environment.</p>

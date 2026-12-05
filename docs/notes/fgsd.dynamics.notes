@@ -1,0 +1,175 @@
+@@ module
+<p>Elastic network models at <strong>residue</strong> and <strong>domain</strong> level, and tools to compare their predicted motions with an observed conformational change.</p>
+<ul>
+<li><strong>ANM</strong> (Atilgan et al. 2001): Cα atoms joined by identical springs within a cutoff. The lowest non-zero modes of its Hessian are the collective motions the network finds easiest.</li>
+<li><strong>RTB</strong> (rotations–translations of blocks; Tama, Sanejouand et al. 2000): the same springs, but each block may only move rigidly, six degrees of freedom per block. This is the "domain-level force field": domains are rigid bodies, and the springs across their interfaces and linkers set how they move relative to each other. Blocks can be any residue sets, so fgsd generators, CATH domains and random segments can be compared on equal terms.</li>
+<li><strong>Comparison with a real change</strong> (Tama & Sanejouand 2001): the overlap (|cos|) between a mode and the displacement A→B, and the cumulative overlap of the first k modes (1 = the change lies entirely in their span).</li>
+<li><strong>Domain motion</strong> between two structures as a screw (rotation angle, axis, translation along it), classified as hinge or shear after Gerstein, Lesk & Chothia (1994).</li>
+</ul>
+<p><strong>What validation showed</strong> (<code>experiments/domain_dynamics</code>): rigid-block models capture observed changes at least as well as residue-level ANM, and more reliably, since they filter out floppy local modes. But block placement mattered mainly when blocks were wrong (merging a moving domain with its base); random contiguous blocks of the same number usually did about as well. Linear modes can't reach very large motions.</p>
+<p><strong>Conventions:</strong> coordinates are Cα arrays (N, 3); mode vectors have length 3N ordered x₁, y₁, z₁, …; mode matrices hold modes as orthonormal columns.</p>
+
+@@ anm_hessian
+3N×3N ANM Hessian: a spring of stiffness γ between every Cα pair closer than the cutoff. It has exactly six zero eigenvalues for a connected structure (whole-molecule translations and rotations); a test checks this.
+
+@@ anm_hessian(ca)
+Cα coordinates, (N, 3).
+
+@@ anm_hessian(cutoff)
+Spring cutoff in Å (15 Å is the usual choice for Cα ANM).
+
+@@ anm_hessian(gamma)
+Spring stiffness (sets the energy scale only; modes don't depend on it).
+
+@@ modes
+Eigen-decomposition sorted by eigenvalue (low = soft), with the whole-molecule rigid-body modes removed.
+
+@@ modes(H)
+Hessian.
+
+@@ modes(n_zero)
+Number of zero modes to drop (6 for a single connected structure).
+
+@@ rtb_projection
+Matrix whose orthonormal columns are the rigid translations and rotations (about each block's centroid) of every block. Residues in no block stay fixed. Degenerate rotations, such as a block of collinear atoms, are dropped.
+
+@@ rtb_projection(ca)
+Cα coordinates.
+
+@@ rtb_projection(blocks)
+List of index arrays, one per block.
+
+@@ rtb_modes
+Domain-level modes: the ANM Hessian projected onto the blocks' rigid motions, diagonalised, and mapped back to Cartesian displacements. With B blocks there are at most 6B − 6 internal modes; with two blocks, exactly six. A test checks that every mode is rigid within each block and that the modes are orthonormal.
+
+@@ rtb_modes(ca)
+Cα coordinates.
+
+@@ rtb_modes(blocks)
+List of index arrays.
+
+@@ rtb_modes(cutoff)
+ANM cutoff (ignored if <code>H</code> is given).
+
+@@ rtb_modes(gamma)
+ANM stiffness (ignored if <code>H</code> is given).
+
+@@ rtb_modes(H)
+A precomputed ANM Hessian, to reuse across many block sets (the random-block null computes hundreds).
+
+@@ displacement
+The observed change A→B as a 3N vector, after superposing B onto A, and the RMSD between them.
+
+@@ displacement(ca_a)
+Starting structure (the one the modes are computed from).
+
+@@ displacement(ca_b)
+Target structure, same residues in the same order.
+
+@@ overlaps
+|cos| between each mode and the displacement vector.
+
+@@ overlaps(vecs)
+Modes as columns.
+
+@@ overlaps(d)
+Displacement vector.
+
+@@ cumulative_overlap
+How much of the displacement the first k modes capture: √(Σ overlap²). Comparing models at the same k is fair even when they have different numbers of modes.
+
+@@ cumulative_overlap(vecs)
+Modes as columns (orthonormal).
+
+@@ cumulative_overlap(d)
+Displacement vector.
+
+@@ cumulative_overlap(k)
+Number of lowest modes to use.
+
+@@ rmsd_after_projection
+RMSD to B left after moving A optimally within the span of the first k modes (a linear move). Lower is better; compare with the RMSD before.
+
+@@ rmsd_after_projection(ca_a)
+Starting coordinates.
+
+@@ rmsd_after_projection(d)
+Displacement vector.
+
+@@ rmsd_after_projection(vecs)
+Modes as columns.
+
+@@ rmsd_after_projection(k)
+Number of modes.
+
+@@ screw
+How one domain moves relative to another between two structures: superpose on the <code>fixed</code> domain, fit the <code>moving</code> domain's rigid transform, and report the rotation angle, axis, translation along the axis, centroid shift, and how rigidly it moved (fit RMSD). A test plants a 30° rotation about z and recovers it exactly.
+
+@@ screw(ca_a)
+First structure.
+
+@@ screw(ca_b)
+Second structure.
+
+@@ screw(fixed)
+Indices of the reference domain.
+
+@@ screw(moving)
+Indices of the domain whose motion is measured.
+
+@@ motion_class
+<code>hinge</code> (rotation ≥ <code>hinge_angle</code>), <code>shear</code> (smaller rotation/slide) or <code>none</code> (under 3° and 1 Å), after Gerstein, Lesk & Chothia's classification. The 15° threshold is a convention, not a sharp boundary.
+
+@@ motion_class(s)
+Output of <code>screw</code>.
+
+@@ motion_class(hinge_angle)
+Rotation threshold in degrees.
+
+@@ rigid_domains
+Find domains that each move rigidly between two structures, starting from a rough partition. It alternates fitting one rigid transform per domain with reassigning each residue to the transform that moves it best (a k-means over rigid transforms), so a domain may be non-contiguous, as in maltose-binding protein's interleaved lobes. Short runs are smoothed away. Residues that no transform moves to within <code>core_cut</code> get label −1: hinges and loops that deform. Used by [[experiments.hinge_scan.run]].
+
+@@ rigid_domains(a)
+Cα coordinates of the first structure, (N, 3).
+
+@@ rigid_domains(b)
+Cα coordinates of the second, same residues.
+
+@@ rigid_domains(blocks)
+Starting partition: list of index arrays, one per domain (e.g. from oracle_blocks in [[experiments.domain_dynamics.run]]).
+
+@@ rigid_domains(n_iter)
+Maximum refinement rounds.
+
+@@ rigid_domains(core_cut)
+Å; residues moved worse than this by their own domain's transform are labelled free (−1).
+
+@@ rigid_domains(min_run)
+Runs of the same label shorter than this are merged into the preceding run.
+
+@@ rotation
+Rotation matrix for a given angle about a unit axis (Rodrigues' formula).
+
+@@ rotation(axis)
+Rotation axis (normalised internally).
+
+@@ rotation(angle_deg)
+Angle in degrees, right-handed about the axis.
+
+@@ screw_params
+Write a rigid motion x → Rx + t as a screw (Chasles' theorem): a rotation by <code>angle</code> about an <code>axis</code> through <code>point</code>, plus a <code>slide</code> along the axis. This is the natural coordinate for a domain motion: the hinge axis, how far the domain turns, and how much it slides.
+
+@@ screw_params(R)
+Rotation matrix.
+
+@@ screw_params(t)
+Translation vector.
+
+@@ screw_transform
+A fraction s of a screw motion: s = 0 is no motion, s = 1 the full motion, and values outside [0, 1] continue along the same helical path. Unlike linear interpolation of coordinates (the elastic-network problem), every intermediate is an exact rigid motion, so domains never stretch.
+
+@@ screw_transform(p)
+Screw from screw_params.
+
+@@ screw_transform(s)
+Fraction of the motion.

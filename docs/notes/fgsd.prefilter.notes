@@ -1,0 +1,58 @@
+@@ module
+<p>Decides which chain pairs are worth the exact (slow) comparison. Iterated subtraction costs about 0.33 CPU-seconds per pair, so all-vs-all is impossible beyond a few thousand chains (the whole PDB has 511 million pairs). Foldseek finds structurally similar pairs about a thousand times faster; only its hits go to US-align.</p>
+<p><strong>Keep rule.</strong> A pair is kept if Foldseek's alignment TM-score ≥ <code>min_tm</code> <em>or</em> it aligns at least <code>min_aln</code> residues. The "or" keeps partial matches: a pair sharing one domain out of several has a low global score but many aligned residues.</p>
+<p><strong>Known recall limit.</strong> A study on rejected pairs (full report, §4.8) found:</p>
+<ul>
+<li>39% of rejected within-family pairs still share a ≥ 25-residue rigid piece, mostly small and strand-rich. Foldseek's fast search drops them before scoring; this module's keep rule isn't the cause.</li>
+<li>Exhaustive mode recovers 94% of them but keeps 11× more pairs, and no Foldseek score separates real matches cheaply.</li>
+</ul>
+<p>So small shared motifs are undercounted under the default settings.</p>
+
+@@ write_pdbs
+Write each chain as a backbone PDB named <code>&lt;chain name&gt;.pdb</code> (existing files are kept) and return the folder. Foldseek identifies chains by file name, so hits map straight back to chain names.
+
+@@ write_pdbs(chains)
+Chains to export.
+
+@@ write_pdbs(out_dir)
+Output folder.
+
+@@ search
+<p>All-vs-all Foldseek search: <code>createdb</code>, then <code>search</code> in TM-align mode (<code>--alignment-type 2</code>, with alignment backtraces), then <code>convertalis</code> to a table. Returns <code>(a, b, alignment TM-score, aligned length)</code> for kept pairs, each unordered pair once (a &lt; b), self-hits removed.</p>
+<p><strong>Caveat:</strong> the Foldseek database is reused if <code>work/db.dbtype</code> exists, so use a fresh <code>work</code> folder whenever the chain set changes. The runners use one folder per tag.</p>
+
+@@ search(pdb_dir)
+Folder of PDB files to search.
+
+@@ search(work)
+Working folder for the database, results and temporary files.
+
+@@ search(min_tm)
+Keep pairs with alignment TM-score at least this.
+
+@@ search(min_aln)
+…or at least this many aligned residues.
+
+@@ search(max_seqs)
+Maximum hits per query passed from the k-mer prefilter to alignment (Foldseek <code>--max-seqs</code>). Not reached at whole-PDB scale (about 42 hits per chain on average).
+
+@@ search(evalue)
+E-value cutoff.
+
+@@ search(threads)
+Foldseek threads; defaults to all cores.
+
+@@ search(exhaustive)
+Skip Foldseek's k-mer prefilter and align every pair. Far higher recall for small shared pieces, far more pairs; affordable for one family (40 s for 1.7k chains), not for the PDB.
+
+@@ prefilter
+Export chains and run [[fgsd.prefilter.search]]; prints how many pairs were kept out of how many possible.
+
+@@ prefilter(chains)
+Chains to compare.
+
+@@ prefilter(work)
+Working folder (PDB exports go in <code>work/pdb</code>).
+
+@@ prefilter(kw)
+Passed to <code>search</code>.

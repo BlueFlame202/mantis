@@ -1,0 +1,7 @@
+@@ module
+<p>Investigations that drove method changes, each recorded with its result on its own page:</p>
+<ul>
+<li>[[experiments.stage_b.diagnostics.diag_giant]] and [[experiments.stage_b.diagnostics.check_grouping]]: the giant-generator problem and its fix;</li>
+<li>[[experiments.stage_b.diagnostics.ss_of_generators]]: why the remaining cross-family groups are generic helices and strands;</li>
+<li>[[experiments.stage_b.diagnostics.prefilter_recall]], [[experiments.stage_b.diagnostics.prefilter_lost]], [[experiments.stage_b.diagnostics.prefilter_rule]]: what the Foldseek prefilter misses.</li>
+</ul>

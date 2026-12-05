@@ -1,0 +1,158 @@
+@@ module
+<p>Pairwise matching by <strong>iterated subtraction</strong>, the operation that turns "subtract one structure from another" into something computable.</p>
+<p>For chains A and B: superpose them, keep the residue pairs that coincide within tolerance, record that set as one <em>rigid match</em>, remove those residues from both chains, and repeat on what's left. Each pass finds one shared part under its own rotation and translation. What remains at the end is A∖B and B∖A.</p>
+<p><strong>Why iterate instead of superposing once.</strong> A single superposition finds one rigid core. If two proteins share two domains at different hinge angles (Src and Grb2 share SH2 and SH3), one superposition lines up only one of them. Removing what matched and realigning the remainder finds the other, so every shared part gets its own frame.</p>
+<p><strong>Why US-align.</strong> It maximises TM-score, which rewards the largest well-superposed core, so each pass naturally picks the biggest remaining shared part first. Its limitation is that it follows sequence order, so a part whose pieces come in a different order (a circular permutation) is missed.</p>
+
+@@ Params
+Tolerances for deciding which residues coincide, and limits on the subtraction loop. The defaults were picked once and then checked in a sweep (CA 1.5–3 Å, minimum match 15–40): results were stable up to 2.5 Å, and at 3 Å kinase lobes start merging. See the decision log for the status of each value.
+
+@@ Params.refine_iter
+How many times to refit the superposition (Kabsch) on the pairs that currently coincide before deciding the final match. US-align's transform is fitted to its whole alignment, including pairs that don't really coincide; refitting on the coinciding subset tightens it to the shared part. Three rounds was enough for it to stop changing on test cases.
+
+@@ Match
+<p>One shared rigid part between two chains: which residues of A coincide with which residues of B, under which transform. This is the unit everything downstream is built from: signatures, links, coverage and residuals in the description length are all computed from matches.</p>
+<p>A pair of chains can have several matches (one per subtraction pass), each with its own transform; that's how hinged domains are represented.</p>
+
+@@ Match.a
+Name of chain A (see [[fgsd.structure.Chain.name]]).
+
+@@ Match.b
+Name of chain B.
+
+@@ Match.idx_a
+Residue positions in A (0-based indices into A's arrays, not PDB numbers), sorted by position. Same length as <code>idx_b</code>; <code>idx_a[k]</code> corresponds to <code>idx_b[k]</code>.
+
+@@ Match.idx_b
+Corresponding residue positions in B.
+
+@@ Match.R
+3×3 rotation taking A onto B for this part.
+
+@@ Match.t
+Translation (Å) taking A onto B for this part: <code>B ≈ R·A + t</code> on the matched residues.
+
+@@ Match.rmsd
+Root-mean-square CA distance of the matched pairs after superposition, in Å. Always below the CA tolerance by construction; useful for spotting loose matches.
+
+@@ usalign
+<p>Run US-align on two chains and return its residue alignment and superposition. Both chains are written to temporary backbone PDB files; the rotation matrix comes from US-align's <code>-m</code> output, and residue pairs from the alignment strings at the end of its report.</p>
+<p>Returns <code>(pairs, R, t)</code>: a list of <code>(i, j)</code> position pairs and the transform taking A onto B. The function asserts that the alignment strings account for every residue, which catches any mismatch between what was written and what US-align read.</p>
+
+@@ usalign(A)
+First chain.
+
+@@ usalign(B)
+Second chain.
+
+@@ _rot_angle
+Rotation angle in degrees of one or more rotation matrices, from the trace: θ = arccos((tr R − 1)/2). Clipped for numerical safety.
+
+@@ _rot_angle(R_rel)
+Array of rotation matrices, shape (…, 3, 3).
+
+@@ _keep_runs
+Set to False every run of consecutive True values shorter than <code>min_run</code>. Isolated coincidences between unrelated proteins are common; a real shared part is contiguous over several residues.
+
+@@ _keep_runs(mask)
+Boolean array in chain order.
+
+@@ _keep_runs(min_run)
+Shortest run kept.
+
+@@ coincide
+<p>Which aligned residue pairs count as "the same residue" under a given superposition. Both conditions must hold:</p>
+<ul><li>CA atoms within <code>ca_cut</code> Å;</li>
+<li>backbone frames within <code>angle_cut</code> degrees, i.e. the residues point the same way.</li></ul>
+<p>The orientation test stops, for example, a strand crossing a helix at the same point from counting as a match. The relative rotation for every pair is computed in one <code>einsum</code>.</p>
+
+@@ coincide(A)
+First chain (the one being moved).
+
+@@ coincide(B)
+Second chain.
+
+@@ coincide(pairs)
+Aligned position pairs, shape (n, 2).
+
+@@ coincide(R)
+Rotation taking A onto B.
+
+@@ coincide(t)
+Translation taking A onto B.
+
+@@ coincide(p)
+Tolerances; see [[fgsd.align.Params]].
+
+@@ _subtract
+<p>The subtraction loop over the residues still available in each chain. Each pass:</p>
+<ol><li>align the remainders with [[fgsd.align.usalign]];</li>
+<li>refit the transform on coinciding pairs <code>refine_iter</code> times;</li>
+<li>keep coinciding pairs, drop runs shorter than <code>min_run</code>;</li>
+<li>stop if fewer than <code>min_match</code> residues remain matched; otherwise record a [[fgsd.align.Match]] and remove those residues.</li></ol>
+<p>Returns the matches plus the residues left over in each chain, so a second pass at different tolerances can continue where this one stopped.</p>
+
+@@ _subtract(A)
+First chain (full chain; <code>remA</code> says which residues are still available).
+
+@@ _subtract(B)
+Second chain.
+
+@@ _subtract(remA)
+Positions in A not yet matched.
+
+@@ _subtract(remB)
+Positions in B not yet matched.
+
+@@ _subtract(p)
+Tolerances and limits for this pass.
+
+@@ _subtract(level)
+Value stored in <code>Match.level</code>: 0 for the strict pass, 1 for the relaxed pass.
+
+@@ _subtract(max_iter)
+Maximum number of matches to extract in this call.
+
+@@ local_matches
+<p>All rigid matches between two chains: the strict subtraction loop, optionally followed by a relaxed pass.</p>
+<p>The relaxed pass (<code>relaxed</code> set) only runs if the pair already shares a strict match, so unrelated proteins never match loosely. It was meant to recover parts that differ by conformational change, such as an inactive kinase N-lobe. In practice it didn't rescue CDK2, and with the original grouping it merged both kinase lobes into one part, so it's off by default.</p>
+
+@@ local_matches(A)
+First chain.
+
+@@ local_matches(B)
+Second chain.
+
+@@ local_matches(p)
+Strict tolerances (defaults: 2 Å, 45°, runs ≥ 4, matches ≥ 25 residues).
+
+@@ local_matches(relaxed)
+Optional looser tolerances for a second pass, e.g. [[fgsd.align.RELAXED]] (3 Å, 70°). <code>None</code> disables it.
+
+@@ _job
+Top-level wrapper so a worker process can call <code>local_matches</code> on a pickled argument tuple (process pools can't pickle lambdas).
+
+@@ _job(args)
+Tuple <code>(A, B, p, relaxed)</code>.
+
+@@ all_pairs
+<p>Run [[fgsd.align.local_matches]] over many pairs in parallel and return all matches in one list. Without <code>pairs</code> it compares every pair (fine for the 26-chain pilot, 325 pairs). With <code>pairs</code> it runs only those, normally the output of the Foldseek prefilter.</p>
+<p>Throughput is about 0.33 CPU-seconds per pair on typical chains (≈ 35–70 pairs/s on 24 cores, depending on chain length).</p>
+
+@@ all_pairs(chains)
+All chains involved; pairs refer to them by name.
+
+@@ all_pairs(p)
+Strict tolerances.
+
+@@ all_pairs(workers)
+Number of processes; <code>None</code> = all cores.
+
+@@ all_pairs(relaxed)
+Optional relaxed second pass (see <code>local_matches</code>).
+
+@@ all_pairs(pairs)
+List of <code>(name_a, name_b)</code> to compare. <code>None</code> = all pairs. Pairs naming unknown chains are skipped.
+
+@@ all_pairs(progress)
+Print a progress line every this many pairs; 0 = silent.

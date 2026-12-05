@@ -1,0 +1,3 @@
+@@ module
+<p><strong>Do known motifs come back as generators?</strong> For each saved whole-PDB decomposition, finds generators (≥ 10 instances) in which at least 60% of instances carry a known sequence motif: Walker A <code>G....GK[ST]</code>, <code>GDSG[GA]P</code>, the nucleophile elbow <code>G.S.G</code>, SDR <code>Y...K</code>, glycine-rich <code>G.G..G</code>. Reports size, CATH mix and enrichment where the generator was tested.</p>
+<p>Sequence motifs are only used <em>after</em> the fact, to recognise generators; the decomposition never sees sequence. The short patterns (<code>Y...K</code>, <code>G.S.G</code>) occur by chance too, which is why a 60%-of-instances threshold is required.</p>

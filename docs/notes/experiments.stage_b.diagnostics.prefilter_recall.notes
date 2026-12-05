@@ -1,0 +1,2 @@
+@@ module
+<p><strong>How many real shared parts does the prefilter throw away?</strong> Samples 300 within-family and 300 cross-family pairs that Foldseek rejected, runs the same iterated subtraction on them, and compares the hit rate with kept pairs. Result on Stage B: 91.7% of kept pairs have a rigid match; 39% of rejected within-family pairs and 4.7% of rejected cross-family pairs still do.</p>

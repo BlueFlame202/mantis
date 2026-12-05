@@ -1,0 +1,12 @@
+@@ module
+<p>Render identified functional sites against known annotations, without a window. Each example from [[experiments.stage_b.site_figures]] is drawn twice: the whole chain, and a close-up of the site with M-CSA catalytic residues labelled by author number (the literature numbering, e.g. S195).</p>
+<pre><code>micromamba run -n fgsd-viz pymol -cq pymol/render_sites.py -- reports/figures/sites.json 1000 800</code></pre>
+<p>Colours: protein light grey; identified site (the generator instance) blue cartoon; residues within 4.5 Å of a ligand green cartoon (blue where they lie inside the site), with thin side chains near the site in the close-up; M-CSA catalytic residues magenta sticks with a Cα sphere; ligands gold sticks. Cartoon colour is set with the per-atom <code>cartoon_color</code> setting, so catalytic atoms inside the site do not repaint the site's cartoon. In the close-up, protein more than 12 Å from the site is faded, the canvas is 1.5× larger so labels (fixed pixel size) spread apart, and each label sits on the residue's outermost side-chain atom. Only ligands listed in the spec and touching the chain are shown. Writes <code>reports/figures/sites/NN_&lt;chain&gt;_overview.png</code> and <code>_closeup.png</code>, plus <code>sites_panel.png</code> when ImageMagick is installed.</p>
+@@ COL
+Hex colours for protein, site, catalytic, binding and ligand.
+@@ ONE
+Three-letter → one-letter residue codes, for labels.
+@@ resi
+PyMOL selection for a list of residue numbers; <code>none</code> if the list is empty.
+@@ resi(nums)
+Residue numbers.

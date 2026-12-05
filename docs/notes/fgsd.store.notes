@@ -1,0 +1,41 @@
+@@ module
+<p>Parse structures once into a cache of [[fgsd.structure.Chain]] objects: backbone coordinates, both numbering schemes, and a precomputed ligand-binding mask. Saved as pickled shards of 1000 chains.</p>
+<p><strong>Why.</strong> Parsing mmCIF dominates repeated runs, and binding sites need the full structure, not just backbone. Doing both once, in parallel, means later runs never touch the structure files. At whole-PDB scale, 11 GB of files became a 750 MB store that loads in seconds.</p>
+<p><strong>Records.</strong> Each chain to load is described by a record <code>{"pdb", "asym" (label chain id), "auth_asym" (author chain id)}</code>, optionally with <code>"cath"</code> and <code>"description"</code>, which are copied into <code>chain.meta</code>. [[fgsd.rcsb.entity_chains]] produces exactly these fields.</p>
+<p><strong>Caveat:</strong> shards are cached by position (<code>shard_0000.pkl</code> holds the first 1000 keys). Reusing a folder with a different key list gives stale shards, so use a new folder for a new set.</p>
+
+@@ parse_record
+Worker: load one chain by author id, drop it if shorter than <code>min_len</code>, compute its binding mask ([[fgsd.annotate.binding_mask]]), and attach PDB id, CATH labels and description. Returns <code>(key, chain or None, error or None)</code>, so one bad file never stops a shard.
+
+@@ parse_record(args)
+Tuple <code>(key, record, cif_dir, min_len)</code>; packed into one tuple so it can be sent to worker processes.
+
+@@ build_store
+Parse the chains named by <code>keys</code> into shards in <code>out_dir</code> (shards already on disk are loaded instead) and return all chains. Prints how many were skipped; at whole-PDB scale 31,971 of 32,681 parsed.
+
+@@ build_store(records)
+<code>{key: record}</code>, e.g. the whole-PDB representative set.
+
+@@ build_store(keys)
+Keys to include, in a fixed order (shard contents depend on it).
+
+@@ build_store(out_dir)
+Folder for the shard files.
+
+@@ build_store(cif_dir)
+Folder holding <code>&lt;PDB&gt;.cif.gz</code> files (see [[fgsd.rcsb.download_cifs]]).
+
+@@ build_store(shard)
+Chains per shard file.
+
+@@ build_store(workers)
+Parsing processes.
+
+@@ build_store(min_len)
+Chains shorter than this (residues with full backbones) are skipped.
+
+@@ load_store
+Load every shard in a store folder, e.g. to explore saved results without re-parsing.
+
+@@ load_store(out_dir)
+Store folder.

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>experiments.hinges.run · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html" class="here"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">experiments/hinges/run.py · 317 lines</div>
+<h1><code>experiments.hinges.run</code></h1>
+<div class="note lead"><p>The boundary-variability experiment. For each protein: collect up to 150 crystal structures of that protein (≥ 90% identity to its UniProt sequence, ≤ 2.8 Å), measure per-position variability across them, take boundaries from sources that never see this ensemble (CATH, and the fgsd whole-PDB decomposition, whose cuts come from other proteins), and compare ±3-residue boundary zones with everything else.</p>
+<p><strong>Design choices, and why:</strong></p>
+<ul>
+<li><em>Independent boundaries.</em> Cutting a protein into rigid parts from its own conformations would put cuts where its structures differ by construction, making the test circular.</li>
+<li><em>Loop-matched comparison.</em> Boundaries are usually loops, and loops are more variable anyway. Only "boundary loops vs other loops" says something about boundaries.</li>
+<li><em>Interior cuts only.</em> Cuts at construct ends, tags or fusion junctions put zones on chain termini, which are always variable. In the first run this produced a spurious effect for T4 lysozyme (a receptor–lysozyme fusion was the representative).</li>
+<li><em>The protein's own representative.</em> Boundaries mapped from a 29%-identity homolog produced a spurious CDK2 effect; representatives are now found by k-mer prefilter plus alignment, preferring ≥ 90% identity.</li>
+<li><em>Exact null.</em> Every cyclic shift of the zone pattern over the observed positions, which keeps the number, width and spacing of zones.</li>
+</ul></div>
+<p class="muted">Imports from the package: <code>..paths</code>, <code>fgsd.rcsb</code>, <code>fgsd.store</code>, <code>fgsd.structure</code></p>
+<nav class="toc"><a href="#cli">Command line</a> <a href="#constants">Constants</a> <a href="#collect"><code>collect</code></a> <a href="#_circvar"><code>_circvar</code></a> <a href="#variability"><code>variability</code></a> <a href="#reference"><code>reference</code></a> <a href="#secondary_structure"><code>secondary_structure</code></a> <a href="#_interior"><code>_interior</code></a> <a href="#cath_cuts"><code>cath_cuts</code></a> <a href="#fgsd_cuts"><code>fgsd_cuts</code></a> <a href="#zone_mask"><code>zone_mask</code></a> <a href="#shift_test"><code>shift_test</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Is backbone geometry more variable at domain boundaries than elsewhere?</p><p>For each protein in the panel, collect many crystal structures of the same protein, map them to UniProt numbering, and measure per-position variability across structures:</p><pre class="docstring">    tau_sd       SD of the N-CA-C bond angle τ (the literal &quot;bond angle&quot;; restrained in refinement)
+    phipsi_cv    circular variance of φ and ψ, averaged (backbone flexibility)
+    ca_dih_cv    circular variance of the CA pseudo-dihedral (coarse, robust flexibility)
+    ca_ang_sd    SD of the CA pseudo-angle</pre><p>Boundaries come from sources that never see this protein&#x27;s conformational ensemble: CATH domains, and the fgsd whole-PDB decomposition (cuts learned from *other* proteins). A boundary zone is ±3 residues around each cut. The statistic is mean variability inside zones minus outside, over all residues and over loop residues only (boundaries are mostly loops, and loops are more variable anyway, so only the loop-matched comparison says something about boundaries themselves). The null is exact: every cyclic shift of the zone pattern.</p><pre class="docstring">    micromamba run -n fgsd python -m experiments.hinges.run</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python -m experiments.hinges.run [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--no-fgsd</code></td><td><code>flag</code></td><td><code>off</code></td><td>skip fgsd decomposition boundaries</td></tr></tbody></table></div></section>
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>PANEL</code></td><td><code>{&#x27;P69441&#x27;: &#x27;Adenylate kinase (E. coli)&#x27;, &#x27;P00720&#x27;: &#x27;T4 lysozyme&#x27;, &#x27;P0AEX9&#x27;: &#x27;Maltose-binding protein&#x27;, &#x27;P0DP2…</code></td><td>The seven proteins, <code>UniProt accession → name</code>: classic hinge and multi-domain proteins with many crystal structures.</td></tr><tr><td><code>MAX_STRUCTURES</code></td><td><code>150</code></td><td>Cap on structures per protein (chosen at random with a fixed seed).</td></tr><tr><td><code>MAX_RES</code></td><td><code>2.8</code></td><td>Resolution cutoff in Å.</td></tr><tr><td><code>MIN_IDENTITY</code></td><td><code>0.9</code></td><td>Minimum identity to the UniProt sequence: the chain must be this protein (point mutants allowed), not a homolog.</td></tr><tr><td><code>ZONE</code></td><td><code>3</code></td><td>Half-width of a boundary zone in residues.</td></tr><tr><td><code>METRICS</code></td><td><code>(&#x27;tau_sd&#x27;, &#x27;phipsi_cv&#x27;, &#x27;ca_dih_cv&#x27;, &#x27;ca_ang_sd&#x27;)</code></td><td>Variability measures computed per position (see the module docstring).</td></tr><tr><td><code>CIF_DIR</code></td><td><code>DATA / &#x27;cif_hinges&#x27;</code></td><td>Where the structures are downloaded (<code>data/cif_hinges</code>).</td></tr><tr><td><code>OUT</code></td><td><code>RESULTS / &#x27;hinges&#x27;</code></td><td>Results folder (<code>results/hinges</code>), including a per-protein cache of collected structures.</td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="collect">
+<h3><a href="#collect">collect</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:58</span></div>
+<pre class="sig"><code>collect(acc: str, seed: int = 0) -&gt; dict</code></pre>
+<div class="note">Collect one protein's structures: UniProt entities → chains → download → load by author chain → map to UniProt numbering → keep if identity ≥ 0.9 and ≥ 30 aligned residues → compute backbone geometry. Cached in <code>results/hinges/cache/&lt;acc&gt;.pkl</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>acc</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>UniProt accession.</td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td><code>0</code></td><td>Seed for choosing which structures to use when there are more than the cap.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Structures of one protein, mapped to UniProt positions, with per-structure geometry.</p></div>
+</article><article class="sym" id="_circvar">
+<h3><a href="#_circvar">_circvar</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>experiments/hinges/run.py:90</span></div>
+<pre class="sig"><code>_circvar(deg: np.ndarray) -&gt; float</code></pre>
+<div class="note">Circular variance of angles in degrees (1 − mean resultant length): 0 when all equal, approaching 1 when spread around the circle. The right spread measure for dihedrals, which wrap at ±180°.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>deg</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Angles in degrees.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="variability">
+<h3><a href="#variability">variability</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:95</span></div>
+<pre class="sig"><code>variability(data: dict, min_obs_frac: float = 0.3, min_obs: int = 10) -&gt; dict</code></pre>
+<div class="note">Per UniProt position: τ SD, φ/ψ circular variance (mean of the two), CA pseudo-dihedral circular variance and CA pseudo-angle SD across structures, NaN where fewer than <code>max(min_obs, min_obs_frac × structures)</code> observations exist.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Output of <code>collect</code>.</td></tr><tr><td><code>min_obs_frac</code></td><td><code>float</code></td><td><code>0.3</code></td><td>Minimum fraction of structures that must observe a position.</td></tr><tr><td><code>min_obs</code></td><td><code>int</code></td><td><code>10</code></td><td>Minimum absolute number of observations.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Per UniProt position: each metric across structures, NaN where too few observations.</p></div>
+</article><article class="sym" id="reference">
+<h3><a href="#reference">reference</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:121</span></div>
+<pre class="sig"><code>reference(data: dict, top: int = 30) -&gt; tuple[dict, list]</code></pre>
+<div class="note">Pick the reference structure (for secondary structure and CATH): the best-covering among the top <code>top</code> by coverage that has CATH domains, since the newest entries often aren't classified yet. Returns <code>(structure, CATH features)</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Output of <code>collect</code>.</td></tr><tr><td><code>top</code></td><td><code>int</code></td><td><code>30</code></td><td>How many best-covering structures to query for CATH annotations.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Reference structure for secondary structure and CATH: the best-covering structure among those that have CATH domains (newest entries often aren&#x27;t classified yet). Returns the structure and its CATH features (empty if none of the top candidates is classified).</p></div>
+</article><article class="sym" id="secondary_structure">
+<h3><a href="#secondary_structure">secondary_structure</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:135</span></div>
+<pre class="sig"><code>secondary_structure(data: dict, ref: dict) -&gt; np.ndarray</code></pre>
+<div class="note">Per-position H/E/L from the reference's CA pseudo-geometry: helix if the pseudo-dihedral is 30–80° and the pseudo-angle 80–100°; strand if the pseudo-dihedral is ≥ 150° in magnitude (or ≤ −120°) and the pseudo-angle ≥ 105°; loop otherwise. A coarse, dependency-free stand-in for DSSP, adequate for "loop vs not".</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Output of <code>collect</code>.</td></tr><tr><td><code>ref</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Reference structure.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Per UniProt position: &#x27;H&#x27;, &#x27;E&#x27; or &#x27;L&#x27; from the reference&#x27;s CA pseudo-geometry (helix: pseudo-dihedral 30–80° and pseudo-angle 80–100°; strand: |dihedral| ≥ 150° or ≤ −120° and pseudo-angle ≥ 105°).</p></div>
+</article><article class="sym" id="_interior">
+<h3><a href="#_interior">_interior</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>experiments/hinges/run.py:154</span></div>
+<pre class="sig"><code>_interior(pos: np.ndarray, i: int, max_gap: int = 3) -&gt; bool</code></pre>
+<div class="note">Whether a cut before residue <code>i</code> is interior: residues i−1 and i both map to the reference and are within <code>max_gap</code> positions of each other there. See the module note for why.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pos</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Reference index per residue (from <code>map_to_reference</code>).</td></tr><tr><td><code>i</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Residue index of the cut (between i−1 and i).</td></tr><tr><td><code>max_gap</code></td><td><code>int</code></td><td><code>3</code></td><td>Largest allowed jump in reference numbering across the cut.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>A cut before residue i counts only if residues i-1 and i both map to the reference and are (nearly) adjacent there: cuts at construct ends, tags or fusion junctions would put boundary zones on chain termini, which are always variable, and bias the test.</p></div>
+</article><article class="sym" id="cath_cuts">
+<h3><a href="#cath_cuts">cath_cuts</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:161</span></div>
+<pre class="sig"><code>cath_cuts(data: dict, ref: dict, ann: list) -&gt; list[int]</code></pre>
+<div class="note">UniProt positions where the CATH domain assignment changes along the reference chain (interior cuts only). Several classic hinge proteins get none: CATH classifies adenylate kinase and T4 lysozyme as single domains.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>data</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Output of <code>collect</code>.</td></tr><tr><td><code>ref</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Reference structure.</td></tr><tr><td><code>ann</code></td><td><code>list</code></td><td><span class=muted>required</span></td><td>CATH features of the reference, from <code>reference</code>.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>UniProt positions where the CATH domain assignment changes along the reference chain.</p></div>
+</article><article class="sym" id="fgsd_cuts">
+<h3><a href="#fgsd_cuts">fgsd_cuts</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:179</span></div>
+<pre class="sig"><code>fgsd_cuts(
+    acc: str,
+    data: dict,
+    store: dict,
+    decs: dict
+) -&gt; tuple[dict, str | None, float]</code></pre>
+<div class="note">Interior cut positions from the whole-PDB decomposition at each level, for this protein's representative chain in the whole-PDB set. That chain is found by a 3-mer prefilter over all 32k representatives plus alignment, preferring ≥ 90% identity, with a homolog at ≥ 40% only as fallback. Returns <code>(cuts by level, representative name, identity)</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>acc</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>UniProt accession.</td></tr><tr><td><code>data</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Output of <code>collect</code>.</td></tr><tr><td><code>store</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Whole-PDB chains by name (<a class="xref" href="../api/fgsd.store.html#load_store"><code>load_store</code></a>).</td></tr><tr><td><code>decs</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Saved decompositions by level label.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Cut positions (UniProt numbering) from the whole-PDB decomposition, at each level, for the representative chain of this protein&#x27;s cluster (or the best-matching representative).</p></div>
+</article><article class="sym" id="zone_mask">
+<h3><a href="#zone_mask">zone_mask</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:214</span></div>
+<pre class="sig"><code>zone_mask(L: int, cuts: list[int], w: int = ZONE) -&gt; np.ndarray</code></pre>
+<div class="note">Boolean mask of positions within <code>w</code> residues of any cut (a cut sits between positions c−1 and c).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Sequence length.</td></tr><tr><td><code>cuts</code></td><td><code>list[int]</code></td><td><span class=muted>required</span></td><td>Cut positions.</td></tr><tr><td><code>w</code></td><td><code>int</code></td><td><code>ZONE</code></td><td>Zone half-width.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="shift_test">
+<h3><a href="#shift_test">shift_test</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:221</span></div>
+<pre class="sig"><code>shift_test(metric: np.ndarray, zone: np.ndarray, stratum: np.ndarray) -&gt; dict</code></pre>
+<div class="note">Mean variability inside zones minus outside, over positions in <code>stratum</code> that have data, with an exact null from every cyclic shift of the zone pattern. Returns the difference, both means and counts, a one-sided p-value and a z-score against the null (pooled across proteins with Stouffer's method in <code>main</code>).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>metric</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Per-position variability (NaN = no data).</td></tr><tr><td><code>zone</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Zone mask.</td></tr><tr><td><code>stratum</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Positions to compare (all, or loops only).</td></tr></tbody></table></div>
+<p class="muted">Nested helpers: <code>diff</code></p>
+<div class="docstring-block"><div class="label">Docstring</div><p>Mean(metric in zone) − mean(metric outside), over `stratum` positions with data; null from every cyclic shift of the zone pattern over positions with data (exact).</p></div>
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>experiments/hinges/run.py:246</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Run the panel, print per-protein and pooled results, write <code>results/hinges/summary.json</code>.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

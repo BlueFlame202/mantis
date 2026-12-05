@@ -1,0 +1,107 @@
+@@ module
+<p>Iterated subtraction for one pair, with every step kept: remaining residues, US-align's alignment, each refit, every aligned pair's distance, angle and verdict, the accepted part, and why the loop stopped.</p>
+<p><strong>Faithfulness.</strong> The loop deliberately mirrors [[fgsd.align._subtract]] and calls the same primitives. A test (<code>tests/test_viz.py</code>) checks that the accepted parts are identical to [[fgsd.align.local_matches]], so the picture is the computation actually used. If the matching code changes, that test fails until this file is updated too.</p>
+<p><strong>Verdicts</strong> for each aligned pair under a given superposition: <code>ok</code> (coincides and in a long-enough run), <code>far</code> (CA beyond tolerance), <code>turned</code> (frames rotated beyond tolerance), <code>short</code> (coincides but in a run shorter than <code>min_run</code>). The counts for a pass add up to the number of aligned pairs.</p>
+<p><strong>Output folder:</strong> <code>trace.json</code> plus full-atom <code>A.pdb</code>/<code>B.pdb</code>, renumbered so trace position <em>i</em> is residue <em>i</em>+1. That makes selections in PyMOL trivial and keeps cartoons and side chains drawable. Default location: <code>traces/&lt;A&gt;_&lt;B&gt;/</code>.</p>
+
+@@ _verdicts
+Distance, frame angle and verdict for every aligned pair under one superposition. Returns a list of <code>{i, j, d, angle, verdict}</code>. Runs are judged in chain-A order, exactly as in the subtraction loop.
+
+@@ _verdicts(A)
+First chain (the one moved).
+
+@@ _verdicts(B)
+Second chain.
+
+@@ _verdicts(pairs)
+Aligned pairs as global positions, shape (n, 2).
+
+@@ _verdicts(R)
+Rotation taking A onto B.
+
+@@ _verdicts(t)
+Translation taking A onto B.
+
+@@ _verdicts(p)
+Tolerances.
+
+@@ _rt
+Rotation and translation as rounded lists for JSON.
+
+@@ _rt(R)
+Rotation matrix.
+
+@@ _rt(t)
+Translation vector.
+
+@@ trace_pair
+<p>Run the recorded subtraction. Each pass entry holds <code>remaining_a</code>/<code>remaining_b</code>, <code>align</code> (transform, aligned count, verdicts under US-align's superposition), <code>refine</code> (each refit and how many pairs coincided before it), <code>refined</code> (final transform, verdicts, counts), and either <code>match</code> (accepted part: residues, RMSD, transform) or <code>stop</code> (why the loop ended). The top level adds both chains' residue labels and CA coordinates, the parameters, and the A-only/B-only leftovers.</p>
+
+@@ trace_pair(A)
+First chain.
+
+@@ trace_pair(B)
+Second chain.
+
+@@ trace_pair(p)
+Tolerances and loop limits (same meaning as in [[fgsd.align.Params]]).
+
+@@ write_full_atom
+Write exactly the residues of a <code>Chain</code>, in the same order, with all heavy atoms from the original file, renumbered 1..L. Needs <code>meta["path"]</code> and <code>meta["label_asym"]</code>, which [[fgsd.structure.load_chain]] records. Full atoms matter for display: PyMOL assigns secondary structure from backbone hydrogen bonds, which need the carbonyl oxygens a backbone-only file lacks.
+
+@@ write_full_atom(c)
+Chain to write.
+
+@@ write_full_atom(path)
+Output PDB file.
+
+@@ write_full_atom(chain_id)
+Chain id in the file (<code>A</code> or <code>B</code>).
+
+@@ save
+Record a trace and write the folder (<code>trace.json</code>, <code>A.pdb</code>, <code>B.pdb</code>). Returns the trace.
+
+@@ save(A)
+First chain.
+
+@@ save(B)
+Second chain.
+
+@@ save(out)
+Output folder (created if needed).
+
+@@ save(p)
+Tolerances.
+
+@@ load_spec
+Load a chain from a short spec such as <code>2SRC.A</code>, downloading the entry if needed. Chain ids are <em>author</em> ids by default (what papers and the PDB website show).
+
+@@ load_spec(spec)
+<code>PDB.CHAIN</code>.
+
+@@ load_spec(by_label)
+Treat the chain id as a label id (<code>label_asym_id</code>) instead.
+
+@@ describe
+One line per pass: residues matched, RMSD, and how many aligned pairs failed and why, then the stop reason and leftovers.
+
+@@ describe(tr)
+A trace from <code>trace_pair</code>.
+
+@@ main
+Command-line entry point: record a pair and print where to load it.
+
+@@ --ca-cut
+CA tolerance in Å (2.0 by default; try 3.0 to watch kinase lobes merge).
+
+@@ --angle-cut
+Frame-angle tolerance in degrees.
+
+@@ --min-match
+Smallest accepted part, in residues.
+
+@@ --min-run
+Shortest run of coinciding residues kept.
+
+@@ --max-iter
+Maximum number of passes.

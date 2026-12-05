@@ -1,0 +1,18 @@
+# Optional environment for the PyMOL viewer (pymol/fgsd_pymol.py) with live mode:
+# open-source PyMOL plus just what fgsd needs to compute a subtraction trace.
+# Kept separate from environment.yml so PyMOL's dependencies can't disturb the pinned analysis env.
+#   micromamba create -f environment.viz.yml
+#   micromamba run -n fgsd-viz pip install --no-deps --no-build-isolation -e .
+# The viewer alone (loading saved traces) works in any PyMOL, including Incentive PyMOL.
+name: fgsd-viz
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - pymol-open-source=3.1.0
+  - numpy
+  - scipy
+  - gemmi
+  - requests
+  - usalign

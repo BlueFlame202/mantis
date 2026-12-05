@@ -1,0 +1,11 @@
+@@ module
+Where experiments read and write: <code>ROOT</code> (project), <code>DATA</code> (<code>data/</code>) and <code>RESULTS</code> (<code>results/</code>). Every experiment resolves paths from here, so redirecting outputs is a one-line change. The core takes paths as arguments instead.
+
+@@ ROOT
+Project root.
+
+@@ DATA
+Input and intermediate data (see <code>data/README.md</code>).
+
+@@ RESULTS
+Experiment outputs.

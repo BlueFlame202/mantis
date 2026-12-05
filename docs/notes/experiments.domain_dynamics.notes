@@ -1,0 +1,2 @@
+@@ module
+<p>Part 2, step 2: <strong>can domain-level (rigid-block) dynamics predict real conformational changes from one static structure, and do fgsd's blocks help?</strong> [[experiments.domain_dynamics.run]] runs the validation; [[experiments.domain_dynamics.report]] draws the results (<code>reports/domain-dynamics.html</code>).</p>

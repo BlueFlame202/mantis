@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>experiments.whole_pdb.run · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html" class="here"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">experiments/whole_pdb/run.py · 167 lines</div>
+<h1><code>experiments.whole_pdb.run</code></h1>
+<div class="note lead"><p>The whole-PDB orchestrator: representatives → download → store → Foldseek → sharded subtraction → annotation → decomposition and enrichment at several levels. Every step is cached, so re-running the same tag skips finished work. Decompositions are pickled per level (<code>decomposition_lam*_min*.pkl</code>) so analyses can reuse them without re-grouping.</p>
+<p><strong>Dry runs.</strong> <code>--sample N</code> runs the identical pipeline on N random representatives. This is the recommended first step before a full run, and the practical mode on a laptop. The 500- and 2000-chain samples showed a stable candidate-pair fraction (0.16–0.17%), which predicted the full run's cost well.</p>
+<p><strong>Enrichment at this scale</strong> is reported twice per level: plain, and with <em>independent filtering</em> (only generators with ≥ 3 instances in annotated chains). With only 233 annotated chains spread over hundreds of families, filtering is what gives the catalytic test power (see <a class="xref" href="../api/fgsd.enrich.html#enrichment"><code>enrichment</code></a>).</p>
+<p>Output: <code>results/stage_c/&lt;tag&gt;/summary.json</code>, with per-level results and a timing row per step.</p></div>
+<p class="muted">Imports from the package: <code>.</code>, <code>..paths</code>, <code>fgsd.align</code>, <code>fgsd.annotate</code>, <code>fgsd.decompose</code>, <code>fgsd.enrich</code>, <code>fgsd.prefilter</code>, <code>fgsd.rcsb</code>, <code>fgsd.shards</code>, <code>fgsd.store</code>, <code>fgsd.structure</code></p>
+<nav class="toc"><a href="#cli">Command line</a> <a href="#constants">Constants</a> <a href="#Clock"><code>Clock</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Whole-PDB run (Stage C). `--sample N` runs the same pipeline on N random representatives (the dry run) and extrapolates each step&#x27;s cost to the full set.</p><pre class="docstring">  reps -&gt; download -&gt; store (parse + binding sites) -&gt; Foldseek -&gt; sharded subtraction
+  -&gt; decomposition at several resolutions -&gt; catalytic/binding enrichment -&gt; timings</pre><pre class="docstring">    micromamba run -n fgsd python -m experiments.whole_pdb.run --sample 2000 --seed 1   # dry run
+    micromamba run -n fgsd python -m experiments.whole_pdb.run --tag full</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python -m experiments.whole_pdb.run [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--sample</code></td><td><code>int</code></td><td><code>None</code></td><td>random representatives for a dry run</td></tr><tr><td><code>--seed</code></td><td><code>int</code></td><td><code>0</code></td><td>Random seed for <code>--sample</code>.</td></tr><tr><td><code>--tag</code></td><td><code>str</code></td><td><code>None</code></td><td>Names the store, work and results folders. Defaults to <code>sample&lt;N&gt;_s&lt;seed&gt;</code> or <code>full</code>.</td></tr><tr><td><code>--levels</code></td><td><code>str</code></td><td><code>&#x27;[[250,15],[60,15],[20,8]]&#x27;</code></td><td>JSON list of <code>[λ, min_len]</code> resolutions to decompose and test.</td></tr><tr><td><code>--workers</code></td><td><code>int</code></td><td><code>None</code></td><td>Processes for parsing, subtraction and grouping (all cores by default).</td></tr><tr><td><code>--shard</code></td><td><code>int</code></td><td><code>20000</code></td><td>Pairs per subtraction shard.</td></tr></tbody></table></div></section>
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>CIF_DIR</code></td><td><code>DATA / &#x27;cif_all&#x27;</code></td><td></td></tr><tr><td><code>STORE</code></td><td><code>DATA / &#x27;stage_c&#x27; / &#x27;store&#x27;</code></td><td></td></tr></tbody></table></div></section>
+<section><h2>Classes</h2><article class="sym cls" id="Clock">
+<h3><a href="#Clock">Clock</a> <span class="tag">class</span></h3>
+<div class="meta"><span>experiments/whole_pdb/run.py:41</span></div>
+<pre class="sig"><code>class Clock</code></pre>
+<div class="note">Records wall time and peak memory per pipeline step, for the summary and for extrapolating dry runs to the full set.</div>
+
+
+<div class="methods"><article class="sym" id="Clock.__init__">
+<h4><a href="#Clock.__init__">Clock.__init__</a> <span class="tag">internal</span></h4>
+<div class="meta"><span>experiments/whole_pdb/run.py:42</span></div>
+<pre class="sig"><code>__init__()</code></pre>
+<div class="note">Start with an empty list of rows.</div>
+<p class="muted">No arguments.</p>
+
+
+</article><article class="sym" id="Clock.step">
+<h4><a href="#Clock.step">Clock.step</a></h4>
+<div class="meta"><span>experiments/whole_pdb/run.py:45</span></div>
+<pre class="sig"><code>step(name, t0, **extra)</code></pre>
+<div class="note"><p>Record one finished step: seconds since <code>t0</code>, peak resident memory of this process so far (GB), and any extra numbers. Also prints a one-line progress message.</p>
+<p>Peak memory comes from <code>ru_maxrss</code>, which Linux reports in kilobytes and macOS in bytes; the conversion handles both (it used to assume Linux, which would have overstated memory about 1000× on a Mac).</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Step name.</td></tr><tr><td><code>t0</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Start time (<code>time.time()</code>) of the step.</td></tr><tr><td><code>**extra</code></td><td><span class="tag">**kwargs</span> <code></code></td><td><span class=muted>required</span></td><td>Extra values to record (counts such as pairs, matches, significant hits).</td></tr></tbody></table></div>
+
+
+</article></div>
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>experiments/whole_pdb/run.py:53</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Command-line entry point; see the options above.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

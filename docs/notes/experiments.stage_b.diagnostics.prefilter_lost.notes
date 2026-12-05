@@ -1,0 +1,17 @@
+@@ module
+<p><strong>What kind of matches does the prefilter lose?</strong> Compares matches from kept pairs (a 5000-match sample) with matches found by running subtraction on 400 rejected within-family pairs: size, and the secondary-structure make-up of matched runs. Result: lost matches are smaller (median 37 vs 60 residues) and richer in strands (43% vs 24%).</p>
+
+@@ runs_ss
+Secondary-structure class of each contiguous matched run in chain A, weighted by run length.
+
+@@ runs_ss(m)
+A rigid match.
+
+@@ summary
+Print size and secondary-structure statistics for a list of matches.
+
+@@ summary(label)
+Row label.
+
+@@ summary(mm)
+Matches.

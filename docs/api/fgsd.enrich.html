@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.enrich · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html" class="here"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/enrich.py · 227 lines</div>
+<h1><code>fgsd.enrich</code></h1>
+<div class="note lead"><p>The functional test: does a generator hold annotated residues (catalytic or ligand-binding) more often than chance?</p>
+<p><strong>Statistic.</strong> For generator g, the <em>density</em> = annotated residues inside its instances ÷ residues in its instances.</p>
+<p><strong>Two null models,</strong> each controlling for something the claim must not rely on:</p>
+<ul>
+<li><strong>Window null:</strong> each instance is replaced by a random window of the same length in the same chain. This controls for part size, chain size, and how heavily each chain is annotated. It's the null the claim needs, and the one BH correction is applied to.</li>
+<li><strong>Shift null:</strong> keep the segments, rotate each chain's annotation mask around the sequence. Functional residues cluster in sequence; this keeps that clustering and breaks only their link to the parts. Reported alongside as a robustness check.</li>
+</ul>
+<p><strong>Exact p-values.</strong> The first version used 2000 random draws. With hundreds of generators tested, that capped the BH-corrected q near 0.11 for a single hit whatever the data, and made the catalytic test look null. Now the null distribution is exact: under either null, each instance's annotated count takes one value per window position (or shift) with equal probability, so the distribution of the total is the convolution of the per-instance distributions. Exact values agree with a 20,000-draw permutation run (tested).</p>
+<p><strong>Guards around the test:</strong></p>
+<ul>
+<li><em>Vacuity:</em> a part that fills most of its chain leaves no room for a random window, so the null equals the observation. Such generators are skipped (<code>min_freedom</code>) rather than reported as "no enrichment".</li>
+<li><em>Independent filtering:</em> optionally test only generators with enough instances in annotated chains (<code>min_annotated_chains</code>). See <a class="xref" href="../api/fgsd.enrich.html#enrichment"><code>enrichment</code></a>.</li>
+<li><em>Generic parts:</em> runners flag generators that are mostly bare helix or strand (<a class="xref" href="../api/fgsd.structure.html#ss_class"><code>ss_class</code></a>) and report them separately.</li>
+</ul></div>
+<p class="muted">Imports from the package: <code>.annotate</code>, <code>.decompose</code>, <code>.structure</code></p>
+<nav class="toc"><a href="#Enrichment"><code>Enrichment</code></a> <a href="#bh"><code>bh</code></a> <a href="#_convolve_all"><code>_convolve_all</code></a> <a href="#_pmf"><code>_pmf</code></a> <a href="#_window_pmf"><code>_window_pmf</code></a> <a href="#_shift_pmf"><code>_shift_pmf</code></a> <a href="#_tail"><code>_tail</code></a> <a href="#_instances"><code>_instances</code></a> <a href="#enrichment"><code>enrichment</code></a> <a href="#concentration"><code>concentration</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Does the decomposition put functional residues in particular generators?</p><p>For each generator g, the observed statistic is the density of annotated residues inside its instances: (annotated residues in instances of g) / (residues in instances of g).</p><p>Two independent null models, both preserving what the question should control for:</p><pre class="docstring">* &quot;window&quot;  - replace each instance by a random segment of the *same length* in the *same
+  chain*. Controls for segment length, chain length and how many annotated residues each
+  chain has. This is the null the enrichment claim needs.
+* &quot;shift&quot;   - keep the segments, circularly shift each chain&#x27;s annotation mask. Controls
+  for the fact that annotated residues are themselves clustered in sequence.</pre><p>p-values are one-sided (enrichment) and corrected across generators with Benjamini-Hochberg. By default they are *exact*: under either null each instance&#x27;s annotated count takes one value per window position (or per shift) with equal probability, so the null distribution of the total is the convolution of those per-instance distributions. That removes the floor of a permutation test (with N draws and m tests, BH can never go below about m/N). The permutation version is kept (method=&quot;perm&quot;) as a cross-check.</p></div>
+
+
+<section><h2>Classes</h2><article class="sym cls" id="Enrichment">
+<h3><a href="#Enrichment">Enrichment</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:33</span></div>
+<pre class="sig"><code>class Enrichment</code></pre>
+<div class="note">One row of the enrichment table: one generator, its observed density, the null expectation, and p/q values.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>generator</code></td><td><code>int</code></td><td></td><td>Generator id.</td></tr><tr><td><code>n_instances</code></td><td><code>int</code></td><td></td><td>Instances tested (segments in annotated-or-not chains present in <code>sites</code>).</td></tr><tr><td><code>n_chains</code></td><td><code>int</code></td><td></td><td>Distinct chains those instances come from.</td></tr><tr><td><code>mean_len</code></td><td><code>float</code></td><td></td><td>Mean instance length in residues.</td></tr><tr><td><code>total_res</code></td><td><code>int</code></td><td></td><td>Total residues across instances: the denominator of the density.</td></tr><tr><td><code>n_annotated</code></td><td><code>int</code></td><td></td><td>Annotated residues across instances: the numerator.</td></tr><tr><td><code>density</code></td><td><code>float</code></td><td></td><td><code>n_annotated / total_res</code>.</td></tr><tr><td><code>null_density</code></td><td><code>float</code></td><td></td><td>Expected density under the window null (exact mean, or mean of draws with <code>method="perm"</code>).</td></tr><tr><td><code>enrichment</code></td><td><code>float</code></td><td></td><td>Fold enrichment: <code>density / null_density</code>.</td></tr><tr><td><code>p_window</code></td><td><code>float</code></td><td></td><td>One-sided p-value under the window null.</td></tr><tr><td><code>p_shift</code></td><td><code>float</code></td><td></td><td>One-sided p-value under the shift null.</td></tr><tr><td><code>q_window</code></td><td><code>float</code></td><td><code>float(&#x27;nan&#x27;)</code></td><td>Benjamini–Hochberg adjusted <code>p_window</code> across all generators tested in the same call.</td></tr><tr><td><code>label</code></td><td><code>str</code></td><td><code>&#x27;&#x27;</code></td><td>Free-text label from the runner, e.g. dominant families, prefixed <code>GENERIC-helix</code> / <code>GENERIC-strand</code> for generic parts.</td></tr><tr><td><code>captured</code></td><td><code>float</code></td><td><code>0.0</code></td><td><span class="muted">source comment: share of all annotated residues in the set that this generator holds</span></td></tr><tr><td><code>freedom</code></td><td><code>float</code></td><td><code>0.0</code></td><td><span class="muted">source comment: mean (chain_len - seg_len)/chain_len: positional room the null had</span></td></tr><tr><td><code>meta</code></td><td><code>dict</code></td><td><code>field(default_factory=dict)</code></td><td>Spare dictionary for runner-specific extras (unused by the package).</td></tr></tbody></table></div>
+
+
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="bh">
+<h3><a href="#bh">bh</a></h3>
+<div class="meta"><span>src/fgsd/enrich.py:52</span></div>
+<pre class="sig"><code>bh(p: np.ndarray) -&gt; np.ndarray</code></pre>
+<div class="note">Benjamini–Hochberg adjusted p-values (monotone, capped at 1). Controls the expected fraction of false discoveries among the generators called significant.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>p</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Raw p-values.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Benjamini-Hochberg adjusted p-values.</p></div>
+</article><article class="sym" id="_convolve_all">
+<h3><a href="#_convolve_all">_convolve_all</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:68</span></div>
+<pre class="sig"><code>_convolve_all(pmfs: list[np.ndarray]) -&gt; np.ndarray</code></pre>
+<div class="note">Distribution of a sum of independent counts, by pairwise (tree) convolution, using FFT when both arrays are long. Tiny negative values from FFT round-off are clipped and each intermediate is renormalised. Tree order keeps the work close to linear in the final support size.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pmfs</code></td><td><code>list[np.ndarray]</code></td><td><span class=muted>required</span></td><td>Per-instance probability mass functions; index k = probability of count k.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Distribution of a sum of independent counts, by pairwise (tree) convolution.</p></div>
+</article><article class="sym" id="_pmf">
+<h3><a href="#_pmf">_pmf</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:87</span></div>
+<pre class="sig"><code>_pmf(counts: np.ndarray) -&gt; np.ndarray</code></pre>
+<div class="note">Empirical probability mass function of integer counts, all positions equally likely.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>counts</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Integer counts, one per possible window position or shift.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_window_pmf">
+<h3><a href="#_window_pmf">_window_pmf</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:91</span></div>
+<pre class="sig"><code>_window_pmf(cum: np.ndarray, L: int, w: int) -&gt; np.ndarray</code></pre>
+<div class="note">Window null for one instance: the annotated count in every same-length window of the chain, from a prefix sum. Each position is equally likely.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cum</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Prefix sum of the chain's annotation mask (length L + 1).</td></tr><tr><td><code>L</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Chain length.</td></tr><tr><td><code>w</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Instance length.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_shift_pmf">
+<h3><a href="#_shift_pmf">_shift_pmf</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:96</span></div>
+<pre class="sig"><code>_shift_pmf(a: np.ndarray, w: int) -&gt; np.ndarray</code></pre>
+<div class="note">Shift null for one instance: the annotated count in the instance's window for every circular shift of the mask, which is the count in every circular window of length <code>w</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>a</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>The chain's annotation mask.</td></tr><tr><td><code>w</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Instance length.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_tail">
+<h3><a href="#_tail">_tail</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:103</span></div>
+<pre class="sig"><code>_tail(pmf: np.ndarray, k: int) -&gt; float</code></pre>
+<div class="note">Upper-tail probability P(X ≥ k) of a pmf.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pmf</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Probability mass function.</td></tr><tr><td><code>k</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Observed count.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_instances">
+<h3><a href="#_instances">_instances</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/enrich.py:107</span></div>
+<pre class="sig"><code>_instances(dec: Decomposition, g: int) -&gt; list[tuple[str, int, int]]</code></pre>
+<div class="note">A generator's instances as <code>(chain name, start, end)</code>.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition.</td></tr><tr><td><code>g</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Generator id.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="enrichment">
+<h3><a href="#enrichment">enrichment</a></h3>
+<div class="meta"><span>src/fgsd/enrich.py:112</span></div>
+<pre class="sig"><code>enrichment(
+    chains: list[Chain],
+    dec: Decomposition,
+    sites: dict[str, Sites],
+    kind: str = &#x27;catalytic&#x27;,
+    n_null: int = 2000,
+    min_instances: int = 3,
+    min_chains: int = 3,
+    seed: int = 0,
+    labels: dict[int, str] | None = None,
+    min_freedom: float = 0.2,
+    method: str = &#x27;exact&#x27;,
+    min_annotated_chains: int = 0
+) -&gt; list[Enrichment]</code></pre>
+<div class="note"><p>Test every eligible generator and return rows sorted by q-value (then fold enrichment). A generator is tested if it has at least <code>min_instances</code> instances in at least <code>min_chains</code> chains, enough positional freedom, and (optionally) enough instances in annotated chains.</p>
+<p>Chains with no annotation contribute a point mass at zero, so they're skipped in the convolution. That keeps the exact test fast even for generators with thousands of instances.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains in the decomposition.</td></tr><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition to test.</td></tr><tr><td><code>sites</code></td><td><code>dict[str, Sites]</code></td><td><span class=muted>required</span></td><td><code>{chain name: Sites}</code>; chains missing from it are ignored.</td></tr><tr><td><code>kind</code></td><td><code>str</code></td><td><code>&#x27;catalytic&#x27;</code></td><td><code>"catalytic"</code> or <code>"binding"</code>: which mask to test.</td></tr><tr><td><code>n_null</code></td><td><code>int</code></td><td><code>2000</code></td><td>Number of random draws, used only with <code>method="perm"</code>.</td></tr><tr><td><code>min_instances</code></td><td><code>int</code></td><td><code>3</code></td><td>Fewest instances a generator needs to be tested.</td></tr><tr><td><code>min_chains</code></td><td><code>int</code></td><td><code>3</code></td><td>Fewest distinct chains a generator needs to be tested.</td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td><code>0</code></td><td>Random seed for <code>method="perm"</code>.</td></tr><tr><td><code>labels</code></td><td><code>dict[int, str] | None</code></td><td><code>None</code></td><td>Optional <code>{generator: label}</code> copied into the rows.</td></tr><tr><td><code>min_freedom</code></td><td><code>float</code></td><td><code>0.2</code></td><td>Minimum mean <code>(chain length − instance length) / chain length</code>. Below it the window null has no room and the test would be vacuous.</td></tr><tr><td><code>method</code></td><td><code>str</code></td><td><code>&#x27;exact&#x27;</code></td><td><code>"exact"</code> (default) or <code>"perm"</code> (random draws, kept as a cross-check and for reproducing the old capped behaviour).</td></tr><tr><td><code>min_annotated_chains</code></td><td><code>int</code></td><td><code>0</code></td><td><p><strong>Independent filtering</strong> (Bourgon et al. 2010): test only generators with at least this many instances in chains carrying <em>any</em> annotation. 0 disables it.</p>
+<p>Valid because the filter looks only at which chains a generator occupies, never at where annotated residues fall within them. Under either null that is independent of the p-value, so BH still controls false discoveries; it just removes tests that couldn't succeed. At whole-PDB scale it raised catalytic hits from 0/2/1 to 2/5/10 across the three levels.</p></td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Generators whose instances leave less than `min_freedom` of the chain free are dropped: a segment that fills its chain makes the window null identical to the observation, so the test would be vacuous rather than negative.</p><p>`min_annotated_chains` is an independent filter (Bourgon et al. 2010): only generators with at least this many instances in chains carrying *any* annotation are tested. The filter depends only on which chains a generator occupies, not on where annotated residues fall within them, so under either null it is independent of the p-value and BH remains valid; it removes tests that could never reach significance.</p></div>
+</article><article class="sym" id="concentration">
+<h3><a href="#concentration">concentration</a></h3>
+<div class="meta"><span>src/fgsd/enrich.py:198</span></div>
+<pre class="sig"><code>concentration(
+    chains: list[Chain],
+    dec: Decomposition,
+    sites: dict[str, Sites],
+    kind: str = &#x27;catalytic&#x27;
+) -&gt; dict</code></pre>
+<div class="note">How concentrated annotated residues are across generators: generators are sorted by how many annotated residues they hold, and the cumulative share of annotations is reported against the cumulative share of all residues. Returns totals and the first 40 points of that curve.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains.</td></tr><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition.</td></tr><tr><td><code>sites</code></td><td><code>dict[str, Sites]</code></td><td><span class=muted>required</span></td><td><code>{chain name: Sites}</code>.</td></tr><tr><td><code>kind</code></td><td><code>str</code></td><td><code>&#x27;catalytic&#x27;</code></td><td><code>"catalytic"</code> or <code>"binding"</code>.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>How concentrated are annotated residues across generators?</p><p>Reports the share of annotated residues held by the most enriched generators, and the share of all residues those generators occupy - a decomposition that merely cut the chains into big pieces would capture annotations in proportion to size.</p></div>
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

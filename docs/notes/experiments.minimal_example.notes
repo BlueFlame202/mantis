@@ -1,0 +1,9 @@
+@@ module
+<p>A complete experiment using only the core library: six chains (Src, Grb2, isolated SH3 and SH2, PKA, lysozyme), all-pairs subtraction, decomposition at λ = 20, and a ligand-binding enrichment test. Runs in a couple of seconds; the natural starting point for writing new experiments. Its output is explained in [[library|the library guide]].</p>
+<p>It also demonstrates two rules: the work lives in <code>main()</code> behind a <code>__main__</code> guard (process pools re-import the script), and λ is scaled to the number of partners (250, the pilot's value, finds nothing with six chains).</p>
+
+@@ CHAINS
+The six chains, <code>PDB.author_chain → label</code>.
+
+@@ main
+Run the experiment: load, subtract, decompose, print words, test enrichment.

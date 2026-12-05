@@ -1,0 +1,3 @@
+@@ module
+<p><strong>Is there a cheap Foldseek score that predicts a real rigid match?</strong> Labels 4000 random pairs from an exhaustive Foldseek search by running subtraction on them, then computes how well each Foldseek score separates the two groups (ROC AUC), and how many pairs must be kept to reach 90% and 95% recall.</p>
+<p>Answer: no. The best scores reach AUC ≈ 0.86, and 90% recall needs about 60% of all pairs. Needs <code>data/work_stage_b/full/ex_hits_full.tsv</code> from the exhaustive search (see the data README).</p>

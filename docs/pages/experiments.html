@@ -1,0 +1,245 @@
+<div class="eyebrow">Experiments</div>
+<h1>Experiments</h1>
+<p class="lede">What each experiment tests, how to run it, what it writes, and how to read its output. The pilot is documented in full: it's the experiment to run first, and the one where every number can be checked against a known answer.</p>
+<nav class="toc"><a href="#overview">Overview</a> <a href="#pilot">Pilot</a> <a href="#pilot-set">Pilot: the chains</a> <a href="#pilot-run">Pilot: running it</a> <a href="#pilot-read">Pilot: reading the output</a> <a href="#pilot-results">Pilot: results</a> <a href="#pilot-vary">Pilot: variations</a> <a href="#pymol">PyMOL viewer</a> <a href="#stageb">Stage B</a> <a href="#stagec">Whole PDB</a> <a href="#diagnostics">Diagnostic scripts</a> <a href="#repro">Caching &amp; reproducibility</a></nav>
+
+<section id="overview">
+<h2>Overview</h2>
+<div class="scroll"><table class="args">
+<thead><tr><th>Experiment</th><th>Question</th><th>Size</th><th>Runner</th><th>Time (24 cores)</th></tr></thead>
+<tbody>
+<tr><td>Pilot</td><td>Does the method recover known domains?</td><td>26 chains, 325 pairs</td><td>[[experiments.pilot.run]]</td><td>~1 min</td></tr>
+<tr><td>Pilot sweep</td><td>Do results depend on the untested thresholds?</td><td>24 settings</td><td>[[experiments.pilot.sweep]]</td><td>~10 min</td></tr>
+<tr><td>Stage B</td><td>Do small parts hold catalytic and binding residues?</td><td>1758 chains, 5 families</td><td>[[experiments.stage_b.run]]</td><td>~1 h from scratch; 5 min from cached matches</td></tr>
+<tr><td>Stage B sweep</td><td>Robustness of the functional result</td><td>6 settings</td><td>[[experiments.stage_b.sweep]]</td><td>~1.5 h</td></tr>
+<tr><td>Whole PDB</td><td>Does it scale, and do the motifs reappear?</td><td>32,681 chains</td><td>[[experiments.whole_pdb.run]]</td><td>6.9 h; <code>--sample 2000</code> ≈ 8 min</td></tr>
+<tr><td>Part 2: hinges</td><td>Is backbone geometry more variable at domain boundaries?</td><td>7 proteins</td><td>[[experiments.hinges.run]]</td><td>minutes (downloads ~1200 structures once)</td></tr>
+<tr><td>Part 2: domain dynamics</td><td>Do rigid-block elastic networks point toward the other observed state?</td><td>5 proteins</td><td>[[experiments.domain_dynamics.run]]</td><td>~16 s</td></tr>
+<tr><td>Part 2: hinge scan</td><td>Is the other state a minimum of a physical energy? (all-atom, zero temperature)</td><td>4 proteins, ~200 arrangements each, two starts</td><td>[[experiments.hinge_scan.run]]</td><td>~3 h</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="pilot">
+<h2>Pilot</h2>
+<div class="prose">
+<p><strong>Purpose.</strong> Test the whole idea where the right answer is known. Modular signalling proteins are built from a few well-characterised domains (SH3, SH2, and a two-lobed protein kinase) combined in different orders. If subtraction and refinement can't recover those domains as generators, and each protein's domain order as its word, nothing larger is worth running.</p>
+<p><strong>What counts as success.</strong> Shared generators that are pure (each lies within one CATH domain type), words that match known domain architecture, unrelated controls left as private generators, and agreement with CATH clearly above random cuts with the same number of segments.</p>
+<p><strong>What it can't show.</strong> Anything about function, or about diverse proteins. That's Stage B's job.</p>
+</div>
+</section>
+
+<section id="pilot-set">
+<h3>The chains</h3>
+<p class="prose">Defined in [[experiments.pilot.chains.PILOT]]. Chosen so every domain appears both alone and in combination, which is what lets subtraction separate them.</p>
+<div class="scroll"><table class="args">
+<thead><tr><th>Group</th><th>Chains</th><th>Why included</th><th>Expected word</th></tr></thead>
+<tbody>
+<tr><td>SH3 · SH2 · kinase</td><td>Src 2SRC, 1FMK, 1Y57, 2PTK (chicken); Hck 1QCF, 1AD5; Abl 1OPK</td><td>All three domains in one chain; several near-identical copies test consistency</td><td><span class="sw c-sh3"></span>SH3 · <span class="sw c-sh2"></span>SH2 · <span class="sw c-n"></span>N · <span class="sw c-c"></span>C</td></tr>
+<tr><td>SH3 · SH2 (· SH3)</td><td>Grb2 1GRI; Lck 1LCK; Abl 2ABL</td><td>Domains in a different order and without the kinase; Grb2 has two SH3s</td><td>SH3 · SH2 · SH3 (Grb2), SH3 · SH2</td></tr>
+<tr><td>SH3 alone</td><td>Fyn 1SHF, Crk 1CKA, Abl 1ABO</td><td>Isolated domain, so its boundaries are unambiguous</td><td>SH3</td></tr>
+<tr><td>SH2 alone</td><td>Src 1SHA, Lck 1LKK, Grb2 1JYR</td><td>Isolated domain</td><td>SH2</td></tr>
+<tr><td>Kinase alone</td><td>PKA 1ATP, EGFR 1M17, InsR 1IR3, CDK2 1HCK, Lck 3LCK, Abl 1IEP, Btk 1K2P</td><td>Kinases from several families, active and inactive. Tests whether the two lobes separate across hinge motions</td><td>N · C</td></tr>
+<tr><td>Controls</td><td>T4 lysozyme 2LZM, ubiquitin 1UBQ, TIM barrel 1TIM</td><td>Unrelated folds: should share nothing</td><td>one private generator each</td></tr>
+</tbody></table></div>
+<p class="muted">Ground truth: CATH domain boundaries per chain from RCSB (<code>data/annotations.json</code>, via [[fgsd.rcsb.fetch_annotations]]). CATH splits kinases into an N-lobe ("Phosphorylase Kinase; domain 1") and a C-lobe ("Transferase(Phosphotransferase) domain 1").</p>
+</section>
+
+<section id="pilot-run">
+<h3>Running it</h3>
+<pre><code>micromamba run -n fgsd python -m experiments.pilot.chains                  # structures + CATH annotations (once, ~10 s)
+micromamba run -n fgsd python -m experiments.pilot.run --workers 4  # ~1 min</code></pre>
+<div class="prose"><p>What happens, step by step:</p>
+<ol>
+<li><strong>Load</strong> the 26 chains as residue frames ([[fgsd.structure.load_chain]]).</li>
+<li><strong>Compare every pair</strong> (325) by iterated subtraction ([[fgsd.align.all_pairs]]). The pilot is small enough to skip the prefilter. Matches are cached in <code>results/matches_ca2.0_mm25.pkl</code>.</li>
+<li><strong>Choose λ</strong> by description length over λ = 10…500 ([[fgsd.mdl.select_lambda]]); <code>--lam N</code> fixes it instead.</li>
+<li><strong>Decompose</strong> with centre-verified grouping, then <strong>simplify</strong> ([[fgsd.decompose.decompose]], [[fgsd.decompose.simplify]]).</li>
+<li><strong>Evaluate</strong> against CATH: ARI vs random cuts, boundary precision and recall, generator purity ([[fgsd.evaluate.evaluate]]), and link density ([[experiments.pilot.run.link_density]]).</li>
+<li><strong>Write</strong> <code>results/summary.json</code> and one representative PDB fragment per shared generator in <code>results/generators/</code>.</li>
+</ol></div>
+<div class="scroll"><table class="args">
+<thead><tr><th>Option</th><th>Default</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--lam</code></td><td><code>auto</code></td><td>Resolution; <code>auto</code> = description length</td></tr>
+<tr><td><code>--min-len</code></td><td>15</td><td>Minimum segment length</td></tr>
+<tr><td><code>--cover</code></td><td>0.5</td><td>Link and group-membership coverage</td></tr>
+<tr><td><code>--ca-cut</code>, <code>--min-match</code></td><td>2.0, 25</td><td>Matching tolerance and minimum match size (new cache file)</td></tr>
+<tr><td><code>--cluster</code></td><td><code>coherent</code></td><td>Grouping; <code>components</code> reproduces the old behaviour</td></tr>
+<tr><td><code>--relaxed</code></td><td>off</td><td>Looser second subtraction pass (3 Å / 70°)</td></tr>
+<tr><td><code>--together</code></td><td>0.8</td><td>Co-occurrence threshold in simplify (≥ 1 disables)</td></tr>
+<tr><td><code>--b-pose</code></td><td>60</td><td>Bits per placement in the description length</td></tr>
+<tr><td><code>--workers</code>, <code>--recompute</code></td><td>all cores, off</td><td>Parallelism; ignore the match cache</td></tr>
+</tbody></table></div>
+<p class="muted">Full option list: [[experiments.pilot.run]].</p>
+</section>
+
+<section id="pilot-read">
+<h3>Reading the output</h3>
+<pre><code>MDL over λ (bits, lower is better):
+  λ=250   DL=  47.2k  generators=15  segments=59   &lt;- chosen
+λ=250  chains=26 segments=59 generators=15 (shared=5), residues in shared parts=0.82
+ARI vs CATH: 0.797  random-segmentation baseline: 0.585  p=0.0010
+boundary (±10 res) precision 0.61 recall 0.36 | random 0.06/0.04
+
+shared generators:
+  g0   n=14  len~59    purity=1.00 links=0.87  SH3 Domains
+  g1   n=13  len~102   purity=1.00 links=1.00  SH2 domain
+  ...
+words (chain = product of generators):
+  2SRC.A   Src             ARI=+0.93  g0 · g1 · g3 · g2
+  1GRI.A   Grb2            ARI=+0.60  g0 · g1 · g0</code></pre>
+<dl class="term">
+<dt>MDL table</dt><dd>Description length per λ; the minimum is used. Flat curves mean no single best resolution.</dd>
+<dt>shared / generators</dt><dd>Generators with instances in ≥ 2 chains vs all, including private leftovers.</dd>
+<dt>residues in shared parts</dt><dd>Share of all residues covered by shared generators.</dd>
+<dt>ARI vs random</dt><dd>Mean per-chain agreement with CATH, and the mean for random cuts with the same number of segments; <code>p</code> = how often random reaches ours (1000 draws).</dd>
+<dt>boundary</dt><dd>Share of our cuts within ±10 residues of a CATH boundary (precision), and of CATH boundaries we hit (recall).</dd>
+<dt><code>n</code>, <code>len~</code></dt><dd>Instances of the generator and their mean length.</dd>
+<dt><code>purity</code></dt><dd>Share of instances whose majority CATH domain is the generator's most common one.</dd>
+<dt><code>links</code></dt><dd>Share of member pairs joined by a direct rigid match. Low values warn of chaining.</dd>
+<dt>words</dt><dd>Each chain as its generators in N→C order. Generator ids are only meaningful within one run.</dd>
+</dl>
+</section>
+
+<section id="pilot-results">
+<h3>Results</h3>
+<p class="prose">At λ = 250, chosen by description length (47.2k bits; λ = 350 gives 47.4k). ARI 0.80 against 0.59 for random cuts (p = 0.001); boundary precision 0.61 against 0.06 random.</p>
+<div class="scroll"><table class="args">
+<thead><tr><th>Generator</th><th class="num">Instances</th><th class="num">Mean length</th><th>CATH domain</th><th class="num">Purity</th><th class="num">Link density</th></tr></thead>
+<tbody>
+<tr><td><span class="sw c-sh3"></span>g0</td><td class="num">14</td><td class="num">59</td><td>SH3</td><td class="num">1.00</td><td class="num">0.87</td></tr>
+<tr><td><span class="sw c-sh2"></span>g1</td><td class="num">13</td><td class="num">102</td><td>SH2</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+<tr><td><span class="sw c-n"></span>g3</td><td class="num">7</td><td class="num">74</td><td>Kinase N-lobe (Src family, Lck)</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+<tr><td><span class="sw c-n"></span>g4</td><td class="num">3</td><td class="num">70</td><td>Kinase N-lobe (EGFR, InsR, Abl)</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+<tr><td><span class="sw c-c"></span>g2</td><td class="num">12</td><td class="num">214</td><td>Kinase C-lobe</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="args">
+<thead><tr><th>Chain</th><th>Word</th><th class="num">ARI</th><th>Matches expectation?</th></tr></thead>
+<tbody>
+<tr><td>Src ×4, Hck ×2</td><td>SH3 · SH2 · N(g3) · C</td><td class="num">0.78–0.97</td><td>yes</td></tr>
+<tr><td>Abl 1OPK</td><td>SH3 · SH2 · C</td><td class="num">0.56</td><td>partly: the N-lobe isn't split off; it's inside the C-lobe segment</td></tr>
+<tr><td>Grb2</td><td>SH3 · SH2 · SH3</td><td class="num">0.60</td><td>yes (both SH3s are the same generator)</td></tr>
+<tr><td>Lck, Abl (SH3-SH2)</td><td>SH3 · SH2</td><td class="num">0.95</td><td>yes</td></tr>
+<tr><td>SH3 ×3, SH2 ×3</td><td>SH3 / SH2</td><td class="num">1.00</td><td>yes</td></tr>
+<tr><td>Lck kinase; EGFR, InsR, Abl kinase</td><td>N(g3) · C; N(g4) · C</td><td class="num">0.56–0.66</td><td>yes</td></tr>
+<tr><td>PKA, CDK2, Btk</td><td>private pieces (Btk: private N · shared C)</td><td class="num">0.14–0.60</td><td>no: see below</td></tr>
+<tr><td>Lysozyme, ubiquitin, TIM barrel</td><td>one private generator each</td><td class="num">1.00</td><td>yes</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p><strong>Where it falls short, and why.</strong></p>
+<ul>
+<li><strong>PKA and CDK2 come out private, and so does Btk's N-lobe.</strong> PKA is from a different kinase branch, and CDK2 (1HCK) is inactive with its PSTAIRE helix displaced. Their N-lobes don't superpose on the others within 2 Å / 45°. A looser second pass doesn't rescue them. The tolerance is picking up conformational state, which is informative, but it costs recall.</li>
+<li><strong>The N-lobe splits into two generators by subfamily</strong> (g3 for Src-family and Lck; g4 for EGFR, InsR and Abl), because centre-verified grouping requires direct superposition on one centre. Plain connected components joined them into one at the risk of chaining. The finer split is the price of the safer rule.</li>
+<li><strong>Boundary recall is modest (0.36)</strong> at domain resolution: short linkers between SH3 and SH2 get absorbed into neighbouring segments.</li>
+</ul>
+</div>
+</section>
+
+<section id="pilot-vary">
+<h3>Variations worth running</h3>
+<div class="scroll"><table class="args">
+<thead><tr><th>Command</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td><code>--lam 20</code></td><td>Sub-domain rigid pieces instead of domains: 76 generators (21 shared), ARI 0.50 against 0.45 random</td></tr>
+<tr><td><code>--lam 120</code></td><td>The level the older grouping picked: the kinase C-lobe breaks into sub-pieces (149, 93 and 20 residues) and SH2 sheds a small piece; ARI 0.75</td></tr>
+<tr><td><code>--cluster components</code></td><td>The original grouping: description length picks λ = 120 instead of 250, with similar generators and no chaining at 26 chains. That's why the problem only appeared at Stage B</td></tr>
+<tr><td><code>--ca-cut 3.0</code></td><td>Looser matching: the two kinase lobes merge into one 250-residue part (Src = SH3 · SH2 · kinase) and ARI drops to 0.69</td></tr>
+<tr><td><code>--relaxed</code></td><td>Strict pass plus a 3 Å / 70° second pass. With centre-verified grouping it changes little at λ = 250 (the N-lobe group gains one member, and one mixed two-instance piece appears). With the old grouping it merged the lobes</td></tr>
+<tr><td><code>--together 1</code></td><td>Disables co-occurrence fusion in simplify</td></tr>
+<tr><td><code>python -m experiments.pilot.sweep</code></td><td>All 24 threshold combinations; purity stays 1.00 throughout</td></tr>
+</tbody></table></div>
+<p class="muted">The fragments in <code>results/generators/</code> open in PyMOL or ChimeraX and show each generator's representative.</p>
+</section>
+
+<section id="pymol">
+<h2>Watching subtraction in PyMOL</h2>
+<div class="prose">
+<p>Any pair can be recorded step by step and replayed in PyMOL: US-align's first superposition, each refit, which residue pairs pass or fail and why, each accepted part, and what's left. The recorder ([[fgsd.viz.trace]]) runs where fgsd runs. The viewer ([[viewer.fgsd_pymol]]) needs only PyMOL, so it works in Incentive PyMOL too.</p>
+</div>
+<pre><code># 1. record a pair (fgsd environment)
+micromamba run -n fgsd python -m fgsd.viz.trace 2SRC.A 1GRI.A          # → traces/2SRCA_1GRIA/
+
+# 2. in PyMOL (any version)
+run pymol/fgsd_pymol.py
+fgsd_load traces/2SRCA_1GRIA
+fgsd_next        # or PgDn; fgsd_prev / PgUp goes back; fgsd_scenes lists all steps
+fgsd_refine 1    # animate pass 1's refinement
+fgsd_go result
+
+# live mode: PyMOL inside the optional fgsd-viz environment computes new pairs itself
+micromamba create -f environment.viz.yml
+micromamba run -n fgsd-viz pip install --no-deps --no-build-isolation -e .
+micromamba run -n fgsd-viz pymol          # then: run pymol/fgsd_pymol.py ; fgsd_trace 1LCK.A, 2ABL.A
+
+# figures without a window (also a smoke test)
+micromamba run -n fgsd-viz pymol -cq pymol/render_trace.py -- traces/2SRCA_1GRIA figures</code></pre>
+<div class="grid2">
+<figure class="card" style="margin:0"><img src="assets/viz/src_grb2_p1_refined.png" alt="Pass 1 refined: Src superposed on Grb2, green lines on the SH2 domain where residues coincide, red lines elsewhere"><figcaption class="muted">Pass 1 · refined. Src (sand) superposed on Grb2 (grey). Green: 68 coinciding pairs on the SH2 domains; red: aligned pairs that are too far apart.</figcaption></figure>
+<figure class="card" style="margin:0"><img src="assets/viz/src_grb2_p2_matched.png" alt="Pass 2 matched: SH3 domains coloured orange on both chains, the SH2 from pass 1 shown as a thin pale ribbon"><figcaption class="muted">Pass 2 · matched. After realigning what was left, the SH3 domains (orange) form part 2; the subtracted SH2 is a thin pale ribbon.</figcaption></figure>
+<figure class="card" style="margin:0"><img src="assets/viz/src_grb2_result.png" alt="Result: Grb2 left and Src right, SH2 blue and SH3 orange on both, Grb2's second SH3 grey, Src's kinase sand"><figcaption class="muted">Result. Grb2 (left) and Src (right): SH2 and SH3 are shared; Grb2's second SH3 is B∖A, Src's kinase is A∖B.</figcaption></figure>
+</div>
+<div class="scroll"><table class="args">
+<thead><tr><th>Step</th><th>Shows</th></tr></thead>
+<tbody>
+<tr><td><code>pK_1_align</code></td><td>US-align's superposition of the residues still left; a line per aligned pair, coloured by verdict: green coincide (CA &lt; 2 Å and frames &lt; 45°), red too far, pink turned, yellow coincides but in a too-short run</td></tr>
+<tr><td><code>pK_2_refined</code></td><td>The superposition refit on coinciding pairs, with verdicts recomputed</td></tr>
+<tr><td><code>pK_3_matched</code> / <code>pK_3_stop</code></td><td>The accepted part, coloured on both chains, or why the loop stopped. Earlier parts become a thin pale ribbon: subtracted</td></tr>
+<tr><td><code>result</code></td><td>A beside B, coloured by part; A∖B in sand, B∖A in grey</td></tr>
+</tbody></table></div>
+<p class="prose">Pairs worth watching: <code>2SRC.A 1GRI.A</code> (two hinged domains, found one per pass), <code>1LCK.A 2ABL.A</code> (SH3–SH2 against SH3–SH2), <code>1ATP.E 1HCK.A</code> (PKA vs inactive CDK2: why the N-lobe fails), and any kinase pair with <code>--ca-cut 3.0</code> to watch the lobes merge.</p>
+</section>
+
+<section id="stageb">
+<h2>Stage B: five families, 1758 chains</h2>
+<div class="prose">
+<p><strong>Question:</strong> do small reused parts hold catalytic and ligand-binding residues more often than chance? <strong>Set:</strong> TIM barrel, NAD(P) Rossmann, P-loop NTPase and trypsin-like protease (catalytic targets), plus the immunoglobulin fold (control). One chain per 30% cluster plus M-CSA reference chains ([[experiments.stage_b.dataset]]; family choice reproducible with [[experiments.stage_b.family_scan]]).</p>
+</div>
+<pre><code>micromamba run -n fgsd python -m experiments.stage_b.dataset --download                   # list + 311 MB of structures
+micromamba run -n fgsd python -m experiments.stage_b.run --tag mine                 # ~1 h
+micromamba run -n fgsd python -m experiments.stage_b.report --tag mine              # summary
+# from the cached matches (bundle or this machine), ~5 min:
+micromamba run -n fgsd python -m experiments.stage_b.run --tag v2 --lam 60 --levels "[[20,8]]"</code></pre>
+<div class="prose">
+<p><strong>Outputs:</strong> <code>results/stage_b/report_&lt;tag&gt;.json</code> (per-level enrichment tables) and PDB fragments of significant catalytic generators. <strong>Result (tag v2):</strong> 2–8 catalytic and 23–106 binding generators significant per level. The catalytic ones are textbook motifs: trypsin GDSGGP, Walker A, YxxxK, the Old Yellow Enzyme site. Identify any generator with [[experiments.stage_b.inspect_catalytic]].</p>
+<p class="muted">Careful with tags: the cached matches are stored under <code>full</code> and <code>v2</code>. Running <code>--tag full</code> with a fixed λ overwrites the older <code>report_full.json</code>.</p>
+</div>
+</section>
+
+<section id="stagec">
+<h2>Whole PDB</h2>
+<pre><code>micromamba run -n fgsd python -m experiments.whole_pdb.run --sample 2000 --seed 1   # dry run, ~8 min, ~700 MB download
+micromamba run -n fgsd python -m experiments.whole_pdb.run --tag full               # 6.9 h, 11 GB download, ~9 GB RAM</code></pre>
+<div class="prose">
+<p>Same method on 32,681 representatives ([[experiments.whole_pdb]]). <strong>Outputs</strong> in <code>results/stage_c/&lt;tag&gt;/</code>: <code>summary.json</code> (per-level results and per-step timings), <code>decomposition_*.pkl</code>, <code>matches/*.parquet</code>. <strong>Result:</strong> 2/5/10 catalytic and 149/280/461 binding generators significant (with independent filtering), new motifs from families outside Stage B, and Walker A, YxxxK and glycine-rich loops reappearing. Explore with [[experiments.whole_pdb.motif_scan]] and [[experiments.whole_pdb.inspect_catalytic]].</p>
+</div>
+</section>
+
+<section id="diagnostics">
+<h2>Diagnostic scripts</h2>
+<p class="prose">Each one answered a specific question during development; the result is recorded on its page.</p>
+<div class="scroll"><table class="args">
+<thead><tr><th>Script</th><th>Question it answered</th></tr></thead>
+<tbody>
+<tr><td>[[experiments.stage_b.diagnostics.diag_giant]]</td><td>Is the giant generator a real shared motif or chaining? (Both: 44% real, the rest chained.)</td></tr>
+<tr><td>[[experiments.stage_b.diagnostics.check_grouping]]</td><td>Does centre-verified grouping fix family mixing at every λ?</td></tr>
+<tr><td>[[experiments.stage_b.diagnostics.ss_of_generators]]</td><td>What are the remaining cross-family groups? (Bare helices and strands.)</td></tr>
+<tr><td>[[experiments.stage_b.diagnostics.prefilter_recall]]</td><td>How many real shared parts does Foldseek's default search drop? (39% of rejected within-family pairs have one.)</td></tr>
+<tr><td>[[experiments.stage_b.diagnostics.prefilter_lost]]</td><td>What are they? (Small, strand-rich.)</td></tr>
+<tr><td>[[experiments.stage_b.diagnostics.prefilter_rule]]</td><td>Can a Foldseek score predict them cheaply? (No.)</td></tr>
+<tr><td>[[experiments.pilot.sweep]], [[experiments.stage_b.sweep]]</td><td>Do results depend on untested thresholds? (No, within tested ranges.)</td></tr>
+<tr><td>[[experiments.stage_b.inspect_catalytic]], [[experiments.whole_pdb.inspect_catalytic]], [[experiments.whole_pdb.motif_scan]]</td><td>What are the significant generators, and do known motifs reappear?</td></tr>
+<tr><td>[[experiments.stage_b.family_scan]]</td><td>Which families to use in Stage B (reproduces <code>data/family_scan.json</code>).</td></tr>
+<tr><td><code>scripts/bundle.sh</code></td><td>Pack code and results for another machine (shell script; see the full report §8).</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="repro">
+<h2>Caching &amp; reproducibility</h2>
+<ul class="prose">
+<li><strong>Matches are the expensive part</strong> and are cached: pilot by tolerance (<code>results/matches_ca*_mm*.pkl</code>), Stage B by tag, whole PDB as Parquet shards per tag. Decomposition and test settings can change freely without recomputing them.</li>
+<li><strong>Use a new tag or folder whenever the chain set changes.</strong> Several caches are keyed by position or folder, not content: Foldseek databases, store shards, subtraction shards.</li>
+<li><strong>Generator ids are per run.</strong> Compare runs by content (instances, families, motifs), not by id.</li>
+<li><strong>External data drifts.</strong> RCSB clusters and annotations update weekly; the family scan rerun differed by ±1 in three cluster counts after a week. The committed JSON files are the snapshots results were computed from.</li>
+<li><strong>Exact versions</strong> are pinned in <code>environment.lock.yml</code>.</li>
+</ul>
+</section>

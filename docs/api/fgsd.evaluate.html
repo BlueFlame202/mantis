@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.evaluate · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html" class="here"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/evaluate.py · 102 lines</div>
+<h1><code>fgsd.evaluate</code></h1>
+<div class="note lead"><p>Agreement between a decomposition and CATH domain boundaries, against random baselines. Used on the pilot, where CATH is the known answer. It's an <em>evaluation</em> only: no parameter is chosen from it, except where explicitly noted in the decision log.</p>
+<p>Three views:</p>
+<ul>
+<li><strong>Adjusted Rand index (ARI)</strong> between our per-residue segment labels and CATH domain labels. 1 = identical partition, 0 = chance.</li>
+<li><strong>Boundary precision and recall</strong>: a cut counts if it's within ±10 residues of a CATH boundary.</li>
+<li><strong>Purity</strong> of each shared generator: the share of its instances whose majority CATH domain name is the generator's most common one.</li>
+</ul>
+<p>Random baselines use the same number of segments per chain, so a method can't score well just by cutting more or less often.</p></div>
+<p class="muted">Imports from the package: <code>.decompose</code>, <code>.structure</code></p>
+<nav class="toc"><a href="#cath_labels"><code>cath_labels</code></a> <a href="#cath_names"><code>cath_names</code></a> <a href="#_boundaries"><code>_boundaries</code></a> <a href="#boundary_f1"><code>boundary_f1</code></a> <a href="#random_segmentation"><code>random_segmentation</code></a> <a href="#evaluate"><code>evaluate</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Compare a decomposition with CATH domain annotations, against random baselines.</p></div>
+
+
+
+<section><h2>Functions</h2><article class="sym" id="cath_labels">
+<h3><a href="#cath_labels">cath_labels</a></h3>
+<div class="meta"><span>src/fgsd/evaluate.py:13</span></div>
+<pre class="sig"><code>cath_labels(chain: Chain, ann: list[tuple[str, int, int]]) -&gt; np.ndarray</code></pre>
+<div class="note">Per-residue CATH domain index for a chain (−1 where unannotated), using label numbering. Pieces of a discontinuous domain that share a name get the same index.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain (uses <code>seq_ids</code>).</td></tr><tr><td><code>ann</code></td><td><code>list[tuple[str, int, int]]</code></td><td><span class=muted>required</span></td><td>CATH features for this chain: <code>[(name, begin, end), …]</code> in label numbering.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Per-residue CATH domain index (-1 = unannotated). Discontinuous pieces with the same name and that are listed as separate features stay separate domains, except that pieces with identical names are merged (CATH lists discontinuous domains this way).</p></div>
+</article><article class="sym" id="cath_names">
+<h3><a href="#cath_names">cath_names</a></h3>
+<div class="meta"><span>src/fgsd/evaluate.py:24</span></div>
+<pre class="sig"><code>cath_names(chain: Chain, ann) -&gt; np.ndarray</code></pre>
+<div class="note">Per-residue CATH domain name (empty string where unannotated).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chain</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Chain.</td></tr><tr><td><code>ann</code></td><td><code></code></td><td><span class=muted>required</span></td><td>CATH features for this chain.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_boundaries">
+<h3><a href="#_boundaries">_boundaries</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/evaluate.py:31</span></div>
+<pre class="sig"><code>_boundaries(lab: np.ndarray) -&gt; np.ndarray</code></pre>
+<div class="note">Positions where a label array changes value.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>lab</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Per-residue labels.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="boundary_f1">
+<h3><a href="#boundary_f1">boundary_f1</a></h3>
+<div class="meta"><span>src/fgsd/evaluate.py:35</span></div>
+<pre class="sig"><code>boundary_f1(pred: np.ndarray, true: np.ndarray, tol: int = 10) -&gt; tuple[int, int, int]</code></pre>
+<div class="note">Boundary agreement within a tolerance. Returns <code>(predicted cuts near a true cut, predicted cuts, true cuts near a predicted cut, true cuts)</code>; the evaluation sums these over chains to get precision and recall.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pred</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Predicted per-residue labels.</td></tr><tr><td><code>true</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>CATH per-residue labels.</td></tr><tr><td><code>tol</code></td><td><code>int</code></td><td><code>10</code></td><td>Tolerance in residues.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="random_segmentation">
+<h3><a href="#random_segmentation">random_segmentation</a></h3>
+<div class="meta"><span>src/fgsd/evaluate.py:42</span></div>
+<pre class="sig"><code>random_segmentation(L: int, k: int, min_len: int, rng) -&gt; np.ndarray</code></pre>
+<div class="note">Random cut of a chain of length <code>L</code> into <code>k</code> segments, each at least <code>min_len</code> long (uniform over cut positions). The baseline for ARI and boundary scores.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>L</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Chain length.</td></tr><tr><td><code>k</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Number of segments.</td></tr><tr><td><code>min_len</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Minimum segment length.</td></tr><tr><td><code>rng</code></td><td><code></code></td><td><span class=muted>required</span></td><td>NumPy random generator.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="evaluate">
+<h3><a href="#evaluate">evaluate</a></h3>
+<div class="meta"><span>src/fgsd/evaluate.py:51</span></div>
+<pre class="sig"><code>evaluate(
+    chains: list[Chain],
+    dec: Decomposition,
+    ann: dict,
+    min_len: int = 15,
+    n_random: int = 1000,
+    seed: int = 0
+) -&gt; dict</code></pre>
+<div class="note"><p>Score a decomposition against CATH. For each annotated chain: ARI against CATH, the mean ARI of <code>n_random</code> random segmentations with the same segment count, and boundary counts. Aggregates: mean ARI, mean random ARI, a permutation p-value (how often the random mean reaches ours), boundary precision/recall for both, generator purity, and the share of residues in shared generators.</p>
+<p>Returns a dictionary; the runners print it and save it to <code>summary.json</code>.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains.</td></tr><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition.</td></tr><tr><td><code>ann</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>CATH annotations per chain name (from <code>data/annotations.json</code>).</td></tr><tr><td><code>min_len</code></td><td><code>int</code></td><td><code>15</code></td><td>Minimum segment length for the random baselines (match the decomposition's).</td></tr><tr><td><code>n_random</code></td><td><code>int</code></td><td><code>1000</code></td><td>Random segmentations per chain.</td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td><code>0</code></td><td>Random seed.</td></tr></tbody></table></div>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

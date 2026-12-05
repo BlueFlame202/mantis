@@ -1,0 +1,8 @@
+@@ module
+<p>The whole PDB: does the method scale, and do the Stage B motifs reappear? Files:</p>
+<ul>
+<li>[[experiments.whole_pdb.reps]]: the 32,681-chain representative set;</li>
+<li>[[experiments.whole_pdb.run]]: the orchestrator (download → store → prefilter → sharded subtraction → decomposition → enrichment), with <code>--sample N</code> dry runs;</li>
+<li>[[experiments.whole_pdb.motif_scan]], [[experiments.whole_pdb.inspect_catalytic]]: explore the saved decompositions.</li>
+</ul>
+<p>Infrastructure from the core: [[fgsd.store]], [[fgsd.shards]], [[fgsd.rcsb]]. Measured on 24 cores: 6.9 h, 8.4 GB peak.</p>

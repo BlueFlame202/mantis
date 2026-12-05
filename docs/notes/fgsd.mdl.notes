@@ -1,0 +1,80 @@
+@@ module
+<p>Choosing the resolution λ without looking at annotations, by <strong>minimum description length</strong>: the best decomposition is the one that encodes every chain in the fewest bits.</p>
+<p><strong>Why.</strong> Picking λ by agreement with CATH uses the answer to choose the method. Description length is label-free and captures the real trade-off: fine λ means many short generators and many symbols and placements to write; coarse λ means few generators whose instances contain unmatched inserts that must be written out residue by residue.</p>
+<p><strong>How it behaved.</strong> On the 26-chain pilot it picked λ = 120–250 without seeing CATH, and even reproduced the dip in CATH agreement at λ = 180. On the 1758-chain Stage B set the curve varied by only 3% with two dips, so it did not pick a level. Results are now reported across a λ hierarchy, and this module is used as a diagnostic.</p>
+
+@@ DL
+Description length of one decomposition, broken into its three terms (all in bits).
+
+@@ DL.lam
+λ the decomposition was made with (NaN if unknown).
+
+@@ DL.total
+Sum of the three terms below. Lower is better.
+
+@@ DL.dictionary
+Cost of the generator dictionary: each generator's median instance length × bits per residue. Private generators (a single instance) are paid for here once.
+
+@@ DL.symbols
+Cost of the words: per segment, log₂(number of generators) to name its generator plus the bits for one rigid placement.
+
+@@ DL.residual
+Cost of residues inside shared instances that no other member of the same generator explains (no rigid match pairs them with a residue of another instance), × bits per residue.
+
+@@ DL.n_generators
+Number of generators in the decomposition.
+
+@@ DL.n_segments
+Number of segments (= total symbols across all words).
+
+@@ residue_generators
+Per-residue generator id for every chain, as <code>{chain name: array}</code> (−1 where uncovered).
+
+@@ residue_generators(chains)
+Chains.
+
+@@ residue_generators(dec)
+Decomposition of those chains.
+
+@@ description_length
+<p>Compute the three terms for one decomposition. A residue counts as <em>explained</em> if some rigid match pairs it with a residue in another instance of the same shared generator.</p>
+<p>Default bit costs are physical estimates: a backbone frame to about 0.5 Å and 15° is roughly 20 bits; a rigid placement has 6 parameters at about 10 bits each, roughly 60 bits (≈ 3 residues). On the pilot, 30 or 60 bits per placement gave λ = 120 and 120 bits gave λ = 250.</p>
+
+@@ description_length(chains)
+Chains.
+
+@@ description_length(matches)
+Rigid matches (used to decide which residues are explained).
+
+@@ description_length(dec)
+Decomposition to score.
+
+@@ description_length(b_res)
+Bits per residue written explicitly.
+
+@@ description_length(b_pose)
+Bits per rigid placement (one per segment).
+
+@@ description_length(lam)
+λ to record in the result (informational).
+
+@@ select_lambda
+Decompose and simplify at each λ in <code>lams</code>, score each with [[fgsd.mdl.description_length]], and return <code>(best λ, all rows)</code>. Each λ is a full decomposition, so on large sets this is the slowest diagnostic (about 70–95 s per λ on 1758 chains).
+
+@@ select_lambda(chains)
+Chains.
+
+@@ select_lambda(matches)
+Rigid matches.
+
+@@ select_lambda(lams)
+λ values to try.
+
+@@ select_lambda(b_res)
+Bits per residue.
+
+@@ select_lambda(b_pose)
+Bits per placement.
+
+@@ select_lambda(kw)
+Passed to [[fgsd.decompose.decompose]] (e.g. <code>min_len</code>, <code>cover</code>, <code>cluster</code>, <code>workers</code>).

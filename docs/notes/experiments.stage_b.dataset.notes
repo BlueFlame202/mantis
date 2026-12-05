@@ -1,0 +1,76 @@
+@@ module
+<p>Builds the Stage B dataset: non-redundant chains from five contrasting CATH superfamilies, chosen from a scan of 24 candidates (reproducible with [[experiments.stage_b.family_scan|experiments/stage_b/family_scan.py]]).</p>
+<ul>
+<li><strong>Catalytic targets:</strong> TIM barrel (8-fold repeat; catalytic residues at strand ends), NAD(P) Rossmann (most M-CSA coverage), P-loop NTPase (most diverse; Walker A motif), trypsin-like protease (β-barrels; the catalytic triad sits between two barrels).</li>
+<li><strong>Control:</strong> immunoglobulin fold, heavily reused but not catalytic.</li>
+</ul>
+<p>Rossmann and P-loop are both three-layer α/β sandwiches, included together on purpose to test whether the method keeps similar folds apart.</p>
+<p><strong>Sampling.</strong> One representative per 30%-identity cluster (the lowest cutoff RCSB offers), resolution ≤ 2.5 Å, 80–1200 residues, plus every M-CSA reference chain in each catalytic family. Without those M-CSA additions only a handful of chains would carry catalytic labels; they bypass the redundancy filter, so a few near-duplicates enter.</p>
+<p>All RCSB access goes through the core ([[fgsd.rcsb]]); this file only records Stage B's choices.</p>
+
+@@ Family
+One selected superfamily.
+
+@@ Family.cath
+CATH superfamily id, e.g. <code>3.40.50.300</code>.
+
+@@ Family.name
+Readable name.
+
+@@ Family.short
+Short label used in tables (<code>TIM</code>, <code>Rossmann</code>, <code>Ploop</code>, <code>Trypsin</code>, <code>Ig</code>).
+
+@@ Family.role
+<code>catalytic</code> (enrichment target; M-CSA chains added) or <code>control</code>.
+
+@@ build
+Assemble the chain list for the given families and write <code>data/stage_b_set.json</code>. No structures are downloaded. A chain in two families is stored once, with both family ids.
+
+@@ build(families)
+Families to include; defaults to [[experiments.stage_b.dataset.FAMILIES]].
+
+@@ build(cutoff)
+Identity cutoff for representatives.
+
+@@ download
+Download gzipped mmCIF files for the dataset into <code>data/cif_stage_b/</code> (threads; existing files skipped). Returns the chain keys whose structure is present.
+
+@@ download(keys)
+Chain keys to fetch; defaults to all.
+
+@@ download(workers)
+Download threads.
+
+@@ --download
+Also download structures (after building the list if needed).
+
+@@ --cutoff
+Identity cutoff for representatives (30 by default).
+
+@@ build(max_res)
+Maximum resolution in Å (Stage B: 2.5).
+
+@@ build(min_len)
+Minimum sequence length (Stage B: 80).
+
+@@ build(max_len)
+Maximum sequence length (Stage B: 1200).
+
+@@ MAX_RES
+Stage B's resolution cutoff (Å). The core's defaults are the looser whole-PDB ones, so Stage B passes its own explicitly.
+
+@@ MIN_LEN
+Stage B's minimum sequence length.
+
+@@ MAX_LEN
+Stage B's maximum sequence length.
+
+@@ FAMILIES
+The five superfamilies with their roles (see the module note).
+
+@@ CIF_DIR
+Where Stage B structures are stored (<code>data/cif_stage_b</code>).
+
+@@ SET_FILE
+The chain list written by <code>build</code> (<code>data/stage_b_set.json</code>).
+

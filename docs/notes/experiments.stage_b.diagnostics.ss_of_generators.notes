@@ -1,0 +1,8 @@
+@@ module
+<p>Secondary-structure type of the largest generators at two resolutions. It showed that the big cross-family groups left after coherent grouping are bare helices and strands: geometrically real, but uninformative. That led to the generic flag (see [[fgsd.structure.ss_class]]).</p>
+
+@@ ss
+Same rule as [[fgsd.structure.ss_class]], applied to a segment.
+
+@@ ss(seg)
+A segment.

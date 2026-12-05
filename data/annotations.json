@@ -1,0 +1,975 @@
+{
+ "2SRC.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    3,
+    64
+   ],
+   [
+    "SH2 domain",
+    65,
+    165
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    178,
+    263
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    264,
+    438
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    3,
+    59
+   ],
+   [
+    "Anthrax_toxA",
+    65,
+    166
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    172,
+    443
+   ]
+  ],
+  "SCOP": [
+   [
+    "c-src protein tyrosine kinase",
+    3,
+    64
+   ],
+   [
+    "c-src tyrosine kinase",
+    65,
+    167
+   ],
+   [
+    "c-src tyrosine kinase",
+    168,
+    452
+   ]
+  ]
+ },
+ "2ABL.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    66
+   ],
+   [
+    "SH2 domain",
+    67,
+    163
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    9,
+    65
+   ],
+   [
+    "Anthrax_toxA",
+    67,
+    163
+   ]
+  ],
+  "SCOP": [
+   [
+    "Abl tyrosine kinase, SH3 domain",
+    2,
+    65
+   ],
+   [
+    "Abl tyrosine kinase",
+    66,
+    163
+   ],
+   [
+    "N-terminal Tags",
+    1,
+    1
+   ]
+  ]
+ },
+ "1ATP.A": {
+  "CATH": [
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    15,
+    32
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    127,
+    317
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    33,
+    126
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    318,
+    350
+   ]
+  ],
+  "ECOD": [
+   [
+    "Pkinase",
+    15,
+    350
+   ]
+  ],
+  "SCOP": [
+   [
+    "cAMP-dependent PK, catalytic subunit",
+    1,
+    350
+   ]
+  ]
+ },
+ "1IR3.A": {
+  "CATH": [
+   [
+    "Phosphorylase Kinase; domain 1",
+    7,
+    101
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    102,
+    304
+   ]
+  ],
+  "ECOD": [
+   [
+    "Hexapep,Acetyltransf_11",
+    4,
+    305
+   ]
+  ],
+  "SCOP": [
+   [
+    "Insulin receptor",
+    1,
+    306
+   ]
+  ]
+ },
+ "3LCK.A": {
+  "CATH": [
+   [
+    "Phosphorylase Kinase; domain 1",
+    1,
+    88
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    89,
+    270
+   ]
+  ],
+  "ECOD": [
+   [
+    "Hexapep,Acetyltransf_11",
+    1,
+    271
+   ]
+  ],
+  "SCOP": [
+   [
+    "Lymphocyte kinase (lck)",
+    1,
+    271
+   ]
+  ]
+ },
+ "2PTK.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    3,
+    65
+   ],
+   [
+    "SH2 domain",
+    66,
+    167
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    179,
+    264
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    265,
+    439
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    3,
+    60
+   ],
+   [
+    "Anthrax_toxA",
+    66,
+    167
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    173,
+    444
+   ]
+  ],
+  "SCOP": [
+   [
+    "c-src protein tyrosine kinase",
+    3,
+    65
+   ],
+   [
+    "c-src tyrosine kinase",
+    66,
+    168
+   ],
+   [
+    "c-src tyrosine kinase",
+    169,
+    443
+   ],
+   [
+    "C-terminal Tags",
+    444,
+    448
+   ]
+  ]
+ },
+ "2LZM.A": {
+  "CATH": [
+   [
+    "?",
+    1,
+    164
+   ]
+  ],
+  "ECOD": [
+   [
+    "RNA_pol_Rpb2_2",
+    1,
+    164
+   ]
+  ],
+  "SCOP": [
+   [
+    "Phage T4 lysozyme",
+    1,
+    164
+   ]
+  ]
+ },
+ "1Y57.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    64
+   ],
+   [
+    "SH2 domain",
+    65,
+    166
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    178,
+    263
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    264,
+    442
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    4,
+    59
+   ],
+   [
+    "Anthrax_toxA",
+    62,
+    165
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    172,
+    443
+   ]
+  ],
+  "SCOP": [
+   [
+    "c-src protein tyrosine kinase",
+    2,
+    64
+   ],
+   [
+    "c-src tyrosine kinase",
+    65,
+    167
+   ],
+   [
+    "c-src tyrosine kinase",
+    168,
+    452
+   ],
+   [
+    "N-terminal Tags",
+    1,
+    1
+   ]
+  ]
+ },
+ "1UBQ.A": {
+  "CATH": [
+   [
+    "Phosphatidylinositol 3-kinase Catalytic Subunit; Chain A, domain 1",
+    1,
+    76
+   ]
+  ],
+  "ECOD": [
+   [
+    "HSP90,HATPase_c_3",
+    1,
+    76
+   ]
+  ],
+  "SCOP": [
+   [
+    "Ubiquitin",
+    1,
+    76
+   ]
+  ]
+ },
+ "1TIM.A": {
+  "CATH": [
+   [
+    "Aldolase class I",
+    1,
+    247
+   ]
+  ],
+  "ECOD": [
+   [
+    "XylA2_C",
+    1,
+    247
+   ]
+  ],
+  "SCOP": [
+   [
+    "Triosephosphate isomerase",
+    1,
+    247
+   ]
+  ]
+ },
+ "1SHF.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    59
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    1,
+    58
+   ]
+  ],
+  "SCOP": [
+   [
+    "Fyn proto-oncogene tyrosine kinase, SH3 domain",
+    1,
+    59
+   ]
+  ]
+ },
+ "1SHA.A": {
+  "CATH": [
+   [
+    "SH2 domain",
+    2,
+    104
+   ]
+  ],
+  "ECOD": [
+   [
+    "Anthrax_toxA",
+    2,
+    104
+   ]
+  ],
+  "SCOP": [
+   [
+    "c-src tyrosine kinase",
+    1,
+    104
+   ]
+  ]
+ },
+ "1QCF.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    7,
+    69
+   ],
+   [
+    "SH2 domain",
+    70,
+    171
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    182,
+    267
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    268,
+    442
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    5,
+    64
+   ],
+   [
+    "Anthrax_toxA",
+    70,
+    171
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    176,
+    447
+   ]
+  ],
+  "SCOP": [
+   [
+    "Hemapoetic cell kinase Hck",
+    5,
+    69
+   ],
+   [
+    "Hemopoetic cell kinase Hck",
+    70,
+    172
+   ],
+   [
+    "Haemopoetic cell kinase Hck",
+    173,
+    454
+   ]
+  ]
+ },
+ "1OPK.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    44,
+    106
+   ],
+   [
+    "SH2 domain",
+    107,
+    208
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    220,
+    305
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    306,
+    480
+   ]
+  ],
+  "ECOD": [
+   [
+    "SH3_1",
+    44,
+    100
+   ],
+   [
+    "Anthrax_toxA",
+    102,
+    199
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    208,
+    481
+   ]
+  ],
+  "SCOP": [
+   [
+    "Abl tyrosine kinase, SH3 domain",
+    44,
+    100
+   ],
+   [
+    "Abl tyrosine kinase",
+    101,
+    201
+   ],
+   [
+    "Abelsone tyrosine kinase (abl)",
+    202,
+    492
+   ]
+  ]
+ },
+ "1M17.A": {
+  "CATH": [
+   [
+    "Phosphorylase Kinase; domain 1",
+    8,
+    103
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    104,
+    299
+   ]
+  ],
+  "ECOD": [
+   [
+    "Hexapep,Acetyltransf_11",
+    13,
+    329
+   ]
+  ],
+  "SCOP": [
+   [
+    "EGF receptor tyrosine kinase, Erbb-1",
+    1,
+    333
+   ]
+  ]
+ },
+ "1LKK.A": {
+  "CATH": [
+   [
+    "SH2 domain",
+    1,
+    105
+   ]
+  ],
+  "ECOD": [
+   [
+    "SH2",
+    1,
+    105
+   ]
+  ],
+  "SCOP": [
+   [
+    "p56-lck tyrosine kinase",
+    1,
+    105
+   ]
+  ]
+ },
+ "1LCK.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    12,
+    70
+   ],
+   [
+    "SH2 domain",
+    71,
+    175
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    12,
+    65
+   ],
+   [
+    "Anthrax_toxA",
+    71,
+    175
+   ]
+  ],
+  "SCOP": [
+   [
+    "p56-lck tyrosine kinase, SH3 domain",
+    12,
+    65
+   ],
+   [
+    "p56-lck tyrosine kinase",
+    66,
+    175
+   ]
+  ]
+ },
+ "1K2P.A": {
+  "CATH": [
+   [
+    "Phosphorylase Kinase; domain 1",
+    1,
+    80
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    81,
+    258
+   ]
+  ],
+  "ECOD": [
+   [
+    "Hexapep,Acetyltransf_11",
+    1,
+    258
+   ]
+  ],
+  "SCOP": [
+   [
+    "Bruton's tyrosine kinase (Btk)",
+    1,
+    263
+   ]
+  ]
+ },
+ "1JYR.A": {
+  "CATH": [
+   [
+    "SH2 domain",
+    1,
+    96
+   ]
+  ],
+  "ECOD": [
+   [
+    "SH2",
+    1,
+    96
+   ]
+  ],
+  "SCOP": [
+   [
+    "Growth factor receptor-bound protein 2 (GRB2)",
+    5,
+    96
+   ],
+   [
+    "N-terminal Tags",
+    1,
+    4
+   ]
+  ]
+ },
+ "1IEP.A": {
+  "CATH": [
+   [
+    "Phosphorylase Kinase; domain 1",
+    8,
+    95
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    96,
+    276
+   ]
+  ],
+  "ECOD": [
+   [
+    "Hexapep,Acetyltransf_11",
+    6,
+    276
+   ]
+  ],
+  "SCOP": [
+   [
+    "Abelsone tyrosine kinase (abl)",
+    7,
+    276
+   ],
+   [
+    "N-terminal Tags",
+    3,
+    6
+   ]
+  ]
+ },
+ "1HCK.A": {
+  "CATH": [
+   [
+    "Phosphorylase Kinase; domain 1",
+    1,
+    84
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    85,
+    297
+   ]
+  ],
+  "ECOD": [
+   [
+    "Pkinase",
+    1,
+    298
+   ]
+  ],
+  "SCOP": [
+   [
+    "Cyclin-dependent PK, CDK2",
+    1,
+    298
+   ]
+  ]
+ },
+ "1GRI.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    54
+   ],
+   [
+    "SH2 domain",
+    55,
+    156
+   ],
+   [
+    "SH3 Domains",
+    157,
+    217
+   ]
+  ],
+  "ECOD": [
+   [
+    "SH3_1",
+    1,
+    56
+   ],
+   [
+    "SH3_1",
+    157,
+    217
+   ],
+   [
+    "Anthrax_toxA",
+    57,
+    151
+   ]
+  ],
+  "SCOP": [
+   [
+    "Growth factor receptor-bound protein 2 (GRB2), N- and C-terminal domains",
+    1,
+    56
+   ],
+   [
+    "Growth factor receptor-bound protein 2 (GRB2), N- and C-terminal domains",
+    157,
+    217
+   ],
+   [
+    "Growth factor receptor-bound protein 2 (GRB2)",
+    57,
+    156
+   ]
+  ]
+ },
+ "1FMK.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    64
+   ],
+   [
+    "SH2 domain",
+    65,
+    165
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    178,
+    263
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    264,
+    438
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    1,
+    59
+   ],
+   [
+    "Anthrax_toxA",
+    65,
+    166
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    172,
+    443
+   ]
+  ],
+  "SCOP": [
+   [
+    "c-src protein tyrosine kinase",
+    1,
+    64
+   ],
+   [
+    "c-src tyrosine kinase",
+    65,
+    167
+   ],
+   [
+    "c-src tyrosine kinase",
+    168,
+    452
+   ]
+  ]
+ },
+ "1CKA.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    57
+   ]
+  ],
+  "ECOD": [
+   [
+    "SH3_1",
+    1,
+    57
+   ]
+  ],
+  "SCOP": [
+   [
+    "C-Crk, N-terminal SH3 domain",
+    1,
+    57
+   ]
+  ]
+ },
+ "1AD5.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    1,
+    63
+   ],
+   [
+    "SH2 domain",
+    64,
+    165
+   ],
+   [
+    "Phosphorylase Kinase; domain 1",
+    176,
+    261
+   ],
+   [
+    "Transferase(Phosphotransferase) domain 1",
+    262,
+    426
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    1,
+    58
+   ],
+   [
+    "Anthrax_toxA",
+    64,
+    165
+   ],
+   [
+    "Hexapep,Acetyltransf_11",
+    170,
+    431
+   ]
+  ],
+  "SCOP": [
+   [
+    "Hemapoetic cell kinase Hck",
+    1,
+    63
+   ],
+   [
+    "Hemopoetic cell kinase Hck",
+    64,
+    166
+   ],
+   [
+    "Haemopoetic cell kinase Hck",
+    167,
+    438
+   ]
+  ]
+ },
+ "1ABO.A": {
+  "CATH": [
+   [
+    "SH3 Domains",
+    5,
+    62
+   ]
+  ],
+  "ECOD": [
+   [
+    "KOW, Ribosomal_L26",
+    5,
+    61
+   ]
+  ],
+  "SCOP": [
+   [
+    "Abl tyrosine kinase, SH3 domain",
+    1,
+    62
+   ]
+  ]
+ }
+}

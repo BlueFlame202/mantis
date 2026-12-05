@@ -1,0 +1,37 @@
+@@ module
+<p>Reproduces <code>data/family_scan.json</code>, the scan of 24 CATH superfamilies used to choose the Stage B families. For each candidate: chains, sequence clusters at 30% and 50% identity, entities, and M-CSA entries whose reference chain falls in the superfamily (with their ids).</p>
+<p>Rerun on 1 Dec 2026, 21 of 24 rows matched the 23 Nov snapshot exactly; the other three differed by ±1 in the 30% cluster count (RCSB re-clustering). The multi-domain column in the README's selection table came from a separate one-off query and isn't reproduced here.</p>
+<p>The 50% column stands in for the 40% originally intended: RCSB only offers 30/50/70/90/95/100. An earlier version stored it under the misleading name <code>c40</code>.</p>
+
+@@ n_instances
+Number of chain instances annotated with the superfamily.
+
+@@ n_instances(cid)
+CATH superfamily id.
+
+@@ n_clusters
+<code>(clusters at the cutoff, polymer entities)</code> for the superfamily.
+
+@@ n_clusters(cid)
+CATH superfamily id.
+
+@@ n_clusters(cutoff)
+Identity cutoff (30 or 50 here).
+
+@@ mcsa_instances
+Instances in the superfamily whose PDB entry is an M-CSA reference, sending ids in batches.
+
+@@ mcsa_instances(cid)
+CATH superfamily id.
+
+@@ mcsa_instances(pdbs)
+M-CSA reference PDB ids.
+
+@@ mcsa_instances(batch)
+Ids per request (RCSB rejects long lists).
+
+@@ main
+Run the scan and write the JSON.
+
+@@ --out
+Output file. A different path allows comparison with the committed snapshot instead of overwriting it.

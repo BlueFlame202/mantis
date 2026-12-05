@@ -1,0 +1,145 @@
+@@ module
+<p>The boundary-variability experiment. For each protein: collect up to 150 crystal structures of that protein (≥ 90% identity to its UniProt sequence, ≤ 2.8 Å), measure per-position variability across them, take boundaries from sources that never see this ensemble (CATH, and the fgsd whole-PDB decomposition, whose cuts come from other proteins), and compare ±3-residue boundary zones with everything else.</p>
+<p><strong>Design choices, and why:</strong></p>
+<ul>
+<li><em>Independent boundaries.</em> Cutting a protein into rigid parts from its own conformations would put cuts where its structures differ by construction, making the test circular.</li>
+<li><em>Loop-matched comparison.</em> Boundaries are usually loops, and loops are more variable anyway. Only "boundary loops vs other loops" says something about boundaries.</li>
+<li><em>Interior cuts only.</em> Cuts at construct ends, tags or fusion junctions put zones on chain termini, which are always variable. In the first run this produced a spurious effect for T4 lysozyme (a receptor–lysozyme fusion was the representative).</li>
+<li><em>The protein's own representative.</em> Boundaries mapped from a 29%-identity homolog produced a spurious CDK2 effect; representatives are now found by k-mer prefilter plus alignment, preferring ≥ 90% identity.</li>
+<li><em>Exact null.</em> Every cyclic shift of the zone pattern over the observed positions, which keeps the number, width and spacing of zones.</li>
+</ul>
+
+@@ PANEL
+The seven proteins, <code>UniProt accession → name</code>: classic hinge and multi-domain proteins with many crystal structures.
+
+@@ MAX_STRUCTURES
+Cap on structures per protein (chosen at random with a fixed seed).
+
+@@ MAX_RES
+Resolution cutoff in Å.
+
+@@ MIN_IDENTITY
+Minimum identity to the UniProt sequence: the chain must be this protein (point mutants allowed), not a homolog.
+
+@@ ZONE
+Half-width of a boundary zone in residues.
+
+@@ METRICS
+Variability measures computed per position (see the module docstring).
+
+@@ CIF_DIR
+Where the structures are downloaded (<code>data/cif_hinges</code>).
+
+@@ OUT
+Results folder (<code>results/hinges</code>), including a per-protein cache of collected structures.
+
+@@ collect
+Collect one protein's structures: UniProt entities → chains → download → load by author chain → map to UniProt numbering → keep if identity ≥ 0.9 and ≥ 30 aligned residues → compute backbone geometry. Cached in <code>results/hinges/cache/&lt;acc&gt;.pkl</code>.
+
+@@ collect(acc)
+UniProt accession.
+
+@@ collect(seed)
+Seed for choosing which structures to use when there are more than the cap.
+
+@@ _circvar
+Circular variance of angles in degrees (1 − mean resultant length): 0 when all equal, approaching 1 when spread around the circle. The right spread measure for dihedrals, which wrap at ±180°.
+
+@@ _circvar(deg)
+Angles in degrees.
+
+@@ variability
+Per UniProt position: τ SD, φ/ψ circular variance (mean of the two), CA pseudo-dihedral circular variance and CA pseudo-angle SD across structures, NaN where fewer than <code>max(min_obs, min_obs_frac × structures)</code> observations exist.
+
+@@ variability(data)
+Output of <code>collect</code>.
+
+@@ variability(min_obs_frac)
+Minimum fraction of structures that must observe a position.
+
+@@ variability(min_obs)
+Minimum absolute number of observations.
+
+@@ reference
+Pick the reference structure (for secondary structure and CATH): the best-covering among the top <code>top</code> by coverage that has CATH domains, since the newest entries often aren't classified yet. Returns <code>(structure, CATH features)</code>.
+
+@@ reference(data)
+Output of <code>collect</code>.
+
+@@ reference(top)
+How many best-covering structures to query for CATH annotations.
+
+@@ secondary_structure
+Per-position H/E/L from the reference's CA pseudo-geometry: helix if the pseudo-dihedral is 30–80° and the pseudo-angle 80–100°; strand if the pseudo-dihedral is ≥ 150° in magnitude (or ≤ −120°) and the pseudo-angle ≥ 105°; loop otherwise. A coarse, dependency-free stand-in for DSSP, adequate for "loop vs not".
+
+@@ secondary_structure(data)
+Output of <code>collect</code>.
+
+@@ secondary_structure(ref)
+Reference structure.
+
+@@ _interior
+Whether a cut before residue <code>i</code> is interior: residues i−1 and i both map to the reference and are within <code>max_gap</code> positions of each other there. See the module note for why.
+
+@@ _interior(pos)
+Reference index per residue (from <code>map_to_reference</code>).
+
+@@ _interior(i)
+Residue index of the cut (between i−1 and i).
+
+@@ _interior(max_gap)
+Largest allowed jump in reference numbering across the cut.
+
+@@ cath_cuts
+UniProt positions where the CATH domain assignment changes along the reference chain (interior cuts only). Several classic hinge proteins get none: CATH classifies adenylate kinase and T4 lysozyme as single domains.
+
+@@ cath_cuts(data)
+Output of <code>collect</code>.
+
+@@ cath_cuts(ref)
+Reference structure.
+
+@@ cath_cuts(ann)
+CATH features of the reference, from <code>reference</code>.
+
+@@ fgsd_cuts
+Interior cut positions from the whole-PDB decomposition at each level, for this protein's representative chain in the whole-PDB set. That chain is found by a 3-mer prefilter over all 32k representatives plus alignment, preferring ≥ 90% identity, with a homolog at ≥ 40% only as fallback. Returns <code>(cuts by level, representative name, identity)</code>.
+
+@@ fgsd_cuts(acc)
+UniProt accession.
+
+@@ fgsd_cuts(data)
+Output of <code>collect</code>.
+
+@@ fgsd_cuts(store)
+Whole-PDB chains by name ([[fgsd.store.load_store]]).
+
+@@ fgsd_cuts(decs)
+Saved decompositions by level label.
+
+@@ zone_mask
+Boolean mask of positions within <code>w</code> residues of any cut (a cut sits between positions c−1 and c).
+
+@@ zone_mask(L)
+Sequence length.
+
+@@ zone_mask(cuts)
+Cut positions.
+
+@@ zone_mask(w)
+Zone half-width.
+
+@@ shift_test
+Mean variability inside zones minus outside, over positions in <code>stratum</code> that have data, with an exact null from every cyclic shift of the zone pattern. Returns the difference, both means and counts, a one-sided p-value and a z-score against the null (pooled across proteins with Stouffer's method in <code>main</code>).
+
+@@ shift_test(metric)
+Per-position variability (NaN = no data).
+
+@@ shift_test(zone)
+Zone mask.
+
+@@ shift_test(stratum)
+Positions to compare (all, or loops only).
+
+@@ main
+Run the panel, print per-protein and pooled results, write <code>results/hinges/summary.json</code>.

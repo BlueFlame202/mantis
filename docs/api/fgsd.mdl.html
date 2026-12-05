@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.mdl · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html" class="here"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/mdl.py · 75 lines</div>
+<h1><code>fgsd.mdl</code></h1>
+<div class="note lead"><p>Choosing the resolution λ without looking at annotations, by <strong>minimum description length</strong>: the best decomposition is the one that encodes every chain in the fewest bits.</p>
+<p><strong>Why.</strong> Picking λ by agreement with CATH uses the answer to choose the method. Description length is label-free and captures the real trade-off: fine λ means many short generators and many symbols and placements to write; coarse λ means few generators whose instances contain unmatched inserts that must be written out residue by residue.</p>
+<p><strong>How it behaved.</strong> On the 26-chain pilot it picked λ = 120–250 without seeing CATH, and even reproduced the dip in CATH agreement at λ = 180. On the 1758-chain Stage B set the curve varied by only 3% with two dips, so it did not pick a level. Results are now reported across a λ hierarchy, and this module is used as a diagnostic.</p></div>
+<p class="muted">Imports from the package: <code>.align</code>, <code>.decompose</code>, <code>.structure</code></p>
+<nav class="toc"><a href="#DL"><code>DL</code></a> <a href="#residue_generators"><code>residue_generators</code></a> <a href="#description_length"><code>description_length</code></a> <a href="#select_lambda"><code>select_lambda</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Minimum description length for choosing the resolution λ without annotations.</p><p>Encode every chain as a word over a generator dictionary:</p><pre class="docstring">    DL = Σ_g  len(g) · b_res                       dictionary (one representative per generator)
+       + Σ_segments (log2 |G| + b_pose)            one symbol + one rigid placement per instance
+       + Σ_shared instances  unexplained · b_res   residues no other member of g accounts for</pre><p>where a residue is *explained* if some rigid match pairs it with a residue lying in another instance of the same generator. Private generators (one instance) are paid for once, in the dictionary. Fine λ gives many short generators and pays in symbols and placements; coarse λ gives few generators whose instances contain unmatched inserts and pays in residuals.</p><p>Default bit costs: a residue&#x27;s backbone frame to ~0.5 Å / 15° is ~20 bits; a rigid pose (3 rotation + 3 translation parameters at ~10 bits each) is ~60 bits, about 3 residues.</p></div>
+
+
+<section><h2>Classes</h2><article class="sym cls" id="DL">
+<h3><a href="#DL">DL</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/mdl.py:30</span></div>
+<pre class="sig"><code>class DL</code></pre>
+<div class="note">Description length of one decomposition, broken into its three terms (all in bits).</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>lam</code></td><td><code>float</code></td><td></td><td>λ the decomposition was made with (NaN if unknown).</td></tr><tr><td><code>total</code></td><td><code>float</code></td><td></td><td>Sum of the three terms below. Lower is better.</td></tr><tr><td><code>dictionary</code></td><td><code>float</code></td><td></td><td>Cost of the generator dictionary: each generator's median instance length × bits per residue. Private generators (a single instance) are paid for here once.</td></tr><tr><td><code>symbols</code></td><td><code>float</code></td><td></td><td>Cost of the words: per segment, log₂(number of generators) to name its generator plus the bits for one rigid placement.</td></tr><tr><td><code>residual</code></td><td><code>float</code></td><td></td><td>Cost of residues inside shared instances that no other member of the same generator explains (no rigid match pairs them with a residue of another instance), × bits per residue.</td></tr><tr><td><code>n_generators</code></td><td><code>int</code></td><td></td><td>Number of generators in the decomposition.</td></tr><tr><td><code>n_segments</code></td><td><code>int</code></td><td></td><td>Number of segments (= total symbols across all words).</td></tr></tbody></table></div>
+
+
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="residue_generators">
+<h3><a href="#residue_generators">residue_generators</a></h3>
+<div class="meta"><span>src/fgsd/mdl.py:40</span></div>
+<pre class="sig"><code>residue_generators(chains: list[Chain], dec: Decomposition) -&gt; dict[str, np.ndarray]</code></pre>
+<div class="note">Per-residue generator id for every chain, as <code>{chain name: array}</code> (−1 where uncovered).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains.</td></tr><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition of those chains.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="description_length">
+<h3><a href="#description_length">description_length</a></h3>
+<div class="meta"><span>src/fgsd/mdl.py:47</span></div>
+<pre class="sig"><code>description_length(
+    chains: list[Chain],
+    matches: list[Match],
+    dec: Decomposition,
+    b_res: float = 20.0,
+    b_pose: float = 60.0,
+    lam: float = float(&#x27;nan&#x27;)
+) -&gt; DL</code></pre>
+<div class="note"><p>Compute the three terms for one decomposition. A residue counts as <em>explained</em> if some rigid match pairs it with a residue in another instance of the same shared generator.</p>
+<p>Default bit costs are physical estimates: a backbone frame to about 0.5 Å and 15° is roughly 20 bits; a rigid placement has 6 parameters at about 10 bits each, roughly 60 bits (≈ 3 residues). On the pilot, 30 or 60 bits per placement gave λ = 120 and 120 bits gave λ = 250.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains.</td></tr><tr><td><code>matches</code></td><td><code>list[Match]</code></td><td><span class=muted>required</span></td><td>Rigid matches (used to decide which residues are explained).</td></tr><tr><td><code>dec</code></td><td><code>Decomposition</code></td><td><span class=muted>required</span></td><td>Decomposition to score.</td></tr><tr><td><code>b_res</code></td><td><code>float</code></td><td><code>20.0</code></td><td>Bits per residue written explicitly.</td></tr><tr><td><code>b_pose</code></td><td><code>float</code></td><td><code>60.0</code></td><td>Bits per rigid placement (one per segment).</td></tr><tr><td><code>lam</code></td><td><code>float</code></td><td><code>float(&#x27;nan&#x27;)</code></td><td>λ to record in the result (informational).</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="select_lambda">
+<h3><a href="#select_lambda">select_lambda</a></h3>
+<div class="meta"><span>src/fgsd/mdl.py:68</span></div>
+<pre class="sig"><code>select_lambda(
+    chains: list[Chain],
+    matches: list[Match],
+    lams = (10, 20, 30, 60, 90, 120, 180, 250, 350, 500),
+    b_res: float = 20.0,
+    b_pose: float = 60.0,
+    **kw
+) -&gt; tuple[float, list[DL]]</code></pre>
+<div class="note">Decompose and simplify at each λ in <code>lams</code>, score each with <a class="xref" href="../api/fgsd.mdl.html#description_length"><code>description_length</code></a>, and return <code>(best λ, all rows)</code>. Each λ is a full decomposition, so on large sets this is the slowest diagnostic (about 70–95 s per λ on 1758 chains).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>Chains.</td></tr><tr><td><code>matches</code></td><td><code>list[Match]</code></td><td><span class=muted>required</span></td><td>Rigid matches.</td></tr><tr><td><code>lams</code></td><td><code></code></td><td><code>(10, 20, 30, 60, 90, 120, 180, 250, 350, 500)</code></td><td>λ values to try.</td></tr><tr><td><code>b_res</code></td><td><code>float</code></td><td><code>20.0</code></td><td>Bits per residue.</td></tr><tr><td><code>b_pose</code></td><td><code>float</code></td><td><code>60.0</code></td><td>Bits per placement.</td></tr><tr><td><code>**kw</code></td><td><span class="tag">**kwargs</span> <code></code></td><td><span class=muted>required</span></td><td>Passed to <a class="xref" href="../api/fgsd.decompose.html#decompose"><code>decompose</code></a> (e.g. <code>min_len</code>, <code>cover</code>, <code>cluster</code>, <code>workers</code>).</td></tr></tbody></table></div>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

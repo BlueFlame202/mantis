@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>experiments.stage_b.family_scan · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html" class="here"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">experiments/stage_b/family_scan.py · 121 lines</div>
+<h1><code>experiments.stage_b.family_scan</code></h1>
+<div class="note lead"><p>Reproduces <code>data/family_scan.json</code>, the scan of 24 CATH superfamilies used to choose the Stage B families. For each candidate: chains, sequence clusters at 30% and 50% identity, entities, and M-CSA entries whose reference chain falls in the superfamily (with their ids).</p>
+<p>Rerun on 1 Dec 2026, 21 of 24 rows matched the 23 Nov snapshot exactly; the other three differed by ±1 in the 30% cluster count (RCSB re-clustering). The multi-domain column in the README's selection table came from a separate one-off query and isn't reproduced here.</p>
+<p>The 50% column stands in for the 40% originally intended: RCSB only offers 30/50/70/90/95/100. An earlier version stored it under the misleading name <code>c40</code>.</p></div>
+<p class="muted">Imports from the package: <code>fgsd.annotate</code>, <code>fgsd.rcsb</code></p>
+<nav class="toc"><a href="#cli">Command line</a> <a href="#constants">Constants</a> <a href="#n_instances"><code>n_instances</code></a> <a href="#n_clusters"><code>n_clusters</code></a> <a href="#mcsa_instances"><code>mcsa_instances</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Reproduce data/family_scan.json: the scan used to pick the Stage B families.</p><pre class="docstring">For each candidate CATH superfamily, query RCSB for
+  inst     number of polymer chains (instances) annotated with that superfamily
+  c30/c50  number of sequence clusters at 30% / 50% identity (RCSB only offers
+           30/50/70/90/95/100; 50% stands in for the 40% originally intended)
+  ent      number of polymer entities
+  mcsa     number of M-CSA entries whose reference PDB chain falls in the superfamily
+No resolution or length filters are applied (the Stage B dataset adds those later).</pre><p>PDB grows weekly, so counts drift upward over time; compare against the committed snapshot with --out to see by how much.</p><pre class="docstring">  micromamba run -n fgsd python -m experiments.stage_b.family_scan                  # overwrite data/family_scan.json
+  micromamba run -n fgsd python -m experiments.stage_b.family_scan --out new.json   # write elsewhere and diff</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python -m experiments.stage_b.family_scan [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--out</code></td><td><code>str</code></td><td><code>str(DATA / &#x27;family_scan.json&#x27;)</code></td><td>Output file. A different path allows comparison with the committed snapshot instead of overwriting it.</td></tr></tbody></table></div></section>
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>CANDIDATES</code></td><td><code>{&#x27;3.40.50.300&#x27;: &#x27;P-loop NTPase&#x27;, &#x27;1.10.510.10&#x27;: &#x27;Kinase C-lobe (transferase dom 1)&#x27;, &#x27;3.30.200.20&#x27;: &#x27;Kinase N…</code></td><td></td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="n_instances">
+<h3><a href="#n_instances">n_instances</a></h3>
+<div class="meta"><span>experiments/stage_b/family_scan.py:57</span></div>
+<pre class="sig"><code>n_instances(cid: str) -&gt; int</code></pre>
+<div class="note">Number of chain instances annotated with the superfamily.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cid</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>CATH superfamily id.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="n_clusters">
+<h3><a href="#n_clusters">n_clusters</a></h3>
+<div class="meta"><span>experiments/stage_b/family_scan.py:62</span></div>
+<pre class="sig"><code>n_clusters(cid: str, cutoff: int) -&gt; tuple[int, int]</code></pre>
+<div class="note"><code>(clusters at the cutoff, polymer entities)</code> for the superfamily.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cid</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>CATH superfamily id.</td></tr><tr><td><code>cutoff</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Identity cutoff (30 or 50 here).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>(clusters at `cutoff`% identity, polymer entities).</p></div>
+</article><article class="sym" id="mcsa_instances">
+<h3><a href="#mcsa_instances">mcsa_instances</a></h3>
+<div class="meta"><span>experiments/stage_b/family_scan.py:72</span></div>
+<pre class="sig"><code>mcsa_instances(cid: str, pdbs: list[str], batch: int = 100) -&gt; list[str]</code></pre>
+<div class="note">Instances in the superfamily whose PDB entry is an M-CSA reference, sending ids in batches.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cid</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>CATH superfamily id.</td></tr><tr><td><code>pdbs</code></td><td><code>list[str]</code></td><td><span class=muted>required</span></td><td>M-CSA reference PDB ids.</td></tr><tr><td><code>batch</code></td><td><code>int</code></td><td><code>100</code></td><td>Ids per request (RCSB rejects long lists).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Instances in this superfamily whose entry is an M-CSA reference. RCSB rejects long `in` lists (HTTP 400), so the PDB list is sent in batches.</p></div>
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>experiments/stage_b/family_scan.py:89</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Run the scan and write the JSON.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

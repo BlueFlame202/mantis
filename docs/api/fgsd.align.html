@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fgsd.align · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html" class="here"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">src/fgsd/align.py · 172 lines</div>
+<h1><code>fgsd.align</code></h1>
+<div class="note lead"><p>Pairwise matching by <strong>iterated subtraction</strong>, the operation that turns "subtract one structure from another" into something computable.</p>
+<p>For chains A and B: superpose them, keep the residue pairs that coincide within tolerance, record that set as one <em>rigid match</em>, remove those residues from both chains, and repeat on what's left. Each pass finds one shared part under its own rotation and translation. What remains at the end is A∖B and B∖A.</p>
+<p><strong>Why iterate instead of superposing once.</strong> A single superposition finds one rigid core. If two proteins share two domains at different hinge angles (Src and Grb2 share SH2 and SH3), one superposition lines up only one of them. Removing what matched and realigning the remainder finds the other, so every shared part gets its own frame.</p>
+<p><strong>Why US-align.</strong> It maximises TM-score, which rewards the largest well-superposed core, so each pass naturally picks the biggest remaining shared part first. Its limitation is that it follows sequence order, so a part whose pieces come in a different order (a circular permutation) is missed.</p></div>
+<p class="muted">Imports from the package: <code>.structure</code></p>
+<nav class="toc"><a href="#constants">Constants</a> <a href="#Params"><code>Params</code></a> <a href="#Match"><code>Match</code></a> <a href="#usalign"><code>usalign</code></a> <a href="#_rot_angle"><code>_rot_angle</code></a> <a href="#_keep_runs"><code>_keep_runs</code></a> <a href="#coincide"><code>coincide</code></a> <a href="#_subtract"><code>_subtract</code></a> <a href="#local_matches"><code>local_matches</code></a> <a href="#_job"><code>_job</code></a> <a href="#all_pairs"><code>all_pairs</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Pairwise local matching by iterated subtraction.</p><p>For chains A, B: superpose with US-align, keep residue pairs that coincide within tolerance (CA distance and backbone-frame rotation), call that set a *match* (one rigid transform = one shared part instance), remove it from both chains, and repeat on the remainders. Each pair therefore yields a list of (A-residues, B-residues, R, t): the shared component under its own frame. What is left over is A∖B and B∖A.</p></div>
+
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>USALIGN</code></td><td><code>os.environ.get(&#x27;USALIGN&#x27;) or shutil.which(&#x27;USalign&#x27;) or &#x27;USalign&#x27;</code></td><td></td></tr><tr><td><code>RELAXED</code></td><td><code>Params(ca_cut=3.0, angle_cut=70.0)</code></td><td></td></tr></tbody></table></div></section>
+<section><h2>Classes</h2><article class="sym cls" id="Params">
+<h3><a href="#Params">Params</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/align.py:26</span></div>
+<pre class="sig"><code>class Params</code></pre>
+<div class="note">Tolerances for deciding which residues coincide, and limits on the subtraction loop. The defaults were picked once and then checked in a sweep (CA 1.5–3 Å, minimum match 15–40): results were stable up to 2.5 Å, and at 3 Å kinase lobes start merging. See the decision log for the status of each value.</div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ca_cut</code></td><td><code>float</code></td><td><code>2.0</code></td><td><span class="muted">source comment: Å, CA distance after superposition</span></td></tr><tr><td><code>angle_cut</code></td><td><code>float</code></td><td><code>45.0</code></td><td><span class="muted">source comment: degrees, backbone-frame rotation difference</span></td></tr><tr><td><code>min_run</code></td><td><code>int</code></td><td><code>4</code></td><td><span class="muted">source comment: matched runs shorter than this are dropped as noise</span></td></tr><tr><td><code>min_match</code></td><td><code>int</code></td><td><code>25</code></td><td><span class="muted">source comment: a match must have at least this many residues</span></td></tr><tr><td><code>max_iter</code></td><td><code>int</code></td><td><code>6</code></td><td><span class="muted">source comment: max matches per pair</span></td></tr><tr><td><code>refine_iter</code></td><td><code>int</code></td><td><code>3</code></td><td>How many times to refit the superposition (Kabsch) on the pairs that currently coincide before deciding the final match. US-align's transform is fitted to its whole alignment, including pairs that don't really coincide; refitting on the coinciding subset tightens it to the shared part. Three rounds was enough for it to stop changing on test cases.</td></tr></tbody></table></div>
+
+
+</article><article class="sym cls" id="Match">
+<h3><a href="#Match">Match</a> <span class="tag">dataclass</span></h3>
+<div class="meta"><span>src/fgsd/align.py:36</span></div>
+<pre class="sig"><code>class Match</code></pre>
+<div class="note"><p>One shared rigid part between two chains: which residues of A coincide with which residues of B, under which transform. This is the unit everything downstream is built from: signatures, links, coverage and residuals in the description length are all computed from matches.</p>
+<p>A pair of chains can have several matches (one per subtraction pass), each with its own transform; that's how hinged domains are represented.</p></div>
+<h4>Fields</h4><div class="scroll"><table class="args"><thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>a</code></td><td><code>str</code></td><td></td><td>Name of chain A (see <a class="xref" href="../api/fgsd.structure.html#Chain"><code>name</code></a>).</td></tr><tr><td><code>b</code></td><td><code>str</code></td><td></td><td>Name of chain B.</td></tr><tr><td><code>idx_a</code></td><td><code>np.ndarray</code></td><td></td><td>Residue positions in A (0-based indices into A's arrays, not PDB numbers), sorted by position. Same length as <code>idx_b</code>; <code>idx_a[k]</code> corresponds to <code>idx_b[k]</code>.</td></tr><tr><td><code>idx_b</code></td><td><code>np.ndarray</code></td><td></td><td>Corresponding residue positions in B.</td></tr><tr><td><code>R</code></td><td><code>np.ndarray</code></td><td></td><td>3×3 rotation taking A onto B for this part.</td></tr><tr><td><code>t</code></td><td><code>np.ndarray</code></td><td></td><td>Translation (Å) taking A onto B for this part: <code>B ≈ R·A + t</code> on the matched residues.</td></tr><tr><td><code>rmsd</code></td><td><code>float</code></td><td></td><td>Root-mean-square CA distance of the matched pairs after superposition, in Å. Always below the CA tolerance by construction; useful for spotting loose matches.</td></tr><tr><td><code>level</code></td><td><code>int</code></td><td><code>0</code></td><td><span class="muted">source comment: 0 = strict tolerance, 1 = relaxed second pass</span></td></tr></tbody></table></div>
+
+
+</article></section>
+<section><h2>Functions</h2><article class="sym" id="usalign">
+<h3><a href="#usalign">usalign</a></h3>
+<div class="meta"><span>src/fgsd/align.py:47</span></div>
+<pre class="sig"><code>usalign(A: Chain, B: Chain) -&gt; tuple[list[tuple[int, int]], np.ndarray, np.ndarray]</code></pre>
+<div class="note"><p>Run US-align on two chains and return its residue alignment and superposition. Both chains are written to temporary backbone PDB files; the rotation matrix comes from US-align's <code>-m</code> output, and residue pairs from the alignment strings at the end of its report.</p>
+<p>Returns <code>(pairs, R, t)</code>: a list of <code>(i, j)</code> position pairs and the transform taking A onto B. The function asserts that the alignment strings account for every residue, which catches any mismatch between what was written and what US-align read.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain.</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Return aligned (i, j) index pairs and the transform taking A onto B.</p></div>
+</article><article class="sym" id="_rot_angle">
+<h3><a href="#_rot_angle">_rot_angle</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/align.py:69</span></div>
+<pre class="sig"><code>_rot_angle(R_rel: np.ndarray) -&gt; np.ndarray</code></pre>
+<div class="note">Rotation angle in degrees of one or more rotation matrices, from the trace: θ = arccos((tr R − 1)/2). Clipped for numerical safety.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>R_rel</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Array of rotation matrices, shape (…, 3, 3).</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="_keep_runs">
+<h3><a href="#_keep_runs">_keep_runs</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/align.py:74</span></div>
+<pre class="sig"><code>_keep_runs(mask: np.ndarray, min_run: int) -&gt; np.ndarray</code></pre>
+<div class="note">Set to False every run of consecutive True values shorter than <code>min_run</code>. Isolated coincidences between unrelated proteins are common; a real shared part is contiguous over several residues.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>mask</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Boolean array in chain order.</td></tr><tr><td><code>min_run</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Shortest run kept.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="coincide">
+<h3><a href="#coincide">coincide</a></h3>
+<div class="meta"><span>src/fgsd/align.py:90</span></div>
+<pre class="sig"><code>coincide(
+    A: Chain,
+    B: Chain,
+    pairs: np.ndarray,
+    R: np.ndarray,
+    t: np.ndarray,
+    p: Params
+) -&gt; np.ndarray</code></pre>
+<div class="note"><p>Which aligned residue pairs count as "the same residue" under a given superposition. Both conditions must hold:</p>
+<ul><li>CA atoms within <code>ca_cut</code> Å;</li>
+<li>backbone frames within <code>angle_cut</code> degrees, i.e. the residues point the same way.</li></ul>
+<p>The orientation test stops, for example, a strand crossing a helix at the same point from counting as a match. The relative rotation for every pair is computed in one <code>einsum</code>.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain (the one being moved).</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>pairs</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Aligned position pairs, shape (n, 2).</td></tr><tr><td><code>R</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Rotation taking A onto B.</td></tr><tr><td><code>t</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Translation taking A onto B.</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><span class=muted>required</span></td><td>Tolerances; see <a class="xref" href="../api/fgsd.align.html#Params"><code>Params</code></a>.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Boolean mask over `pairs`: which aligned pairs coincide within tolerance under (R, t).</p></div>
+</article><article class="sym" id="_subtract">
+<h3><a href="#_subtract">_subtract</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/align.py:102</span></div>
+<pre class="sig"><code>_subtract(
+    A: Chain,
+    B: Chain,
+    remA: np.ndarray,
+    remB: np.ndarray,
+    p: Params,
+    level: int,
+    max_iter: int
+) -&gt; tuple[list[Match], np.ndarray, np.ndarray]</code></pre>
+<div class="note"><p>The subtraction loop over the residues still available in each chain. Each pass:</p>
+<ol><li>align the remainders with <a class="xref" href="../api/fgsd.align.html#usalign"><code>usalign</code></a>;</li>
+<li>refit the transform on coinciding pairs <code>refine_iter</code> times;</li>
+<li>keep coinciding pairs, drop runs shorter than <code>min_run</code>;</li>
+<li>stop if fewer than <code>min_match</code> residues remain matched; otherwise record a <a class="xref" href="../api/fgsd.align.html#Match"><code>Match</code></a> and remove those residues.</li></ol>
+<p>Returns the matches plus the residues left over in each chain, so a second pass at different tolerances can continue where this one stopped.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain (full chain; <code>remA</code> says which residues are still available).</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>remA</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Positions in A not yet matched.</td></tr><tr><td><code>remB</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Positions in B not yet matched.</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><span class=muted>required</span></td><td>Tolerances and limits for this pass.</td></tr><tr><td><code>level</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Value stored in <code>Match.level</code>: 0 for the strict pass, 1 for the relaxed pass.</td></tr><tr><td><code>max_iter</code></td><td><code>int</code></td><td><span class=muted>required</span></td><td>Maximum number of matches to extract in this call.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="local_matches">
+<h3><a href="#local_matches">local_matches</a></h3>
+<div class="meta"><span>src/fgsd/align.py:133</span></div>
+<pre class="sig"><code>local_matches(
+    A: Chain,
+    B: Chain,
+    p: Params = Params(),
+    relaxed: Params | None = None
+) -&gt; list[Match]</code></pre>
+<div class="note"><p>All rigid matches between two chains: the strict subtraction loop, optionally followed by a relaxed pass.</p>
+<p>The relaxed pass (<code>relaxed</code> set) only runs if the pair already shares a strict match, so unrelated proteins never match loosely. It was meant to recover parts that differ by conformational change, such as an inactive kinase N-lobe. In practice it didn't rescue CDK2, and with the original grouping it merged both kinase lobes into one part, so it's off by default.</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>A</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>First chain.</td></tr><tr><td><code>B</code></td><td><code>Chain</code></td><td><span class=muted>required</span></td><td>Second chain.</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><code>Params()</code></td><td>Strict tolerances (defaults: 2 Å, 45°, runs ≥ 4, matches ≥ 25 residues).</td></tr><tr><td><code>relaxed</code></td><td><code>Params | None</code></td><td><code>None</code></td><td>Optional looser tolerances for a second pass, e.g. <a class="xref" href="../api/fgsd.align.html#constants"><code>RELAXED</code></a> (3 Å, 70°). <code>None</code> disables it.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Iterated subtraction at strict tolerance `p`. If `relaxed` is given and the pair already shares a strict match, subtraction continues on the leftovers at the relaxed tolerance (level-1 matches), recovering parts that differ by conformational change (e.g. an inactive kinase N-lobe) without letting unrelated pairs match loosely.</p></div>
+</article><article class="sym" id="_job">
+<h3><a href="#_job">_job</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>src/fgsd/align.py:146</span></div>
+<pre class="sig"><code>_job(args)</code></pre>
+<div class="note">Top-level wrapper so a worker process can call <code>local_matches</code> on a pickled argument tuple (process pools can't pickle lambdas).</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>args</code></td><td><code></code></td><td><span class=muted>required</span></td><td>Tuple <code>(A, B, p, relaxed)</code>.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="all_pairs">
+<h3><a href="#all_pairs">all_pairs</a></h3>
+<div class="meta"><span>src/fgsd/align.py:151</span></div>
+<pre class="sig"><code>all_pairs(
+    chains: list[Chain],
+    p: Params = Params(),
+    workers: int | None = None,
+    relaxed: Params | None = None,
+    pairs: list[tuple[str, str]] | None = None,
+    progress: int = 0
+) -&gt; list[Match]</code></pre>
+<div class="note"><p>Run <a class="xref" href="../api/fgsd.align.html#local_matches"><code>local_matches</code></a> over many pairs in parallel and return all matches in one list. Without <code>pairs</code> it compares every pair (fine for the 26-chain pilot, 325 pairs). With <code>pairs</code> it runs only those, normally the output of the Foldseek prefilter.</p>
+<p>Throughput is about 0.33 CPU-seconds per pair on typical chains (≈ 35–70 pairs/s on 24 cores, depending on chain length).</p></div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chains</code></td><td><code>list[Chain]</code></td><td><span class=muted>required</span></td><td>All chains involved; pairs refer to them by name.</td></tr><tr><td><code>p</code></td><td><code>Params</code></td><td><code>Params()</code></td><td>Strict tolerances.</td></tr><tr><td><code>workers</code></td><td><code>int | None</code></td><td><code>None</code></td><td>Number of processes; <code>None</code> = all cores.</td></tr><tr><td><code>relaxed</code></td><td><code>Params | None</code></td><td><code>None</code></td><td>Optional relaxed second pass (see <code>local_matches</code>).</td></tr><tr><td><code>pairs</code></td><td><code>list[tuple[str, str]] | None</code></td><td><code>None</code></td><td>List of <code>(name_a, name_b)</code> to compare. <code>None</code> = all pairs. Pairs naming unknown chains are skipped.</td></tr><tr><td><code>progress</code></td><td><code>int</code></td><td><code>0</code></td><td>Print a progress line every this many pairs; 0 = silent.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Subtract every pair, or only the given (name, name) pairs from a prefilter.</p></div>
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

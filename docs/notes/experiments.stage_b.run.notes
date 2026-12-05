@@ -1,0 +1,53 @@
+@@ module
+<p>Stage B, the functional test on 1758 chains from five superfamilies: load → Foldseek prefilter → iterated subtraction → description-length curve → annotation → enrichment at several resolutions.</p>
+<p><strong>Why several resolutions.</strong> In the first dry run, the compression-optimal λ produced parts that filled their whole chain, so the enrichment test had no positional freedom and was vacuous. Compression favours domain-sized parts; the functional question is about motifs. So the test always runs at the description-length λ <em>plus</em> the levels in <code>--levels</code>, and reports how many generators were testable at each.</p>
+<p>Everything expensive is cached per <code>--tag</code> (<code>results/stage_b/pairs_&lt;tag&gt;.json</code>, <code>matches_&lt;tag&gt;.pkl</code>), so re-running with new decomposition or test settings skips straight to decomposition. Output: <code>report_&lt;tag&gt;.json</code>, plus PDB fragments of significant catalytic generators.</p>
+<p class="muted">New runs should use a new tag; <code>v2</code> is the canonical post-fix result.</p>
+
+@@ load_set
+Load the Stage B chains from <code>data/stage_b_set.json</code> and <code>data/cif_stage_b/</code> by author chain id (so M-CSA records can be looked up), recording PDB id, families and the M-CSA flag in <code>meta</code>. Prints how many were skipped and why.
+
+@@ load_set(limit)
+Load only the first N chains (alphabetical): a quick dry run.
+
+@@ load_set(min_len)
+Skip chains shorter than this.
+
+@@ annotate_all
+Catalytic and binding labels for every chain (reads each structure file once, serially). Prints totals, including M-CSA records that didn't map or had mismatched names.
+
+@@ annotate_all(chains)
+Chains to annotate.
+
+@@ main
+Command-line entry point; see the options above.
+
+@@ --lam
+<code>auto</code> runs the description-length curve and uses its λ as the first level; a number fixes the first level instead.
+
+@@ --min-len
+Minimum segment length at the first level (the extra levels set their own).
+
+@@ --cover
+Mutual coverage for links and for joining a group's centre.
+
+@@ --min-match
+Minimum residues in a rigid match.
+
+@@ --min-tm
+Foldseek keep threshold (alignment TM-score); pairs with ≥ 40 aligned residues are kept regardless.
+
+@@ --n-null
+Random draws per test. Only used by the permutation method; the default exact method ignores it.
+
+@@ --min-instances
+Fewest instances a generator needs to be tested.
+
+@@ --workers
+Processes (all cores by default).
+
+@@ --tag
+Names the cache and output files. Each new run should use a new tag.
+
+@@ --recompute
+Redo the prefilter and subtraction even if cached for this tag.

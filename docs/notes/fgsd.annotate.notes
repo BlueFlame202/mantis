@@ -1,0 +1,73 @@
+@@ module
+<p>Per-residue functional labels: <strong>catalytic residues</strong> from M-CSA, and <strong>ligand-binding residues</strong> computed from the structures. These are the ground truth for the enrichment tests in [[fgsd.enrich]].</p>
+<p><strong>The numbering trap.</strong> M-CSA numbers residues the way papers do (author numbering, e.g. chymotrypsin's His57/Asp102/Ser195), not the way mmCIF files index them. A silent off-by-one here would label the wrong residues and invalidate every enrichment result without any visible error. So records are matched on author number <em>and</em> the residue name is checked; mismatches are counted, not accepted. On the Stage B set, 1 of 578 records failed to map and none mismatched.</p>
+<p><strong>Why compute binding sites instead of using BioLiP.</strong> It avoids another large external database, and the definition is explicit and reproducible. The trade-off is that it counts any non-solvent ligand, including inhibitors and some crystallisation additives, so it's broader than "biologically relevant binding site".</p>
+
+@@ Sites
+Functional labels for one chain: two boolean masks over its residues, plus bookkeeping from the M-CSA mapping.
+
+@@ Sites.catalytic
+True where M-CSA marks a catalytic residue.
+
+@@ Sites.binding
+True where a residue has a heavy atom within 4.5 Å of a ligand.
+
+@@ Sites.ligands
+Three-letter codes of the ligands that contacted the chain.
+
+@@ Sites.n_catalytic_unmatched
+M-CSA records whose author number wasn't found in the chain (residue missing from the model, or a numbering problem).
+
+@@ Sites.n_catalytic_mismatched
+M-CSA records whose author number exists but holds a different standard residue: a numbering error, rejected.
+
+@@ fetch_mcsa
+<p>Download every M-CSA entry (about 1000, paged 100 at a time with retries) and keep, per catalytic residue: PDB id, author chain, author residue number, residue code and roles. Cached in <code>data/mcsa.json</code>; later calls read the cache.</p>
+<p>Returns a list of entries <code>{mcsa, name, ec, residues: [{pdb, chain, auth, code, roles}]}</code>.</p>
+
+@@ fetch_mcsa(path)
+Cache file.
+
+@@ mcsa_index
+Index M-CSA records by <code>(PDB id, author chain)</code>, which is how a loaded chain looks them up (<code>chain.meta["pdb"]</code>, <code>chain.meta["auth_chain"]</code>).
+
+@@ mcsa_index(entries)
+Entries from <code>fetch_mcsa</code>; downloaded/loaded if <code>None</code>.
+
+@@ catalytic_mask
+<p>Mark a chain's catalytic residues from M-CSA records. A record is accepted only if a residue with that author number exists and its name matches M-CSA's code. A modified residue standing in for its parent type is tolerated; a different standard residue is a mismatch.</p>
+<p>Returns <code>(mask, n_unmatched, n_mismatched)</code>. Raises if the chain has no author numbering (load it with <code>auth_chain=</code>).</p>
+
+@@ catalytic_mask(chain)
+Chain loaded with author numbering.
+
+@@ catalytic_mask(records)
+M-CSA records for this chain (from <code>mcsa_index</code>).
+
+@@ binding_mask
+<p>Mark residues contacting a functional ligand: any residue with a heavy atom within <code>cutoff</code> Å of a HETATM group that has at least <code>min_atoms</code> heavy atoms and isn't water, an amino acid, a nucleotide, or on the solvent/buffer list (<code>JUNK</code>). Contacts use all heavy atoms (gemmi NeighborSearch), so side-chain contacts count even though <code>Chain</code> keeps only backbone.</p>
+<p>Returns <code>(mask, ligand codes)</code>. Validated on PKA (ATP contacts the glycine-rich loop, residues 49–57) and CDK2 (residues 10–18).</p>
+
+@@ binding_mask(chain)
+Chain to label (its <code>meta["path"]</code> and <code>meta["label_asym"]</code> locate it in the file).
+
+@@ binding_mask(path)
+Structure file; defaults to <code>chain.meta["path"]</code>.
+
+@@ binding_mask(cutoff)
+Contact distance in Å.
+
+@@ binding_mask(min_atoms)
+Smallest ligand kept, in heavy atoms. Drops single ions and tiny fragments.
+
+@@ annotate
+Both labels for one chain, as a [[fgsd.annotate.Sites]]. Reads the structure file once for binding sites. At whole-PDB scale binding sites are computed instead when each structure is first parsed ([[fgsd.store]]), so 32k files are read only once.
+
+@@ annotate(chain)
+Chain to label.
+
+@@ annotate(mcsa_records)
+M-CSA records for this chain, or <code>None</code>.
+
+@@ annotate(kw)
+Passed to [[fgsd.annotate.binding_mask]] (<code>cutoff</code>, <code>min_atoms</code>).

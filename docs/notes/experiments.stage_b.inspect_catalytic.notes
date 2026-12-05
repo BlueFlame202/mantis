@@ -1,0 +1,4 @@
+@@ module
+<p><strong>What's inside a Stage B generator?</strong> Recomputes the decomposition at a given resolution and, for each requested generator, lists the catalytic residues it holds (name and author number), its commonest sequences and the proteins it occurs in. This is how the significant generators were identified as trypsin's GDSGGP loop, the Walker A motif, the YxxxK pair and the Old Yellow Enzyme site.</p>
+<pre><code>python -m experiments.stage_b.inspect_catalytic 60 15 33,170,10     # λ, min_len, generator ids</code></pre>
+<p>Generator ids come from <code>results/stage_b/report_v2.json</code> for the same λ and min_len. Ids are only meaningful within one decomposition.</p>

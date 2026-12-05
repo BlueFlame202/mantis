@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>experiments.hinge_scan.run · fgsd docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<header class="top"><a class="brand" href="../index.html">fgsd <span>documentation</span></a><nav><a href="../index.html">Overview</a><a href="../library.html">Library guide</a><a href="../concepts.html">Concepts & data structures</a><a href="../experiments.html">Experiments</a><a href="../api/index.html">API reference</a></nav></header>
+<div class="shell">
+<aside class="side" aria-label="Modules"><div class="navgroup">core library (fgsd)</div><a href="../api/fgsd.html"><code>fgsd</code></a><a href="../api/fgsd.align.html"><code>align</code></a><a href="../api/fgsd.annotate.html"><code>annotate</code></a><a href="../api/fgsd.decompose.html"><code>decompose</code></a><a href="../api/fgsd.dynamics.html"><code>dynamics</code></a><a href="../api/fgsd.enrich.html"><code>enrich</code></a><a href="../api/fgsd.evaluate.html"><code>evaluate</code></a><a href="../api/fgsd.md.html"><code>md</code></a><a href="../api/fgsd.mdl.html"><code>mdl</code></a><a href="../api/fgsd.prefilter.html"><code>prefilter</code></a><a href="../api/fgsd.rcsb.html"><code>rcsb</code></a><a href="../api/fgsd.shards.html"><code>shards</code></a><a href="../api/fgsd.store.html"><code>store</code></a><a href="../api/fgsd.structure.html"><code>structure</code></a><a href="../api/fgsd.viz.html"><code>viz</code></a><a href="../api/fgsd.viz.trace.html"><code>viz.trace</code></a><div class="navgroup">viewer (PyMOL)</div><a href="../api/viewer.fgsd_pymol.html"><code>fgsd_pymol</code></a><a href="../api/viewer.render_domains.html"><code>render_domains</code></a><a href="../api/viewer.render_sites.html"><code>render_sites</code></a><a href="../api/viewer.render_trace.html"><code>render_trace</code></a><div class="navgroup">experiments · pilot</div><a href="../api/experiments.pilot.html"><code>pilot</code></a><a href="../api/experiments.pilot.chains.html"><code>chains</code></a><a href="../api/experiments.pilot.figures.html"><code>figures</code></a><a href="../api/experiments.pilot.run.html"><code>run</code></a><a href="../api/experiments.pilot.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · stage B</div><a href="../api/experiments.stage_b.html"><code>stage_b</code></a><a href="../api/experiments.stage_b.dataset.html"><code>dataset</code></a><a href="../api/experiments.stage_b.diagnostics.html"><code>diagnostics</code></a><a href="../api/experiments.stage_b.diagnostics.check_grouping.html"><code>diagnostics.check_grouping</code></a><a href="../api/experiments.stage_b.diagnostics.diag_giant.html"><code>diagnostics.diag_giant</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_lost.html"><code>diagnostics.prefilter_lost</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_recall.html"><code>diagnostics.prefilter_recall</code></a><a href="../api/experiments.stage_b.diagnostics.prefilter_rule.html"><code>diagnostics.prefilter_rule</code></a><a href="../api/experiments.stage_b.diagnostics.ss_of_generators.html"><code>diagnostics.ss_of_generators</code></a><a href="../api/experiments.stage_b.family_scan.html"><code>family_scan</code></a><a href="../api/experiments.stage_b.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.stage_b.report.html"><code>report</code></a><a href="../api/experiments.stage_b.run.html"><code>run</code></a><a href="../api/experiments.stage_b.site_figures.html"><code>site_figures</code></a><a href="../api/experiments.stage_b.sweep.html"><code>sweep</code></a><div class="navgroup">experiments · whole PDB</div><a href="../api/experiments.whole_pdb.html"><code>whole_pdb</code></a><a href="../api/experiments.whole_pdb.inspect_catalytic.html"><code>inspect_catalytic</code></a><a href="../api/experiments.whole_pdb.motif_scan.html"><code>motif_scan</code></a><a href="../api/experiments.whole_pdb.reps.html"><code>reps</code></a><a href="../api/experiments.whole_pdb.run.html"><code>run</code></a><div class="navgroup">experiments</div><a href="../api/experiments.html"><code>experiments</code></a><a href="../api/experiments.domain_dynamics.html"><code>domain_dynamics</code></a><a href="../api/experiments.domain_dynamics.report.html"><code>domain_dynamics.report</code></a><a href="../api/experiments.domain_dynamics.run.html"><code>domain_dynamics.run</code></a><a href="../api/experiments.hinge_scan.html"><code>hinge_scan</code></a><a href="../api/experiments.hinge_scan.report.html"><code>hinge_scan.report</code></a><a href="../api/experiments.hinge_scan.run.html" class="here"><code>hinge_scan.run</code></a><a href="../api/experiments.hinges.html"><code>hinges</code></a><a href="../api/experiments.hinges.report.html"><code>hinges.report</code></a><a href="../api/experiments.hinges.run.html"><code>hinges.run</code></a><a href="../api/experiments.minimal_example.html"><code>minimal_example</code></a><a href="../api/experiments.paths.html"><code>paths</code></a><div class="navgroup">tooling</div><a href="../api/scripts.build_docs.html"><code>build_docs</code></a></aside>
+<main class="main"><div class="eyebrow">experiments/hinge_scan/run.py · 236 lines</div>
+<h1><code>experiments.hinge_scan.run</code></h1>
+<div class="note lead"><p>For each protein with two populated states (A and B from <a class="xref" href="../api/experiments.domain_dynamics.run.html"><code>run</code></a> <code>--pairs states</code>):</p>
+<ol>
+<li>Split the chain into rigid domains with <a class="xref" href="../api/fgsd.dynamics.html#rigid_domains"><code>rigid_domains</code></a>. Two domains by default; three for adenylate kinase (CORE, LID, NMP). Residues that don't move rigidly are left free.</li>
+<li>Describe each moving domain's A→B motion as a screw.</li>
+<li>Scan a grid of arrangements. With one moving domain, the axes are the screw fraction s (0 = A, 1 = B, beyond = further along the same path) and a tilt φ about a perpendicular axis. With two moving domains, the axes are each domain's screw fraction. At every point the domain cores are held in place while everything else relaxes (<a class="xref" href="../api/fgsd.md.html#RestrainedMinimizer"><code>RestrainedMinimizer</code></a>).</li>
+<li>Do the whole scan twice, from A's atoms and from B's, because each structure's side chains are packed for its own arrangement.</li>
+</ol>
+<p>Calmodulin is skipped: its lobes change shape between the states, so the change isn't a rigid-domain motion. Results are written to <code>results/hinge_scan/&lt;accession&gt;.json</code>. Each point records its grid coordinates, the start, energy components, the salt-rescored energies, the restraint RMSD and the time taken.</p></div>
+<p class="muted">Imports from the package: <code>..domain_dynamics.run</code>, <code>..paths</code>, <code>fgsd.dynamics</code>, <code>fgsd.md</code>, <code>fgsd.structure</code></p>
+<nav class="toc"><a href="#cli">Command line</a> <a href="#constants">Constants</a> <a href="#arrangement"><code>arrangement</code></a> <a href="#residue_labels"><code>residue_labels</code></a> <a href="#_minimise"><code>_minimise</code></a> <a href="#setup"><code>setup</code></a> <a href="#moves_for"><code>moves_for</code></a> <a href="#_ranges"><code>_ranges</code></a> <a href="#main"><code>main</code></a></nav>
+<div class="docstring-block"><div class="label">Docstring</div><p>Zero-temperature energy landscape of domain arrangements: is the second observed state a minimum of a physical energy, or only of the data?</p><pre class="docstring">For each protein with two populated states (A, B from experiments.domain_dynamics, --pairs states):
+  1. split the chain into two domains that each move rigidly from A to B (fgsd.dynamics.rigid_domains),
+     plus free residues (hinges, floppy loops)
+  2. describe the A → B domain motion as a screw (rotation about an axis plus a slide along it)
+  3. on a grid of arrangements — fraction s of that screw (0 = A&#x27;s arrangement, 1 = B&#x27;s, outside
+     [0, 1] = further along the same path) × a tilt φ about a perpendicular axis — hold the two
+     domain cores at the target poses and let side chains, hinges and loops relax by energy
+     minimisation in AMBER ff14SB with GBn2 implicit solvent at 0.15 M salt (fgsd.md)
+  4. do the whole scan twice: once starting from A&#x27;s atoms, once from B&#x27;s. A&#x27;s side chains are
+     packed for A&#x27;s arrangement and B&#x27;s for B&#x27;s, so each scan is biased towards its own start;
+     a state that is a minimum in BOTH scans is supported by the energy, not by the packing.
+The path is chosen using B, so this asks &quot;is B a minimum along the A → B path&quot;, not &quot;can B
+be found blind&quot;; the blind question is for dynamics.</pre><pre class="docstring">    micromamba run -n fgsd python -m experiments.hinge_scan.run [--only P69441] [--workers 24]</pre></div>
+<section id="cli"><h2>Command line</h2><pre class="sig"><code>micromamba run -n fgsd python -m experiments.hinge_scan.run [options]</code></pre><div class="scroll"><table class="args"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--only</code></td><td><code>str</code></td><td></td><td>UniProt accessions to run (default: all)<br>UniProt accessions to run; default all.</td></tr><tr><td><code>--workers</code></td><td><code>int</code></td><td><code>24</code></td><td>Worker processes; each minimiser uses one thread.</td></tr></tbody></table></div></section>
+<section id="constants"><h2>Constants</h2><div class="scroll"><table class="args"><thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead><tbody><tr><td><code>DD</code></td><td><code>RESULTS / &#x27;domain_dynamics&#x27; / &#x27;summary_states.json&#x27;</code></td><td>Input: the state pairs chosen by the domain-dynamics experiment.</td></tr><tr><td><code>HINGE_CACHE</code></td><td><code>RESULTS / &#x27;hinges&#x27; / &#x27;cache&#x27;</code></td><td>Per-protein structure caches from <a class="xref" href="../api/experiments.hinges.run.html"><code>run</code></a> (Cα coordinates mapped to UniProt numbering).</td></tr><tr><td><code>CIF</code></td><td><code>DATA / &#x27;cif_hinges&#x27;</code></td><td>Local mmCIF files for the hinge panel.</td></tr><tr><td><code>OUT</code></td><td><code>RESULTS / &#x27;hinge_scan&#x27;</code></td><td>Output folder.</td></tr><tr><td><code>S_GRID</code></td><td><code>np.round(np.arange(-0.5, 1.501, 0.1), 2)</code></td><td>Screw fractions scanned with one moving domain: −0.5 to 1.5 in steps of 0.1.</td></tr><tr><td><code>S_GRID2</code></td><td><code>np.round(np.arange(-0.4, 1.401, 0.2), 2)</code></td><td>Per-domain screw fractions with two moving domains: −0.4 to 1.4 in steps of 0.2.</td></tr><tr><td><code>PHI_GRID</code></td><td><code>np.arange(-20, 20.1, 10.0)</code></td><td>Tilts about the perpendicular axis, degrees.</td></tr><tr><td><code>CORE_CUT</code></td><td><code>1.5</code></td><td>Å; residues moved within this by their domain's rigid transform form the restrained core.</td></tr><tr><td><code>N_DOMAINS</code></td><td><code>{&#x27;P69441&#x27;: 3}</code></td><td>Number of rigid domains per protein where it isn't 2.</td></tr><tr><td><code>SKIP</code></td><td><code>{&#x27;P0DP23&#x27;: &#x27;the calmodulin lobes change shape between the states (EF-hands open), so the change is not a rigi…</code></td><td>Proteins left out, with the reason.</td></tr><tr><td><code>TOLERANCE</code></td><td><code>10.0</code></td><td>Minimiser convergence on the force, kJ/mol/nm.</td></tr><tr><td><code>MAX_ITER</code></td><td><code>2000</code></td><td>Minimiser iteration cap.</td></tr><tr><td><code>K_RESTRAINT</code></td><td><code>5.0</code></td><td>Restraint stiffness on core backbone atoms, kcal/mol/Å².</td></tr><tr><td><code>_CACHE</code></td><td><code>{}</code></td><td>Per-worker cache of the prepared minimiser (one protein and start at a time).</td></tr></tbody></table></div></section>
+
+<section><h2>Functions</h2><article class="sym" id="arrangement">
+<h3><a href="#arrangement">arrangement</a></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:53</span></div>
+<pre class="sig"><code>arrangement(
+    p: dict,
+    u: np.ndarray,
+    s: float,
+    phi: float
+) -&gt; tuple[np.ndarray, np.ndarray]</code></pre>
+<div class="note">Pose of the moving domain at grid point (s, φ), relative to A's arrangement: the screw fraction s, then a tilt φ about the perpendicular axis through the screw axis point.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>p</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Screw from <a class="xref" href="../api/fgsd.dynamics.html#screw_params"><code>screw_params</code></a>.</td></tr><tr><td><code>u</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Unit tilt axis, perpendicular to the screw axis.</td></tr><tr><td><code>s</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Screw fraction.</td></tr><tr><td><code>phi</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Tilt, degrees.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Pose of the moving domain at grid point (s, φ), relative to A&#x27;s arrangement: the screw fraction s followed by a tilt φ about axis `u` through the screw axis point.</p></div>
+</article><article class="sym" id="residue_labels">
+<h3><a href="#residue_labels">residue_labels</a></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:62</span></div>
+<pre class="sig"><code>residue_labels(top, mapped: np.ndarray, labels: np.ndarray) -&gt; np.ndarray</code></pre>
+<div class="note">Domain label used to move each topology residue. Residues seen in both structures take their rigid-domain label. Free residues and residues present in only one structure (rebuilt loops, extra termini) take the label of the nearest labelled residue in sequence, so they travel with their domain and aren't left behind.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>top</code></td><td><code></code></td><td><span class=muted>required</span></td><td>OpenMM topology.</td></tr><tr><td><code>mapped</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Topology residue index of each shared position (−1 if absent).</td></tr><tr><td><code>labels</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Domain label per shared position (0 fixed, 1… moving, −1 free).</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Domain label (for moving, not restraining) of every topology residue: residues observed in both structures take their rigid-domain label, free ones (−1) and residues present in only one structure (rebuilt loops, extra termini) take the nearest labelled residue&#x27;s.</p></div>
+</article><article class="sym" id="_minimise">
+<h3><a href="#_minimise">_minimise</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:86</span></div>
+<pre class="sig"><code>_minimise(job: dict) -&gt; dict</code></pre>
+<div class="note">Worker: apply the rigid moves to the moving domains, minimise with the cores restrained at their new poses, and return the energies.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>job</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>Grid point, start, rigid moves, and the pickled prepared chain.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="setup">
+<h3><a href="#setup">setup</a></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:108</span></div>
+<pre class="sig"><code>setup(acc: str, e: dict) -&gt; dict</code></pre>
+<div class="note">Prepare one protein. It loads A and B, finds the rigid domains (the largest is held fixed), computes each moving domain's screw, and prepares the all-atom chains for both starts, superposed on the fixed domain. Chains are trimmed to the shared residues, which removes fusion partners.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>acc</code></td><td><code>str</code></td><td><span class=muted>required</span></td><td>UniProt accession.</td></tr><tr><td><code>e</code></td><td><code>dict</code></td><td><span class=muted>required</span></td><td>The protein's entry from the domain-dynamics summary.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Domains, screw paths and prepared all-atom chains (from A and from B) for one protein.</p><p>The largest rigid domain is held fixed. With one moving domain the grid is (screw fraction s, tilt φ); with two (adenylate kinase) it is (s of the first, s of the second).</p></div>
+</article><article class="sym" id="moves_for">
+<h3><a href="#moves_for">moves_for</a></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:171</span></div>
+<pre class="sig"><code>moves_for(
+    screws: list,
+    x: float,
+    y: float,
+    s0: float
+) -&gt; list[tuple[np.ndarray, np.ndarray]]</code></pre>
+<div class="note">The rigid move for each moving domain, taking it from a start's own arrangement to a grid point. The start's arrangement is screw fraction 0 for A and 1 for B.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>screws</code></td><td><code>list</code></td><td><span class=muted>required</span></td><td>(screw, tilt axis) per moving domain.</td></tr><tr><td><code>x</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Grid x: screw fraction (of domain 1).</td></tr><tr><td><code>y</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>Grid y: tilt φ, or the screw fraction of domain 2.</td></tr><tr><td><code>s0</code></td><td><code>float</code></td><td><span class=muted>required</span></td><td>The start's own screw fraction.</td></tr></tbody></table></div>
+
+<div class="docstring-block"><div class="label">Docstring</div><p>Rigid moves taking each moving domain from a start&#x27;s own arrangement (screw fraction s0, 0 for A and 1 for B) to grid point (x, y).</p></div>
+</article><article class="sym" id="_ranges">
+<h3><a href="#_ranges">_ranges</a> <span class="tag">internal</span></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:187</span></div>
+<pre class="sig"><code>_ranges(nums: np.ndarray) -&gt; list[list[int]]</code></pre>
+<div class="note">Collapse a sorted list of residue numbers into [first, last] ranges.</div>
+<div class="scroll"><table class="args"><thead><tr><th>Argument</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>nums</code></td><td><code>np.ndarray</code></td><td><span class=muted>required</span></td><td>Residue numbers.</td></tr></tbody></table></div>
+
+
+</article><article class="sym" id="main">
+<h3><a href="#main">main</a></h3>
+<div class="meta"><span>experiments/hinge_scan/run.py:197</span></div>
+<pre class="sig"><code>main()</code></pre>
+<div class="note">Run every protein (or <code>--only</code>), in parallel over grid points.</div>
+<p class="muted">No arguments.</p>
+
+
+</article></section></main>
+</div>
+<footer class="foot">Generated by <code>scripts/build_docs.py</code> from the source and the notes in <code>docs/notes/</code>. Edit those, not the HTML.</footer>
+</body></html>

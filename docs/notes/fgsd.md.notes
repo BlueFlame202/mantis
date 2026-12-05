@@ -1,0 +1,140 @@
+@@ module
+<p>All-atom energies of domain arrangements in a physical force field, using OpenMM. This is the step beyond [[fgsd.dynamics]]: elastic networks are built around the starting structure, but a force field can score <em>any</em> arrangement of the domains on the same footing, so other energy minima can show up.</p>
+<ul>
+<li><strong>Force field:</strong> AMBER ff14SB for the protein. Water is implicit (generalised Born): a continuum that screens charges and rewards burying hydrophobic surface, without simulating water molecules.</li>
+<li><strong>Two solvent models.</strong> Native OBC2 is used for minimisation because it is about 5× faster on CPU. GBn2 with Debye–Hückel salt screening at 0.15 M is used to rescore each minimised geometry. Salt ions cluster around charges and cancel their fields beyond about 8 Å (see debye_kappa).</li>
+<li><strong>Restrained minimisation:</strong> hold the domain cores at chosen poses (harmonic restraints on backbone N, CA, C), let side chains, hinges and loops relax, and report the energy without the restraint. The restraint term is reported separately as a check.</li>
+</ul>
+<p>Energies are in kcal/mol; kT at 300 K is 0.6 kcal/mol. Minimised energies are not free energies (no entropy) and are noisy at the level of a few kcal/mol, since thousands of side-chain degrees of freedom settle into slightly different local minima.</p>
+
+@@ KJ_PER_KCAL
+Unit conversion; OpenMM works in kJ/mol.
+
+@@ GROUPS
+Force groups used to split the energy: bonded terms, the restraint, Coulomb plus Lennard-Jones (NonbondedForce), and implicit solvation (GB).
+
+@@ prepare_chain
+Turn one chain of a crystal structure into a complete all-atom model the force field accepts. It picks the chain whose Cα atoms match the reference, removes ligands and water, replaces modified residues (e.g. selenomethionine) with standard ones, and optionally trims tags and fusion partners. It then rebuilds missing internal residues and atoms (missing termini are not built) and adds hydrogens at the given pH.
+
+@@ prepare_chain(cif)
+mmCIF file, optionally gzipped.
+
+@@ prepare_chain(ca_ref)
+Cα coordinates (Å) known to belong to the wanted chain; the first five are used to identify it.
+
+@@ prepare_chain(ph)
+pH for protonation states.
+
+@@ prepare_chain(trim_to)
+Cα coordinates of the residues to keep. Only the longest run of matching residues is kept, which removes fusion partners even when a few of their residues align by chance.
+
+@@ prepare_chain(max_gap)
+Largest run of unmatched residues allowed inside the kept run (missing loops, small insertions).
+
+@@ debye_kappa
+Inverse Debye length for a 1:1 salt. In salt water, each charge attracts a cloud of opposite ions that cancels its field beyond about 1/κ: 7.9 Å at 0.15 M (physiological), longer at lower salt. Electrostatics between domains therefore matters mainly at short range (salt bridges across an interface), not between distant charged patches.
+
+@@ debye_kappa(salt)
+Ionic strength, molar.
+
+@@ debye_kappa(dielectric)
+Solvent dielectric constant (water ≈ 78.5).
+
+@@ debye_kappa(temperature)
+Kelvin.
+
+@@ _nm
+OpenMM's nanometre unit (lazy import).
+
+@@ match_residues
+Map reference Cα coordinates onto topology residues by position, which is more robust than residue numbering across mmCIF author and label schemes.
+
+@@ match_residues(topology)
+OpenMM topology.
+
+@@ match_residues(positions)
+All-atom positions, Å.
+
+@@ match_residues(ca_ref)
+Reference Cα coordinates, Å.
+
+@@ match_residues(tol)
+Å; a Cα counts as the same atom within this distance.
+
+@@ backbone_atoms
+Atom indices of backbone N, CA, C in the given residues (the atoms that get restrained).
+
+@@ backbone_atoms(topology)
+OpenMM topology.
+
+@@ backbone_atoms(residues)
+Topology residue indices.
+
+@@ residue_atoms
+All atom indices in the given residues.
+
+@@ residue_atoms(topology)
+OpenMM topology.
+
+@@ residue_atoms(residues)
+Topology residue indices.
+
+@@ build_system
+Create the OpenMM system: ff14SB plus implicit solvent, with forces assigned to GROUPS.
+
+@@ build_system(topology)
+OpenMM topology (from prepare_chain).
+
+@@ build_system(solvent)
+"obc2" (native, fast, no salt) or "gbn2" (scripted, with salt screening).
+
+@@ build_system(cutoff)
+Nonbonded cutoff, Å.
+
+@@ build_system(salt)
+Molar; used by "gbn2" only.
+
+@@ _energies
+Energy of each force group, plus the total without the restraint, in kcal/mol.
+
+@@ _energies(ctx)
+OpenMM context.
+
+@@ RestrainedMinimizer
+Minimises one chain many times with different restraint targets. The OpenMM contexts are built once and reused, so each new arrangement only costs a minimisation. One instance per worker process in [[experiments.hinge_scan.run]].
+
+@@ RestrainedMinimizer.__init__
+Build the minimisation system (OBC2 plus restraint) and, optionally, the GBn2 rescoring system.
+
+@@ RestrainedMinimizer.__init__(topology)
+OpenMM topology.
+
+@@ RestrainedMinimizer.__init__(restrained)
+Atom indices to restrain (typically backbone_atoms of the domain cores).
+
+@@ RestrainedMinimizer.__init__(k)
+Restraint stiffness, kcal/mol/Å². At 5, a 0.3 Å deviation costs about 0.2 kcal/mol per atom.
+
+@@ RestrainedMinimizer.__init__(salt)
+Molar, for the rescoring model.
+
+@@ RestrainedMinimizer.__init__(rescore)
+Also score each minimised geometry in GBn2 with salt.
+
+@@ RestrainedMinimizer.__init__(threads)
+CPU threads per context. 1 is appropriate when running one minimiser per worker process.
+
+@@ RestrainedMinimizer.minimise
+Set the restraint targets, minimise from the given positions, and return the energy components and total (OBC2), the GBn2-with-salt rescoring (keys prefixed <code>salt_</code>), and the final positions.
+
+@@ RestrainedMinimizer.minimise(positions)
+Starting coordinates of all atoms, Å.
+
+@@ RestrainedMinimizer.minimise(targets)
+Target coordinates for the restrained atoms, Å, in the same order.
+
+@@ RestrainedMinimizer.minimise(tolerance)
+Convergence threshold on the force, kJ/mol/nm.
+
+@@ RestrainedMinimizer.minimise(max_iterations)
+Iteration cap (0 = until converged).

@@ -1,0 +1,13 @@
+@@ module
+<p><strong>Is a big generator coherent or chained?</strong> For the four largest generators at a given λ, takes the most-linked member as the centre and superposes 150 random members directly onto it. Reports the share that coincide on ≥ 50%, broken down by family.</p>
+<pre><code>python -m experiments.stage_b.diagnostics.diag_giant 60</code></pre>
+<p>Argument: λ (default 60). This is how the giant generator was diagnosed as <em>partly real</em> (44% of members superposed directly onto a 21-residue β-α unit shared by Rossmann, TIM and P-loop folds) and <em>mostly chaining</em>. It motivated [[fgsd.decompose.coherent_groups]], which uses the same direct-superposition test as its membership rule.</p>
+
+@@ coincide_frac
+Fraction of the smaller of two segments that coincides with the other after one direct subtraction pass (minimum match 5, runs ≥ 3). Same idea as [[fgsd.decompose._coincide_job]].
+
+@@ coincide_frac(i)
+Index of the first segment (the centre).
+
+@@ coincide_frac(j)
+Index of the second segment.
