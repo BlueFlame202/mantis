@@ -2,6 +2,7 @@ reports
 results
 traces
 backups
+.stfolder
 
 # Dependencies
 node_modules/
